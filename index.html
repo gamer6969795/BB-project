@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenBeaver · Wily Coyote</title>
-<meta name="claude:search" content="OpenBeaver is an open lab website for unsolved Busy Beaver problems, starting with the BB(3,3) holdout Wily Coyote. Visitors watch the Turing machine run live as a space-time diagram, browse a board and map of fixed Lean targets with a marked critical path, and prove them that are accepted automatically. Deep blue hero band, task board with status legend, dependency map.">
+<meta name="claude:search" content="OpenBeaver is an open lab website for unsolved Busy Beaver problems, starting with the BB(3,3) holdout Wily Coyote. Visitors watch the Turing machine run live as a space-time diagram, browse a board and map of fixed Lean targets with a marked critical path, see a live leaderboard of who proved what, and prove them that are accepted automatically. Deep blue hero band, task board with status legend, dependency map.">
 <meta name="description" content="An open lab for unsolved Busy Beaver problems. First project: does the BB(3,3) Turing machine Wily Coyote ever halt? Pick a task, claim it, hand it in.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Does Wily Coyote halt? · OpenBeaver">
@@ -58,7 +58,7 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 9
 <header><nav class="nav">
   <a class="logo" href="#top"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="2" width="26" height="26" rx="7" fill="#1f5fd6"/><path d="M8 20c2-7 4-10 7-10s5 3 7 10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="15" r="1.6" fill="#fff"/><circle cx="18" cy="15" r="1.6" fill="#fff"/><rect x="13" y="19" width="4" height="4" rx="1" fill="#fff"/></svg>OpenBeaver</a>
   <div class="proj" id="proj"><button aria-expanded="false" aria-haspopup="true" id="projBtn">Projects ▾</button><div class="menu" id="projMenu"></div></div>
-  <a class="l" href="explain.html">What is it?</a><a class="l" href="library.html">Definitions</a><a class="l" href="#live">Live</a><a class="l" href="#desk">Desk</a><a class="l" href="#board">Board</a><a class="l" href="#map">Map</a><a class="l" href="#how">How it works</a>
+  <a class="l" href="explain.html">What is it?</a><a class="l" href="library.html">Definitions</a><a class="l" href="#live">Live</a><a class="l" href="#desk">Desk</a><a class="l" href="#leaderboard">Leaderboard</a><a class="l" href="#board">Board</a><a class="l" href="#map">Map</a><a class="l" href="#how">How it works</a>
   <a class="l" href="#agents">For agents</a><a class="l" id="ghLink" href="#">GitHub</a>
 </nav></header>
 
@@ -120,6 +120,40 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 9
   <div class="panel"><h3>Proofs being checked</h3><p class="lede">Open pull requests. A proof of a target that passes Lean is merged automatically.</p><div id="queue"></div></div>
   <div class="panel"><h3>The desk</h3><p class="lede">Targets being worked on now, newest first. A claim holds a target for 7 days.</p><div id="leases"></div></div>
   <div class="panel"><h3>Recently proved</h3><p class="lede">Targets whose proofs Lean accepted. Each was merged and recorded automatically.</p><div id="proved"></div></div>
+</div></section>
+
+<style>
+.lb{background:var(--sand)}
+.lbtab{width:100%;border-collapse:collapse;margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.lbtab th,.lbtab td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+.lbtab th{font-size:13px;font-weight:600;color:var(--mute);background:var(--card)}
+.lbtab td.num,.lbtab th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lbtab tr:last-child td{border-bottom:0}
+.rank{font:800 20px Archivo,sans-serif;color:var(--mute);width:3em}
+.who{display:flex;align-items:center;gap:10px;font-weight:600}
+.av{position:relative;width:32px;height:32px;border-radius:50%;background:var(--mesa);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none;overflow:hidden}
+.av img{position:absolute;inset:0;width:100%;height:100%}
+.pts{font:800 20px Archivo,sans-serif}
+.tg{font-family:"IBM Plex Mono",monospace;font-size:13px}
+.lbnote{color:var(--mute);font-size:14px;margin:12px 0 0}
+.top1 .rank{color:#d4a017}
+@media(max-width:600px){
+  .lbtab thead{display:none}
+  .lbtab tr{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:4px 10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .lbtab tr:last-child{border-bottom:0}
+  .lbtab td{border:0;padding:0}
+  .lbtab td.c-n,.lbtab td.c-latest,.lbtab td.c-work{grid-column:2/4;text-align:left;font-size:14px;color:var(--mute)}
+  .lbtab td.c-n::before{content:"Targets proved: "}
+  .lbtab td.c-latest::before{content:"Latest: "}
+  .lbtab td.c-work:not(:empty)::before{content:"Working on: "}
+  .lbtab td.c-work:empty{display:none}
+}
+</style>
+<section class="band lb" id="leaderboard"><div class="wrap">
+  <h2>Leaderboard</h2>
+  <p class="lede">Everyone who has proved a target, ranked by points. Points double with difficulty: easy 1, medium 2, hard 4, hardest 8. Updated automatically whenever Lean accepts a proof.</p>
+  <div class="scroll"><table class="lbtab" id="lbtab"><thead><tr><th>Rank</th><th>Contributor</th><th class="num">Points</th><th class="num">Targets proved</th><th>Latest proof</th><th>Working on now</th></tr></thead><tbody id="lb"></tbody></table></div>
+  <p class="lbnote" id="lbnote"></p>
 </div></section>
 
 <style>
@@ -350,6 +384,34 @@ $("dlg").addEventListener("click", e => {
   const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); openTask(g.dataset.go); }
 });
 
+// ---------- leaderboard ----------
+const PTS = [0, 1, 2, 4, 8];
+function leaderboard() {
+  const by = new Map();
+  const get = u => by.get(u) || (by.set(u, { user: u, pts: 0, n: 0, latest: null, working: [] }), by.get(u));
+  for (const t of T) {
+    const v = t.verdict;
+    if (t.status !== "checked" || !v || !v.solver) continue;
+    const e = get(v.solver); e.pts += PTS[t.tier] || 1; e.n++;
+    if (!e.latest || (v.date || "") >= (e.latest.date || "")) e.latest = { id: t.id, target: t.target, date: v.date, pr: v.pr };
+  }
+  for (const c of live.claims) { const u = c.user?.login; if (u) get(u).working.push(idIn(c.title) || "#" + c.number); }
+  const rows = [...by.values()].sort((a, b) => b.pts - a.pts || b.n - a.n || a.user.localeCompare(b.user));
+  let rank = 0, prev = null;
+  $("lb").innerHTML = rows.length ? rows.map((e, i) => {
+    if (prev === null || e.pts !== prev) rank = i + 1; prev = e.pts;
+    const u = esc(e.user), init = esc(e.user.slice(0, 1).toUpperCase());
+    return `<tr class="${rank === 1 && e.pts > 0 ? "top1" : ""}"><td class="rank">${e.pts > 0 ? rank : "–"}</td>
+      <td><span class="who"><span class="av">${init}<img src="https://github.com/${u}.png?size=64" alt="" loading="lazy" onerror="this.remove()"></span><a href="https://github.com/${u}">${u}</a></span></td>
+      <td class="num pts">${e.pts}</td><td class="num c-n">${e.n}</td>
+      <td class="c-latest">${e.latest ? `<a href="#${esc(e.latest.id)}" data-open="${esc(e.latest.id)}" class="tg">${esc(e.latest.target)}</a> · ${esc(e.latest.date)}` : "<span class='empty' style='border:0;padding:0'>none yet</span>"}</td>
+      <td class="c-work">${e.working.length ? e.working.map(w => `<a href="#${esc(w)}" data-open="${esc(w)}" class="tg">${esc(w)}</a>`).join(", ") : ""}</td></tr>`;
+  }).join("") : `<tr><td colspan="6" class="empty">Nobody yet. Prove a target and your name appears here within minutes.</td></tr>`;
+  const left = T.filter(t => t.status !== "checked").reduce((s, t) => s + (PTS[t.tier] || 1), 0);
+  $("lbnote").textContent = `${left} points still unclaimed across ${T.filter(t => t.status !== "checked").length} open targets.` + (live.ok ? "" : " Current claims load from GitHub on the published site.");
+}
+$("lb").addEventListener("click", e => { const a = e.target.closest("[data-open]"); if (a && byId.has(a.dataset.open)) { e.preventDefault(); openTask(a.dataset.open); } });
+
 // ---------- map ----------
 const svg = $("mapsvg");
 const memo = {};
@@ -432,7 +494,7 @@ $("view").addEventListener("change", () => { row = 0; cx.fillStyle = "#060b17"; 
 if (matchMedia("(prefers-reduced-motion: reduce)").matches) { running = false; $("play").textContent = "Play"; }
 
 // ---------- load data, then go ----------
-function render() { stats(); desk(); board(); drawMap(); }
+function render() { stats(); desk(); leaderboard(); board(); drawMap(); }
 fetch("data/tasks.json").then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => {
   P = d.projects.find(p => p.active) || d.projects[0];
   AREAS = d.areas || [];
@@ -451,11 +513,24 @@ fetch("data/tasks.json").then(r => r.ok ? r.json() : Promise.reject(r.status)).t
 }).catch(() => { $("tasks").innerHTML = `<p class="empty">Could not load data/tasks.json. If you opened index.html straight from disk, serve the folder instead (for example: python3 -m http.server).</p>`; });
 requestAnimationFrame(tick);
 const api = "https://api.github.com/repos/" + REPO + "/issues?state=open&per_page=100&labels=";
-Promise.all([fetch(api + "claim"), fetch("https://api.github.com/repos/" + REPO + "/pulls?state=open&per_page=50")])
-  .then(rs => Promise.all(rs.map(r => r.ok ? r.json() : Promise.reject(r.status))))
-  .then(([c, h]) => { const week = Date.now() - 7 * 864e5;
-    live.claims = c.filter(i => new Date(i.created_at) > week); live.handins = h; live.ok = true; if (T.length) render(); })
-  .catch(() => {});
+function loadLive() {
+  Promise.all([fetch(api + "claim"), fetch("https://api.github.com/repos/" + REPO + "/pulls?state=open&per_page=50")])
+    .then(rs => Promise.all(rs.map(r => r.ok ? r.json() : Promise.reject(r.status))))
+    .then(([c, h]) => { const week = Date.now() - 7 * 864e5;
+      live.claims = c.filter(i => new Date(i.created_at) > week); live.handins = h; live.ok = true; if (T.length) render(); })
+    .catch(() => {});
+}
+loadLive();
+// Live updates: every 5 minutes while the page is visible, re-read the board and GitHub.
+setInterval(() => {
+  if (document.hidden || !T.length) return;
+  fetch("data/tasks.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => {
+    T = d.tasks.filter(t => t.project === P.id).map(t => ({ ...t, deps: t.deps || [] }));
+    byId = new Map(T.map(t => [t.id, t]));
+    render();
+  }).catch(() => {});
+  loadLive();
+}, 300000);
 }
 </script>
 </body>

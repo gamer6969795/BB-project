@@ -177,7 +177,9 @@
     "date": "2026-12-11",
     "target": "BLeftIsOne",
     "proof": "lean/WilyCoyote/Proofs/BLeftIsOne.lean",
-    "theorem": "WilyCoyote.Solved.BLeftIsOne"
+    "theorem": "WilyCoyote.Solved.BLeftIsOne",
+    "solver": "gamer6969795",
+    "pr": 2
    },
    "verdictDate": "2026-12-11"
   },

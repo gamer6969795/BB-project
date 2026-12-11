@@ -23,7 +23,9 @@ for t in tasks:
                   f"{h.get('what', '')} By {h.get('by', '')}. Waiting for a reviewer."))
     if t["status"] in ("checked", "refuted", "dead"):
         word = {"checked": "Checked", "refuted": "Refuted", "dead": "Ruled dead"}[t["status"]]
-        E.append((stamp(t.get("verdictDate") or t.get("added")), f"verdict/{t['id']}/{t['status']}", f"{word}: {t['id']} {t['title']}",
+        who = (t.get("verdict") or {}).get("solver")
+        E.append((stamp(t.get("verdictDate") or t.get("added")), f"verdict/{t['id']}/{t['status']}",
+                  f"{word}: {t['id']} {t['title']}" + (f" by {who}" if who else ""),
                   SITE + "#" + t["id"], t["body"]))
     if t.get("proposedBy") and t["proposedBy"] != "seed":
         E.append((stamp(t.get("added")), f"task/{t['id']}", f"New task {t['id']}: {t['title']}", SITE + "#" + t["id"],

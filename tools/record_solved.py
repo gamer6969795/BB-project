@@ -4,14 +4,33 @@
   python3 tools/record_solved.py result.json [YYYY-MM-DD]
 
 result.json comes from tools/lean_verify.py. For every solved target listed in
-lean/targets.json, its tasks become "checked".
+lean/targets.json, its tasks become "checked", and the verdict records who proved it:
+the GitHub account behind the pull request that added the proof file (looked up with
+git history and the GitHub API when available, falling back to the commit author).
 Only target names that exist in lean/targets.json are accepted. Prints what changed."""
-import json, pathlib, sys, datetime
+import json, os, pathlib, subprocess, sys, datetime
 root = pathlib.Path(__file__).resolve().parent.parent
 res = json.loads(pathlib.Path(sys.argv[1]).read_text())
 date = sys.argv[2] if len(sys.argv) > 2 else datetime.date.today().isoformat()
 targets = json.loads((root / "lean/targets.json").read_text())["targets"]
 if not res.get("ok"): sys.exit("result not ok; nothing recorded")
+def sh(*a):
+    r = subprocess.run(a, capture_output=True, text=True, cwd=root)
+    return r.stdout.strip() if r.returncode == 0 else ""
+
+def solver_of(path):
+    """GitHub login and pull request number for the commit that first added `path`."""
+    shas = sh("git", "log", "--diff-filter=A", "--format=%H", "--", path).split()
+    if not shas: return None, None
+    sha = shas[-1]
+    repo = os.environ.get("GITHUB_REPOSITORY", "gamer6969795/BB-project")
+    try:
+        pulls = json.loads(sh("gh", "api", f"repos/{repo}/commits/{sha}/pulls") or "[]")
+        if pulls: return pulls[0]["user"]["login"], pulls[0]["number"]
+    except (json.JSONDecodeError, KeyError, IndexError):
+        pass
+    return sh("git", "log", "-1", "--format=%an", sha) or None, None
+
 tp = root / "data/tasks.json"
 tasks = json.loads(tp.read_text())
 changed = []
@@ -20,6 +39,9 @@ for name in res.get("solved", []):
     proof = f"lean/WilyCoyote/Proofs/{name}.lean"
     verdict = {"by": "Lean (automatic)", "date": date, "target": name, "proof": proof,
                "theorem": f"WilyCoyote.Solved.{name}"}
+    solver, pr = solver_of(proof)
+    if solver: verdict["solver"] = solver
+    if pr: verdict["pr"] = pr
     for t in tasks["tasks"]:
         if t["id"] in targets[name]["tasks"] and t["status"] != "checked":
             t["status"] = "checked"; t["verdict"] = verdict; t["verdictDate"] = date
