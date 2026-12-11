@@ -165,7 +165,7 @@
   {
    "id": "WC-072",
    "area": "Invariants",
-   "status": "conjecture",
+   "status": "checked",
    "tier": 1,
    "deps": [],
    "title": "In state B, the cell to the left is a 1 (BLeftIsOne)",
@@ -175,7 +175,15 @@
    "checker": "Automatic: a theorem WilyCoyote.Solved.BLeftIsOne with exactly the type WilyCoyote.Targets.BLeftIsOne, standard axioms only. Merged and recorded with no human step.",
    "project": "wily-coyote",
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "verdict": {
+    "by": "Lean (automatic)",
+    "date": "2026-12-11",
+    "target": "BLeftIsOne",
+    "proof": "lean/WilyCoyote/Proofs/BLeftIsOne.lean",
+    "theorem": "WilyCoyote.Solved.BLeftIsOne"
+   },
+   "verdictDate": "2026-12-11"
   },
   {
    "id": "WC-073",
