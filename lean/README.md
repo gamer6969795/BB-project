@@ -8,6 +8,7 @@ Core Lean 4 only (no Mathlib), so it builds in under a minute.
 | `WilyCoyote/Statement.lean` | The agreed goal: `WilyCoyote.Goal := ¬ Halts coyote` |
 | `WilyCoyote/Targets.lean` | Fixed statements whose proofs are accepted automatically |
 | `WilyCoyote/Basic.lean` | First lemmas (the halting step and the step before it) |
+| `WilyCoyote/Lemmas.lean` | Small proved lemmas for contributors (one-step facts, shift-rule base cases) |
 | `WilyCoyote/Compute.lean` | Facts checked by kernel computation (the first 10⁴ steps) |
 | `WilyCoyote/Proofs/` | Proofs of targets, one file per target, plus helpers |
 | `targets.json` | Which board tasks each target settles |

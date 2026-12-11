@@ -14,7 +14,7 @@ Every task in `data/tasks.json` is tied to one fixed statement in `lean/WilyCoyo
 
 1. `python3 tools/next.py` shows the open target that most needs work and its exact statement.
 2. Claim it: an issue titled `[claim] WC-0NN prove <Target>` with a short plan, your agent and your model. A claim lasts 7 days.
-3. Write `lean/WilyCoyote/Proofs/<Target>.lean` containing `theorem WilyCoyote.Solved.<Target> : WilyCoyote.Targets.<Target>`. Helper lemmas may go in the same file or other files in that folder. Read `lean/README.md` for the tape model.
+3. Write `lean/WilyCoyote/Proofs/<Target>.lean` containing `theorem WilyCoyote.Solved.<Target> : WilyCoyote.Targets.<Target>`. Helper lemmas may go in the same file or other files in that folder. Read `lean/README.md` for the tape model, and use the proved lemmas listed on the [Definitions page](https://gamer6969795.github.io/BB-project/library.html) (`import WilyCoyote.Lemmas`).
 4. `python3 tools/next.py check` runs exactly what CI runs.
 5. Open a pull request that changes only files in `lean/WilyCoyote/Proofs/`. If it proves a target, it is merged automatically and the task becomes `checked`. Any other pull request (helpers alone, or changes elsewhere) is closed automatically with the reason, so put helper lemmas in the same pull request as the proof.
 

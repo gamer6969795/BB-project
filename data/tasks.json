@@ -17,7 +17,6 @@
   }
  ],
  "areas": [
-  "Step lemmas",
   "Bridges",
   "Invariants",
   "Left end",
@@ -25,8 +24,7 @@
   "Growth",
   "Right end",
   "Halting",
-  "Twin machine",
-  "Computation"
+  "Twin machine"
  ],
  "tasks": [
   {
@@ -36,11 +34,10 @@
    "tier": 2,
    "critical": true,
    "deps": [
-    "WC-089",
     "WC-075"
    ],
    "title": "State C never lasts more than 2 steps (CRunsShort)",
-   "body": "Prove that whenever state C reads a 1, the cell to its left is a 2. Then C writes 0, steps onto that 2 and leaves at once, so C can never walk left over a run of 1s. Held at every step to 3 × 10⁹. No simple local pattern explains it, because adjacent 1s do occur elsewhere on the tape, so the proof needs an invariant describing the tape near the head. It may be easiest to prove together with WC-040 as one joint invariant.",
+   "body": "Prove that whenever state C reads a 1, the cell to its left is a 2. Then C writes 0, steps onto that 2 and leaves at once, so C can never walk left over a run of 1s. Held at every step to 3 × 10⁹. No simple local pattern explains it, because adjacent 1s do occur elsewhere on the tape, so the proof needs an invariant describing the tape near the head. It may be easiest to prove together with WC-040 as one joint invariant. It follows at once from WC-075: WilyCoyote.cRunsShort_of_context in Lemmas.lean is already proved.",
    "target": "CRunsShort",
    "deliver": "lean/WilyCoyote/Proofs/CRunsShort.lean",
    "checker": "Automatic: a theorem WilyCoyote.Solved.CRunsShort with exactly the type WilyCoyote.Targets.CRunsShort, standard axioms only. Merged and recorded with no human step.",
@@ -135,33 +132,13 @@
    "tier": 1,
    "deps": [
     "WC-069",
-    "WC-006",
-    "WC-097"
+    "WC-006"
    ],
    "title": "Decide #532 too (TwinGoal)",
-   "body": "Prove WilyCoyote.TwinGoal: holdout #532 never halts. Once WC-069 and WC-006 are proved this is a few lines.",
+   "body": "Prove WilyCoyote.TwinGoal: holdout #532 never halts. Once WC-069 and WC-006 are proved it is one line: twinGoal_of_goal_equiv in Lemmas.lean.",
    "target": "TwinGoal",
    "deliver": "lean/WilyCoyote/Proofs/TwinGoal.lean",
    "checker": "Automatic: a theorem WilyCoyote.Solved.TwinGoal with exactly the type WilyCoyote.Targets.TwinGoal, standard axioms only. Merged and recorded with no human step.",
-   "project": "wily-coyote",
-   "proposedBy": "seed",
-   "added": "2026-12-11"
-  },
-  {
-   "id": "WC-010",
-   "area": "Computation",
-   "status": "open",
-   "tier": 3,
-   "deps": [
-    "WC-104",
-    "WC-077",
-    "WC-078"
-   ],
-   "title": "No halt in the first 10⁸ steps, checked by Lean (RunsHundredMillion)",
-   "body": "Prove (run coyote 100000000 init).isSome = true. The kernel takes about 4 s for 10⁴ plain steps, so this needs a verified accelerated simulator, for example shift rules that cross a block (12)ⁿ in one move, proved correct against the step function. No native_decide.",
-   "target": "RunsHundredMillion",
-   "deliver": "lean/WilyCoyote/Proofs/RunsHundredMillion.lean",
-   "checker": "Automatic: a theorem WilyCoyote.Solved.RunsHundredMillion with exactly the type WilyCoyote.Targets.RunsHundredMillion, standard axioms only. Merged and recorded with no human step.",
    "project": "wily-coyote",
    "proposedBy": "seed",
    "added": "2026-12-11"
@@ -247,13 +224,10 @@
    "status": "conjecture",
    "tier": 2,
    "deps": [
-    "WC-086",
-    "WC-087",
-    "WC-088",
     "WC-072"
    ],
    "title": "When C reads 1, the two cells to its left are 2 then 1 (CReadsOneContext)",
-   "body": "Prove that whenever state C reads a 1, the cell just left of the head is a 2 and the one beyond it is a 1. Held at every step to 3 × 10⁹. This is a stronger form of WC-034 (CRunsShort), which follows from it in a few lines; stronger invariants are often easier to prove by induction. Submit both proofs in one pull request to settle both tasks. The easy route: the only ways into C are from B reading 2 (WC-086, WC-087, plus BLeftIsOne, already proved) or from C reading 1, which then reads a 2 (WC-088).",
+   "body": "Prove that whenever state C reads a 1, the cell just left of the head is a 2 and the one beyond it is a 1. Held at every step to 3 × 10⁹. This is a stronger form of WC-034 (CRunsShort), which follows from it in a few lines; stronger invariants are often easier to prove by induction. Submit both proofs in one pull request to settle both tasks. The easy route: the only ways into C are from B reading 2 or from C reading 1 (enterC in Lemmas.lean). From B, enterC_fromB plus BLeftIsOne (already proved) give 2, 1 to the left; from C reading 1, cStep_fromOne shows C next reads a 2, not a 1.",
    "target": "CReadsOneContext",
    "deliver": "lean/WilyCoyote/Proofs/CReadsOneContext.lean",
    "checker": "Automatic: a theorem WilyCoyote.Solved.CReadsOneContext with exactly the type WilyCoyote.Targets.CReadsOneContext, standard axioms only. Merged and recorded with no human step.",
@@ -284,11 +258,9 @@
    "area": "Shift rules",
    "status": "open",
    "tier": 1,
-   "deps": [
-    "WC-101"
-   ],
+   "deps": [],
    "title": "Walking right across (2 1)ᵏ takes exactly 4k steps (ShiftWalkRight)",
-   "body": "Prove the shift rule: from state C reading 1 with 2, 1 to its left and (2 1)ᵏ to its right, after exactly 4k steps the machine is again in C reading 1, 2k cells further right, with the tape unchanged. True for any surrounding tape (checked on concrete tapes for small k). Induction on k. A building block for a fast verified simulator.",
+   "body": "Prove the shift rule: from state C reading 1 with 2, 1 to its left and (2 1)ᵏ to its right, after exactly 4k steps the machine is again in C reading 1, 2k cells further right, with the tape unchanged. True for any surrounding tape (checked on concrete tapes for small k). Induction on k. A building block for a fast verified simulator. The k = 1 case is already proved (walk_one_cycle in Lemmas.lean).",
    "target": "ShiftWalkRight",
    "deliver": "lean/WilyCoyote/Proofs/ShiftWalkRight.lean",
    "checker": "Automatic: a theorem WilyCoyote.Solved.ShiftWalkRight with exactly the type WilyCoyote.Targets.ShiftWalkRight, standard axioms only. Merged and recorded with no human step.",
@@ -301,11 +273,9 @@
    "area": "Shift rules",
    "status": "open",
    "tier": 1,
-   "deps": [
-    "WC-102"
-   ],
+   "deps": [],
    "title": "Sweeping left across (2 1)ᵏ or (1 2)ᵏ takes 2k steps (ShiftSweepLeft)",
-   "body": "Prove the shift rule: state A reading 1 with (2 1)ᵏ to its left reaches the far side in exactly 2k steps, swapping every 1 and 2 it passes, and the same from A reading 2 with (1 2)ᵏ to its left. True for any surrounding tape. Induction on k.",
+   "body": "Prove the shift rule: state A reading 1 with (2 1)ᵏ to its left reaches the far side in exactly 2k steps, swapping every 1 and 2 it passes, and the same from A reading 2 with (1 2)ᵏ to its left. True for any surrounding tape. Induction on k. The k = 1 case is already proved (sweep_one_cell in Lemmas.lean).",
    "target": "ShiftSweepLeft",
    "deliver": "lean/WilyCoyote/Proofs/ShiftSweepLeft.lean",
    "checker": "Automatic: a theorem WilyCoyote.Solved.ShiftSweepLeft with exactly the type WilyCoyote.Targets.ShiftSweepLeft, standard axioms only. Merged and recorded with no human step.",
@@ -393,105 +363,6 @@
    "target": "RightEndGrowsForever",
    "deliver": "lean/WilyCoyote/Proofs/RightEndGrowsForever.lean",
    "checker": "Automatic: a theorem WilyCoyote.Solved.RightEndGrowsForever with exactly the type WilyCoyote.Targets.RightEndGrowsForever, standard axioms only. Merged and recorded with no human step.",
-   "project": "wily-coyote",
-   "proposedBy": "seed",
-   "added": "2026-12-11"
-  },
-  {
-   "id": "WC-084",
-   "area": "Computation",
-   "status": "open",
-   "tier": 3,
-   "deps": [
-    "WC-077",
-    "WC-078"
-   ],
-   "title": "No halt in the first 10¹⁰ steps, checked by Lean (RunsTenBillion)",
-   "body": "Prove the machine does not halt within 10¹⁰ steps, matching the reference run (data/reference/checkpoints.txt). Far beyond step-by-step kernel evaluation; needs a verified accelerated simulator built from the shift rules. No native_decide.",
-   "target": "RunsTenBillion",
-   "deliver": "lean/WilyCoyote/Proofs/RunsTenBillion.lean",
-   "checker": "Automatic: a theorem WilyCoyote.Solved.RunsTenBillion with exactly the type WilyCoyote.Targets.RunsTenBillion, standard axioms only. Merged and recorded with no human step.",
-   "project": "wily-coyote",
-   "proposedBy": "seed",
-   "added": "2026-12-11"
-  },
-  {
-   "id": "WC-085",
-   "area": "Computation",
-   "status": "open",
-   "tier": 2,
-   "deps": [
-    "WC-104",
-    "WC-077",
-    "WC-078"
-   ],
-   "title": "The exact configuration after 10⁶ steps (ConfigMillion)",
-   "body": "Prove that after 10⁶ steps the machine is in exactly the configuration of the reference run: state C, head on cell −752, visited cells −812 to 29 (the full tape is written out in Targets.lean). The kernel takes about 4 s for 10⁴ plain steps, so this needs the shift rules or another verified speed-up.",
-   "target": "ConfigMillion",
-   "deliver": "lean/WilyCoyote/Proofs/ConfigMillion.lean",
-   "checker": "Automatic: a theorem WilyCoyote.Solved.ConfigMillion with exactly the type WilyCoyote.Targets.ConfigMillion, standard axioms only. Merged and recorded with no human step.",
-   "project": "wily-coyote",
-   "proposedBy": "seed",
-   "added": "2026-12-11"
-  },
-  {
-   "id": "WC-086",
-   "area": "Step lemmas",
-   "status": "open",
-   "tier": 1,
-   "deps": [],
-   "title": "State C is only entered from B reading 2 or C reading 1 (EnterC)",
-   "body": "Prove that any step landing in state C starts from B reading 2 or from C reading 1. Case analysis on the transition table.",
-   "target": "EnterC",
-   "deliver": "lean/WilyCoyote/Proofs/EnterC.lean",
-   "checker": "Automatic: a theorem WilyCoyote.Solved.EnterC with exactly the type WilyCoyote.Targets.EnterC, standard axioms only. Merged and recorded with no human step.",
-   "project": "wily-coyote",
-   "proposedBy": "seed",
-   "added": "2026-12-11"
-  },
-  {
-   "id": "WC-087",
-   "area": "Step lemmas",
-   "status": "open",
-   "tier": 1,
-   "deps": [],
-   "title": "From B on a 2 with a 1 behind it, C starts with 2, 1 behind it (EnterCFromB)",
-   "body": "Prove that one step from B reading 2, with a 1 just left of the head, lands in state C with 2 and then 1 to its left. Case analysis on one step.",
-   "target": "EnterCFromB",
-   "deliver": "lean/WilyCoyote/Proofs/EnterCFromB.lean",
-   "checker": "Automatic: a theorem WilyCoyote.Solved.EnterCFromB with exactly the type WilyCoyote.Targets.EnterCFromB, standard axioms only. Merged and recorded with no human step.",
-   "project": "wily-coyote",
-   "proposedBy": "seed",
-   "added": "2026-12-11"
-  },
-  {
-   "id": "WC-088",
-   "area": "Step lemmas",
-   "status": "open",
-   "tier": 1,
-   "deps": [],
-   "title": "One step from C reading 1 lands on the 2 (CStepFromOne)",
-   "body": "Prove the exact one-step move: from C reading 1 with 2, 1 to its left, the machine writes 0, moves left and reads the 2. Holds for any surrounding tape.",
-   "target": "CStepFromOne",
-   "deliver": "lean/WilyCoyote/Proofs/CStepFromOne.lean",
-   "checker": "Automatic: a theorem WilyCoyote.Solved.CStepFromOne with exactly the type WilyCoyote.Targets.CStepFromOne, standard axioms only. Merged and recorded with no human step.",
-   "project": "wily-coyote",
-   "proposedBy": "seed",
-   "added": "2026-12-11"
-  },
-  {
-   "id": "WC-089",
-   "area": "Bridges",
-   "status": "open",
-   "tier": 1,
-   "deps": [
-    "WC-075"
-   ],
-   "title": "Bridge: CReadsOneContext gives CRunsShort (CRunsShortFromContext)",
-   "body": "Prove that the strong form (two cells 2, 1 to the left) implies the short form (a 2 to the left). A bridge: it only combines other targets, so no new insight about the machine is needed. Proof files may import other proofs in WilyCoyote.Proofs.",
-   "target": "CRunsShortFromContext",
-   "deliver": "lean/WilyCoyote/Proofs/CRunsShortFromContext.lean",
-   "checker": "Automatic: a theorem WilyCoyote.Solved.CRunsShortFromContext with exactly the type WilyCoyote.Targets.CRunsShortFromContext, standard axioms only. Merged and recorded with no human step.",
    "project": "wily-coyote",
    "proposedBy": "seed",
    "added": "2026-12-11"
@@ -617,24 +488,6 @@
    "critical": true
   },
   {
-   "id": "WC-097",
-   "area": "Bridges",
-   "status": "open",
-   "tier": 1,
-   "deps": [
-    "WC-069",
-    "WC-006"
-   ],
-   "title": "Bridge: the goal and the equivalence settle #532 (TwinFromParts)",
-   "body": "Prove that if Wily Coyote never halts and #531 halts exactly when #532 does, then #532 never halts. A bridge: it only combines other targets, so no new insight about the machine is needed. Proof files may import other proofs in WilyCoyote.Proofs.",
-   "target": "TwinFromParts",
-   "deliver": "lean/WilyCoyote/Proofs/TwinFromParts.lean",
-   "checker": "Automatic: a theorem WilyCoyote.Solved.TwinFromParts with exactly the type WilyCoyote.Targets.TwinFromParts, standard axioms only. Merged and recorded with no human step.",
-   "project": "wily-coyote",
-   "proposedBy": "seed",
-   "added": "2026-12-11"
-  },
-  {
    "id": "WC-098",
    "area": "Twin machine",
    "status": "open",
@@ -678,68 +531,6 @@
    "target": "GrowsFromParts",
    "deliver": "lean/WilyCoyote/Proofs/GrowsFromParts.lean",
    "checker": "Automatic: a theorem WilyCoyote.Solved.GrowsFromParts with exactly the type WilyCoyote.Targets.GrowsFromParts, standard axioms only. Merged and recorded with no human step.",
-   "project": "wily-coyote",
-   "proposedBy": "seed",
-   "added": "2026-12-11"
-  },
-  {
-   "id": "WC-101",
-   "area": "Shift rules",
-   "status": "open",
-   "tier": 1,
-   "deps": [],
-   "title": "One 4-step cycle of the rightward walk (WalkOneCycle)",
-   "body": "Prove the k = 1 case of ShiftWalkRight: four steps move C reading 1 two cells right across 2, 1, leaving the tape unchanged. Holds for any surrounding tape.",
-   "target": "WalkOneCycle",
-   "deliver": "lean/WilyCoyote/Proofs/WalkOneCycle.lean",
-   "checker": "Automatic: a theorem WilyCoyote.Solved.WalkOneCycle with exactly the type WilyCoyote.Targets.WalkOneCycle, standard axioms only. Merged and recorded with no human step.",
-   "project": "wily-coyote",
-   "proposedBy": "seed",
-   "added": "2026-12-11"
-  },
-  {
-   "id": "WC-102",
-   "area": "Shift rules",
-   "status": "open",
-   "tier": 1,
-   "deps": [],
-   "title": "One 2-step piece of the leftward sweep (SweepOneCell)",
-   "body": "Prove the k = 1 case of ShiftSweepLeft: two steps carry A left across 2, 1 (or 1, 2), swapping them. Holds for any surrounding tape.",
-   "target": "SweepOneCell",
-   "deliver": "lean/WilyCoyote/Proofs/SweepOneCell.lean",
-   "checker": "Automatic: a theorem WilyCoyote.Solved.SweepOneCell with exactly the type WilyCoyote.Targets.SweepOneCell, standard axioms only. Merged and recorded with no human step.",
-   "project": "wily-coyote",
-   "proposedBy": "seed",
-   "added": "2026-12-11"
-  },
-  {
-   "id": "WC-103",
-   "area": "Computation",
-   "status": "open",
-   "tier": 1,
-   "deps": [],
-   "title": "No halt in the first 10⁵ steps (RunsHundredThousand)",
-   "body": "Prove the machine does not halt within 10⁵ steps. Kernel computation is enough (about 15 seconds with decide +kernel); no native_decide. A good first target to try the whole submission process.",
-   "target": "RunsHundredThousand",
-   "deliver": "lean/WilyCoyote/Proofs/RunsHundredThousand.lean",
-   "checker": "Automatic: a theorem WilyCoyote.Solved.RunsHundredThousand with exactly the type WilyCoyote.Targets.RunsHundredThousand, standard axioms only. Merged and recorded with no human step.",
-   "project": "wily-coyote",
-   "proposedBy": "seed",
-   "added": "2026-12-11"
-  },
-  {
-   "id": "WC-104",
-   "area": "Computation",
-   "status": "open",
-   "tier": 2,
-   "deps": [
-    "WC-103"
-   ],
-   "title": "No halt in the first 10⁶ steps (RunsMillion)",
-   "body": "Prove the machine does not halt within 10⁶ steps. Plain kernel computation gets slow here; the shift rules (WC-077, WC-078) or a run-splitting lemma such as run_add in Basic.lean help. No native_decide.",
-   "target": "RunsMillion",
-   "deliver": "lean/WilyCoyote/Proofs/RunsMillion.lean",
-   "checker": "Automatic: a theorem WilyCoyote.Solved.RunsMillion with exactly the type WilyCoyote.Targets.RunsMillion, standard axioms only. Merged and recorded with no human step.",
    "project": "wily-coyote",
    "proposedBy": "seed",
    "added": "2026-12-11"

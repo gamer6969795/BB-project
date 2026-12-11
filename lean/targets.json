@@ -19,12 +19,6 @@
    ],
    "tier": 2
   },
-  "RunsHundredMillion": {
-   "tasks": [
-    "WC-010"
-   ],
-   "tier": 3
-  },
   "Equivalence": {
    "tasks": [
     "WC-006"
@@ -121,42 +115,6 @@
    ],
    "tier": 4
   },
-  "RunsTenBillion": {
-   "tasks": [
-    "WC-084"
-   ],
-   "tier": 3
-  },
-  "ConfigMillion": {
-   "tasks": [
-    "WC-085"
-   ],
-   "tier": 2
-  },
-  "EnterC": {
-   "tasks": [
-    "WC-086"
-   ],
-   "tier": 1
-  },
-  "EnterCFromB": {
-   "tasks": [
-    "WC-087"
-   ],
-   "tier": 1
-  },
-  "CStepFromOne": {
-   "tasks": [
-    "WC-088"
-   ],
-   "tier": 1
-  },
-  "CRunsShortFromContext": {
-   "tasks": [
-    "WC-089"
-   ],
-   "tier": 1
-  },
   "CNeverAtLeftEnd": {
    "tasks": [
     "WC-090"
@@ -199,12 +157,6 @@
    ],
    "tier": 1
   },
-  "TwinFromParts": {
-   "tasks": [
-    "WC-097"
-   ],
-   "tier": 1
-  },
   "EquivalenceForward": {
    "tasks": [
     "WC-098"
@@ -220,30 +172,6 @@
   "GrowsFromParts": {
    "tasks": [
     "WC-100"
-   ],
-   "tier": 2
-  },
-  "WalkOneCycle": {
-   "tasks": [
-    "WC-101"
-   ],
-   "tier": 1
-  },
-  "SweepOneCell": {
-   "tasks": [
-    "WC-102"
-   ],
-   "tier": 1
-  },
-  "RunsHundredThousand": {
-   "tasks": [
-    "WC-103"
-   ],
-   "tier": 1
-  },
-  "RunsMillion": {
-   "tasks": [
-    "WC-104"
    ],
    "tier": 2
   }

@@ -13,8 +13,8 @@ This file is hash-guarded (see `lean/guard.sha256`). Changing a target is a
 deliberate maintainer decision, never part of a proof.
 
 Before posting, every statement about the machine's run was tested on the real
-machine up to 3 × 10⁹ steps (`tools/check_targets.c`), and the computational ones
-against the reference run. The shift rules were checked on concrete tapes. The final
+machine up to 3 × 10⁹ steps (`tools/check_targets.c`). The shift rules were checked on
+concrete tapes. Small facts proved along the way live in `WilyCoyote/Lemmas.lean`. The final
 answers (Goal, CoyoteHalts, TwinGoal, Equivalence, RightEndGrowsForever) cannot be
 tested by running the machine.
 -/
@@ -79,10 +79,6 @@ def HaltOnlyAtRightEnd : Prop :=
   ∀ c c', Reachable c → step coyote c = some c' → c'.state = C → c'.head = s0 →
     c.state = B ∧ c.head = s2 ∧ c.right = []
 
-/-- Task WC-010. No halt in the first 10⁸ steps. Far beyond what the kernel can
-check step by step (10⁴ steps take about 4 s), so this needs a verified
-accelerated simulator. -/
-def RunsHundredMillion : Prop := (run coyote 100000000 init).isSome = true
 
 /-- Task WC-006. The equivalence of holdouts #531 and #532. -/
 def Equivalence : Prop := WilyCoyote.Equivalence
@@ -164,41 +160,17 @@ def RightEndLogLower : Prop :=
 def RightEndGrowsForever : Prop :=
   ∀ N : Nat, ∃ n c p, At n c p ∧ (N : Int) ≤ c.hiCell p
 
-/-- Task WC-084. No halt in the first 10¹⁰ steps (matches the reference run). -/
-def RunsTenBillion : Prop := (run coyote 10000000000 init).isSome = true
-
-/-- Task WC-085. The exact configuration after 10⁶ steps, matching the reference
-run (`data/reference/checkpoints.txt`, t = 1000000: state C, head on cell -752,
-visited cells -812 to 29). -/
-def ConfigMillion : Prop :=
-  run coyote 1000000 init = some ⟨C, [s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1],
-    s1,
-    [s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s1, s1, s2, s2, s2, s2, s1, s1, s2, s2, s1, s1, s2, s2, s1, s2, s2, s1, s2, s2, s1, s2, s2, s1, s2, s2, s1, s1, s1]⟩
 
 /-! ## Easier pieces of the harder targets
 
-One-step lemmas, small computations, and "bridges" that combine other targets.
+Smaller invariants, and "bridges" that combine other targets.
 A bridge is a target of the form `A → B → C`: proving it shows the harder target
 `C` follows from the smaller ones, so the hard work is isolated. Proof files may
 import other proofs from `WilyCoyote.Proofs`. -/
 
-/-- Task WC-086. The only ways into state C: B reading 2, or C reading 1. -/
-def EnterC : Prop :=
-  ∀ c c', step coyote c = some c' → c'.state = C →
-    (c.state = B ∧ c.head = s2) ∨ (c.state = C ∧ c.head = s1)
 
-/-- Task WC-087. From B reading 2 with a 1 to its left, the next step is in C with
-2, 1 to its left. -/
-def EnterCFromB : Prop :=
-  ∀ c c', step coyote c = some c' → c.state = B → c.head = s2 → c.leftSym = s1 →
-    c'.state = C ∧ c'.left.take 2 = [s2, s1]
 
-/-- Task WC-088. One step from C reading 1 with 2, 1 to its left: C then reads the 2. -/
-def CStepFromOne : Prop :=
-  ∀ l r, step coyote ⟨C, s2 :: s1 :: l, s1, r⟩ = some ⟨C, s1 :: l, s2, s0 :: r⟩
 
-/-- Task WC-089. Bridge: the strong form of the C lemma gives the short form. -/
-def CRunsShortFromContext : Prop := CReadsOneContext → CRunsShort
 
 /-- Task WC-090. State C never stands on the leftmost visited cell. -/
 def CNeverAtLeftEnd : Prop :=
@@ -227,8 +199,6 @@ def NeverBTwoAtRightEnd : Prop :=
 give the main goal. -/
 def GoalFromParts : Prop := HaltOnlyAtRightEnd → NeverBTwoAtRightEnd → Goal
 
-/-- Task WC-097. Bridge: the main goal and the equivalence settle the twin. -/
-def TwinFromParts : Prop := Goal → Equivalence → TwinGoal
 
 /-- Task WC-098. One direction of the equivalence: if #531 halts, so does #532. -/
 def EquivalenceForward : Prop := Halts coyote → Halts twin
@@ -240,22 +210,9 @@ def EquivalenceBackward : Prop := Halts twin → Halts coyote
 makes the right end grow forever. -/
 def GrowsFromParts : Prop := Goal → RightEndLogLower → RightEndGrowsForever
 
-/-- Task WC-101. One cycle of the rightward walk (the case k = 1 of `ShiftWalkRight`). -/
-def WalkOneCycle : Prop :=
-  ∀ l r, run coyote 4 ⟨C, s2 :: s1 :: l, s1, s2 :: s1 :: r⟩ =
-    some ⟨C, s2 :: s1 :: s2 :: s1 :: l, s1, r⟩
 
-/-- Task WC-102. One cell pair of the leftward sweep (the case k = 1 of
-`ShiftSweepLeft`). -/
-def SweepOneCell : Prop :=
-  ∀ l r, run coyote 2 ⟨A, s2 :: s1 :: l, s1, r⟩ = some ⟨A, l, s1, s1 :: s2 :: r⟩ ∧
-    run coyote 2 ⟨A, s1 :: s2 :: l, s2, r⟩ = some ⟨A, l, s2, s2 :: s1 :: r⟩
 
-/-- Task WC-103. No halt in the first 10⁵ steps. -/
-def RunsHundredThousand : Prop := (run coyote 100000 init).isSome = true
 
-/-- Task WC-104. No halt in the first 10⁶ steps. -/
-def RunsMillion : Prop := (run coyote 1000000 init).isSome = true
 
 end Targets
 end WilyCoyote
