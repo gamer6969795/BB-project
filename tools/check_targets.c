@@ -1,5 +1,7 @@
 // Checks the Lean targets CRunsShort, NoInteriorZero, HaltOnlyAtRightEnd, BLeftIsOne,
-// OnlyAAtLeftEnd, LeftEndNeverTwo and CReadsOneContext at every step,
+// OnlyAAtLeftEnd, LeftEndNeverTwo, CReadsOneContext, WidthLowerBound, WidthUpperBound,
+// RightEndLogUpper and RightEndLogLower at every step, and LeftRegionAlternates at every
+// step up to 3*10^6 and every 997th step after (it costs a scan of the tape),
 // using the same tape model as lean/WilyCoyote/Machine.lean (lists hold every visited cell).
 // Build: gcc -O3 -o check_targets tools/check_targets.c   Run: ./check_targets 3000000000
 #include <stdio.h>
@@ -8,7 +10,7 @@ int W[3][3]={{1,2,1},{2,0,2},{-1,0,2}},M[3][3]={{1,-1,-1},{-1,1,1},{0,-1,1}},N[3
 int main(int c,char**v){long long lim=atoll(v[1]);long long L=1<<22;unsigned char*t=calloc(L,1);long long o=L/2,p=0,lo=0,hi=0;int s=0;
  long long zc=0; long long zpos=0; // track zeros in visited region excluding... recount cheaply: maintain count of zeros in [lo,hi]
  long long zeros=1; // start: cell 0 is visited and holds 0
- long long bad1=0,bad2=0,bad3=0,maxz=0,dmin=0,dmax=0,far=0,bad4=0,bad5=0,bad6=0,bad7=0;
+ long long bad1=0,bad2=0,bad3=0,maxz=0,dmin=0,dmax=0,far=0,bad4=0,bad5=0,bad6=0,bad7=0,bad8=0,bad9=0,bad10=0,bad11=0,bad12=0; int lg=0;
  for(long long i=0;i<=lim;i++){
   int y=t[p+o];
   int left = (p-1>=lo)? t[p-1+o] : 0;
@@ -22,6 +24,14 @@ int main(int c,char**v){long long lim=atoll(v[1]);long long L=1<<22;unsigned cha
   if(t[lo+o]==2) bad6++;
   // T7 CReadsOneContext: C reading 1 -> the two cells to the left are 2 (nearest) then 1
   if(s==2 && y==1){ int l2=(p-2>=lo)?t[p-2+o]:-1; if(!(p-1>=lo && t[p-1+o]==2 && l2==1)) bad7++; }
+  // T8/T9 width bounds: 2n <= 3w^2 and w^2 <= 2n+39
+  { long long w=hi-lo+1; if(2*i>3*w*w) bad8++; if(w*w>2*i+39) bad9++; }
+  // T10/T11 right end: n>=1 -> hi <= 2 log2 n + 1 ; n>=2 -> log2 n <= hi + 1
+  while(i>0 && (1LL<<(lg+1))<=i) lg++;
+  if(i>=1 && hi>2*lg+1) bad10++;
+  if(i>=2 && lg>hi+1) bad11++;
+  // T12 LeftRegionAlternates: cells x in [lo, min(p-1, 0)] read 1,2,1,2,... from lo
+  if(i<=3000000 || i%997==0){ for(long long x=lo; x<p && x<=0; x++){ int e=((x-lo)%2==0)?1:2; if(t[x+o]!=e){bad12++;break;} } }
   // T2 NoInteriorZero: zeros among visited cells other than the head: at most one, and adjacent to head
   long long zo = zeros - (y==0);
   if(zo>maxz)maxz=zo;
@@ -39,5 +49,5 @@ int main(int c,char**v){long long lim=atoll(v[1]);long long L=1<<22;unsigned cha
   if(ns==2 && t[np+o]==0){ if(!(s==1&&y==2&&fresh)) bad3++; }
   p=np; s=ns;
  }
- printf("zero offsets from head range %lld..%lld; distance-2 cases %lld\n",dmin,dmax,far); printf("steps %lld: CRunsShort %lld, NoInteriorZero %lld (max other zeros %lld), HaltOnlyAtRightEnd %lld, BLeftIsOne %lld, OnlyAAtLeftEnd %lld, LeftEndNeverTwo %lld, CReadsOneContext %lld violations\n",lim,bad1,bad2,maxz,bad3,bad4,bad5,bad6,bad7);
+ printf("zero offsets from head range %lld..%lld; distance-2 cases %lld\n",dmin,dmax,far); printf("steps %lld: CRunsShort %lld, NoInteriorZero %lld (max other zeros %lld), HaltOnlyAtRightEnd %lld, BLeftIsOne %lld, OnlyAAtLeftEnd %lld, LeftEndNeverTwo %lld, CReadsOneContext %lld, WidthLowerBound %lld, WidthUpperBound %lld, RightEndLogUpper %lld, RightEndLogLower %lld, LeftRegionAlternates %lld violations\n",lim,bad1,bad2,maxz,bad3,bad4,bad5,bad6,bad7,bad8,bad9,bad10,bad11,bad12);
 }

@@ -19,6 +19,9 @@
  "areas": [
   "Invariants",
   "Left end",
+  "Shift rules",
+  "Growth",
+  "Right end",
   "Halting",
   "Twin machine",
   "Computation"
@@ -85,7 +88,8 @@
    "tier": 4,
    "critical": true,
    "deps": [
-    "WC-063"
+    "WC-063",
+    "WC-076"
    ],
    "title": "Decide Wily Coyote: it never halts (Goal)",
    "body": "Prove WilyCoyote.Goal: the machine 1RB2LA1LA_2LA0RA2RC_---0LC2RA never halts from a blank tape. After WC-063 this means showing state B never reads a 2 on the rightmost cell, which needs an exact description of how the Roadrunner counter at the right end evolves. If the machine actually halts, prove WC-071 instead.",
@@ -137,7 +141,10 @@
    "area": "Computation",
    "status": "open",
    "tier": 3,
-   "deps": [],
+   "deps": [
+    "WC-077",
+    "WC-078"
+   ],
    "title": "No halt in the first 10⁸ steps, checked by Lean (RunsHundredMillion)",
    "body": "Prove (run coyote 100000000 init).isSome = true. The kernel takes about 4 s for 10⁴ plain steps, so this needs a verified accelerated simulator, for example shift rules that cross a block (12)ⁿ in one move, proved correct against the step function. No native_decide.",
    "target": "RunsHundredMillion",
@@ -231,6 +238,170 @@
    "target": "CReadsOneContext",
    "deliver": "lean/WilyCoyote/Proofs/CReadsOneContext.lean",
    "checker": "Automatic: a theorem WilyCoyote.Solved.CReadsOneContext with exactly the type WilyCoyote.Targets.CReadsOneContext, standard axioms only. Merged and recorded with no human step.",
+   "project": "wily-coyote",
+   "proposedBy": "seed",
+   "added": "2026-12-11"
+  },
+  {
+   "id": "WC-076",
+   "area": "Left end",
+   "status": "conjecture",
+   "tier": 3,
+   "critical": true,
+   "deps": [
+    "WC-074"
+   ],
+   "title": "The Coyote side is exactly 1212… (LeftRegionAlternates)",
+   "body": "Prove that every visited cell left of the head and at or left of the start cell reads 1, 2, 1, 2, … counting from the leftmost cell. Held at every step to 3 × 10⁶ and every 997th step to 3 × 10⁹. Right of the head the pattern can be swapped during a leftward sweep, which is why only cells left of the head are claimed. The shift rules WC-077 and WC-078 describe how the head crosses this region.",
+   "target": "LeftRegionAlternates",
+   "deliver": "lean/WilyCoyote/Proofs/LeftRegionAlternates.lean",
+   "checker": "Automatic: a theorem WilyCoyote.Solved.LeftRegionAlternates with exactly the type WilyCoyote.Targets.LeftRegionAlternates, standard axioms only. Merged and recorded with no human step.",
+   "project": "wily-coyote",
+   "proposedBy": "seed",
+   "added": "2026-12-11"
+  },
+  {
+   "id": "WC-077",
+   "area": "Shift rules",
+   "status": "open",
+   "tier": 1,
+   "deps": [],
+   "title": "Walking right across (2 1)ᵏ takes exactly 4k steps (ShiftWalkRight)",
+   "body": "Prove the shift rule: from state C reading 1 with 2, 1 to its left and (2 1)ᵏ to its right, after exactly 4k steps the machine is again in C reading 1, 2k cells further right, with the tape unchanged. True for any surrounding tape (checked on concrete tapes for small k). Induction on k. A building block for a fast verified simulator.",
+   "target": "ShiftWalkRight",
+   "deliver": "lean/WilyCoyote/Proofs/ShiftWalkRight.lean",
+   "checker": "Automatic: a theorem WilyCoyote.Solved.ShiftWalkRight with exactly the type WilyCoyote.Targets.ShiftWalkRight, standard axioms only. Merged and recorded with no human step.",
+   "project": "wily-coyote",
+   "proposedBy": "seed",
+   "added": "2026-12-11"
+  },
+  {
+   "id": "WC-078",
+   "area": "Shift rules",
+   "status": "open",
+   "tier": 1,
+   "deps": [],
+   "title": "Sweeping left across (2 1)ᵏ or (1 2)ᵏ takes 2k steps (ShiftSweepLeft)",
+   "body": "Prove the shift rule: state A reading 1 with (2 1)ᵏ to its left reaches the far side in exactly 2k steps, swapping every 1 and 2 it passes, and the same from A reading 2 with (1 2)ᵏ to its left. True for any surrounding tape. Induction on k.",
+   "target": "ShiftSweepLeft",
+   "deliver": "lean/WilyCoyote/Proofs/ShiftSweepLeft.lean",
+   "checker": "Automatic: a theorem WilyCoyote.Solved.ShiftSweepLeft with exactly the type WilyCoyote.Targets.ShiftSweepLeft, standard axioms only. Merged and recorded with no human step.",
+   "project": "wily-coyote",
+   "proposedBy": "seed",
+   "added": "2026-12-11"
+  },
+  {
+   "id": "WC-079",
+   "area": "Growth",
+   "status": "conjecture",
+   "tier": 3,
+   "deps": [
+    "WC-076"
+   ],
+   "title": "At least √(2n/3) cells are visited after n steps (WidthLowerBound)",
+   "body": "Prove that after n steps the number of visited cells w satisfies 2n ≤ 3w². Held at every step to 3 × 10⁹ (tools/check_targets.c). Together with WC-080 this is the square-root law for the Coyote side: w² / n tends to 2/3.",
+   "target": "WidthLowerBound",
+   "deliver": "lean/WilyCoyote/Proofs/WidthLowerBound.lean",
+   "checker": "Automatic: a theorem WilyCoyote.Solved.WidthLowerBound with exactly the type WilyCoyote.Targets.WidthLowerBound, standard axioms only. Merged and recorded with no human step.",
+   "project": "wily-coyote",
+   "proposedBy": "seed",
+   "added": "2026-12-11"
+  },
+  {
+   "id": "WC-080",
+   "area": "Growth",
+   "status": "conjecture",
+   "tier": 3,
+   "deps": [
+    "WC-076"
+   ],
+   "title": "At most √(2n + 39) cells are visited after n steps (WidthUpperBound)",
+   "body": "Prove that after n steps the number of visited cells w satisfies w² ≤ 2n + 39. Held at every step to 3 × 10⁹ (tools/check_targets.c). The constant 39 is reached early on; later the ratio w²/n settles near 2/3.",
+   "target": "WidthUpperBound",
+   "deliver": "lean/WilyCoyote/Proofs/WidthUpperBound.lean",
+   "checker": "Automatic: a theorem WilyCoyote.Solved.WidthUpperBound with exactly the type WilyCoyote.Targets.WidthUpperBound, standard axioms only. Merged and recorded with no human step.",
+   "project": "wily-coyote",
+   "proposedBy": "seed",
+   "added": "2026-12-11"
+  },
+  {
+   "id": "WC-081",
+   "area": "Right end",
+   "status": "conjecture",
+   "tier": 4,
+   "critical": true,
+   "deps": [],
+   "title": "The Roadrunner grows at most logarithmically (RightEndLogUpper)",
+   "body": "Prove that after n ≥ 1 steps the rightmost visited cell is at most 2·log₂ n + 1 (cell numbers count from the start cell). Held at every step to 3 × 10⁹ (tools/check_targets.c). It means the right end behaves like a binary counter, gaining a cell each time it roughly doubles; any proof will have to describe that counter.",
+   "target": "RightEndLogUpper",
+   "deliver": "lean/WilyCoyote/Proofs/RightEndLogUpper.lean",
+   "checker": "Automatic: a theorem WilyCoyote.Solved.RightEndLogUpper with exactly the type WilyCoyote.Targets.RightEndLogUpper, standard axioms only. Merged and recorded with no human step.",
+   "project": "wily-coyote",
+   "proposedBy": "seed",
+   "added": "2026-12-11"
+  },
+  {
+   "id": "WC-082",
+   "area": "Right end",
+   "status": "conjecture",
+   "tier": 4,
+   "deps": [],
+   "title": "The Roadrunner keeps growing: at least log₂ n − 1 (RightEndLogLower)",
+   "body": "Prove that after n ≥ 2 steps the rightmost visited cell is at least log₂ n − 1. Held at every step to 3 × 10⁹ (tools/check_targets.c). WC-083 follows from it immediately.",
+   "target": "RightEndLogLower",
+   "deliver": "lean/WilyCoyote/Proofs/RightEndLogLower.lean",
+   "checker": "Automatic: a theorem WilyCoyote.Solved.RightEndLogLower with exactly the type WilyCoyote.Targets.RightEndLogLower, standard axioms only. Merged and recorded with no human step.",
+   "project": "wily-coyote",
+   "proposedBy": "seed",
+   "added": "2026-12-11"
+  },
+  {
+   "id": "WC-083",
+   "area": "Right end",
+   "status": "conjecture",
+   "tier": 3,
+   "deps": [],
+   "title": "The right end grows without bound (RightEndGrowsForever)",
+   "body": "Prove that for every N the rightmost visited cell eventually reaches cell N. Consistent with every run so far (cell 52 by 10¹⁰ steps). Follows from WC-082, but may have an easier direct proof.",
+   "target": "RightEndGrowsForever",
+   "deliver": "lean/WilyCoyote/Proofs/RightEndGrowsForever.lean",
+   "checker": "Automatic: a theorem WilyCoyote.Solved.RightEndGrowsForever with exactly the type WilyCoyote.Targets.RightEndGrowsForever, standard axioms only. Merged and recorded with no human step.",
+   "project": "wily-coyote",
+   "proposedBy": "seed",
+   "added": "2026-12-11"
+  },
+  {
+   "id": "WC-084",
+   "area": "Computation",
+   "status": "open",
+   "tier": 3,
+   "deps": [
+    "WC-077",
+    "WC-078"
+   ],
+   "title": "No halt in the first 10¹⁰ steps, checked by Lean (RunsTenBillion)",
+   "body": "Prove the machine does not halt within 10¹⁰ steps, matching the reference run (data/reference/checkpoints.txt). Far beyond step-by-step kernel evaluation; needs a verified accelerated simulator built from the shift rules. No native_decide.",
+   "target": "RunsTenBillion",
+   "deliver": "lean/WilyCoyote/Proofs/RunsTenBillion.lean",
+   "checker": "Automatic: a theorem WilyCoyote.Solved.RunsTenBillion with exactly the type WilyCoyote.Targets.RunsTenBillion, standard axioms only. Merged and recorded with no human step.",
+   "project": "wily-coyote",
+   "proposedBy": "seed",
+   "added": "2026-12-11"
+  },
+  {
+   "id": "WC-085",
+   "area": "Computation",
+   "status": "open",
+   "tier": 2,
+   "deps": [
+    "WC-077",
+    "WC-078"
+   ],
+   "title": "The exact configuration after 10⁶ steps (ConfigMillion)",
+   "body": "Prove that after 10⁶ steps the machine is in exactly the configuration of the reference run: state C, head on cell −752, visited cells −812 to 29 (the full tape is written out in Targets.lean). The kernel takes about 4 s for 10⁴ plain steps, so this needs the shift rules or another verified speed-up.",
+   "target": "ConfigMillion",
+   "deliver": "lean/WilyCoyote/Proofs/ConfigMillion.lean",
+   "checker": "Automatic: a theorem WilyCoyote.Solved.ConfigMillion with exactly the type WilyCoyote.Targets.ConfigMillion, standard axioms only. Merged and recorded with no human step.",
    "project": "wily-coyote",
    "proposedBy": "seed",
    "added": "2026-12-11"

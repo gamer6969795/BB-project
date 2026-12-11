@@ -72,6 +72,66 @@
     "WC-075"
    ],
    "tier": 2
+  },
+  "LeftRegionAlternates": {
+   "tasks": [
+    "WC-076"
+   ],
+   "tier": 3
+  },
+  "ShiftWalkRight": {
+   "tasks": [
+    "WC-077"
+   ],
+   "tier": 1
+  },
+  "ShiftSweepLeft": {
+   "tasks": [
+    "WC-078"
+   ],
+   "tier": 1
+  },
+  "WidthLowerBound": {
+   "tasks": [
+    "WC-079"
+   ],
+   "tier": 3
+  },
+  "WidthUpperBound": {
+   "tasks": [
+    "WC-080"
+   ],
+   "tier": 3
+  },
+  "RightEndLogUpper": {
+   "tasks": [
+    "WC-081"
+   ],
+   "tier": 4
+  },
+  "RightEndLogLower": {
+   "tasks": [
+    "WC-082"
+   ],
+   "tier": 4
+  },
+  "RightEndGrowsForever": {
+   "tasks": [
+    "WC-083"
+   ],
+   "tier": 3
+  },
+  "RunsTenBillion": {
+   "tasks": [
+    "WC-084"
+   ],
+   "tier": 3
+  },
+  "ConfigMillion": {
+   "tasks": [
+    "WC-085"
+   ],
+   "tier": 2
   }
  }
 }
