@@ -46,11 +46,6 @@ end WilyCoyote
 namespace WilyCoyote
 open Sym St
 
-/-- The cell just left of the head (0 if unvisited). -/
-def Config.leftSym (c : Config) : Sym := c.left.headD s0
-/-- The cell just right of the head (0 if unvisited). -/
-def Config.rightSym (c : Config) : Sym := c.right.headD s0
-
 /-- One step before a halt (task WC-063, first step): the machine reaches
 "state C reading 0" only from B reading 2 with a 0 to its right, or from
 C reading 1 with a 0 to its left. -/

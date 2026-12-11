@@ -1,0 +1,66 @@
+name: Auto-merge proofs
+
+# When "Lean proofs" passes on a pull request that ONLY adds or edits files in
+# lean/WilyCoyote/Proofs/ and solves at least one target, merge it and record the result.
+# This workflow never checks out or runs the pull request's code; it only reads the
+# saved result and inspects the pull request through the GitHub API.
+# Turn it off by setting the repository variable AUTO_MERGE_PROOFS to false.
+on:
+  workflow_run:
+    workflows: ["Lean proofs"]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      vars.AUTO_MERGE_PROOFS != 'false'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: proof-check
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: pr
+
+      - name: Check the pull request and merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess, sys
+          repo, head = os.environ["REPO"], os.environ["HEAD_SHA"]
+          def gh(*a): return subprocess.run(["gh", *a], capture_output=True, text=True, check=True).stdout
+          n = int(json.load(open("pr/pr.json"))["number"])
+          solved = [s for s in json.load(open("pr/result.json")).get("solved", []) if re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", s)]
+          pr = json.loads(gh("api", f"repos/{repo}/pulls/{n}"))
+          files = [f for page in json.loads(gh("api", "--paginate", "--slurp", f"repos/{repo}/pulls/{n}/files")) for f in page]
+          why = []
+          if pr["state"] != "open": why.append("the pull request is not open")
+          if pr["head"]["sha"] != head: why.append("new commits arrived after the check ran")
+          if pr["base"]["ref"] != "main": why.append("it does not target main")
+          bad = [f["filename"] for f in files if not re.fullmatch(r"lean/WilyCoyote/Proofs/[A-Za-z][A-Za-z0-9_]*\.lean", f["filename"]) or f["status"] not in ("added", "modified")]
+          if bad: why.append("it changes files outside lean/WilyCoyote/Proofs/: " + ", ".join(bad[:5]))
+          if len(files) > 20: why.append("it changes more than 20 files")
+          names = {f["filename"] for f in files}
+          new = [s for s in solved if f"lean/WilyCoyote/Proofs/{s}.lean" in names]
+          if not new: why.append("it does not add a proof of any target (helper-only changes need a human review)")
+          if why:
+              print("Not auto-merging #%d: %s" % (n, "; ".join(why)))
+              if pr["state"] == "open" and pr["head"]["sha"] == head:
+                  gh("pr", "comment", str(n), "--repo", repo, "--body", "The Lean check passed, but this was not merged automatically because " + "; ".join(why) + ". A maintainer will review it.")
+              sys.exit(0)
+          gh("pr", "merge", str(n), "--repo", repo, "--squash", "--match-head-commit", head)
+          gh("pr", "comment", str(n), "--repo", repo, "--body", "Verified by Lean and merged automatically. Solved: " + ", ".join(f"`{s}`" for s in new) + ". The board updates in a few minutes.")
+          gh("workflow", "run", "record-proofs.yml", "--repo", repo, "--ref", "main")
+          print("merged #%d, solved %s" % (n, new))
+          PY

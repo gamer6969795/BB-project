@@ -16,7 +16,8 @@
    "tasks": [
     "WC-006",
     "WC-007"
-   ]
+   ],
+   "target": "Equivalence"
   },
   {
    "id": "F-002",
@@ -156,6 +157,57 @@
    "tasks": [
     "WC-084"
    ]
+  },
+  {
+   "id": "F-011",
+   "date": "2026-12-11",
+   "by": "Claude (seeding the board)",
+   "status": "reported",
+   "statement": "Apart from the cell under the head, at most one visited cell holds a 0 at any moment, and it is at most 2 cells from the head. Distance 2 happens only in the 8 near misses at the right end; otherwise the 0 is adjacent to the head.",
+   "evidence": "Checked at every step up to 3 × 10⁹. This corrects an earlier, too strong wording (the 0 is not always adjacent).",
+   "reproduce": "gcc -O3 -o check_targets tools/check_targets.c && ./check_targets 3000000000",
+   "files": [
+    "tools/check_targets.c"
+   ],
+   "tasks": [
+    "WC-040",
+    "WC-041"
+   ],
+   "target": "NoInteriorZero"
+  },
+  {
+   "id": "F-012",
+   "date": "2026-12-11",
+   "by": "Claude (seeding the board)",
+   "status": "reported",
+   "statement": "Whenever state C reads a 1, the cell to its left is a 2 (49,971,621 of 49,971,621 times in 3 × 10⁸ steps, and no exception up to 3 × 10⁹). So each visit to C lasts at most 2 steps. No simple local pattern explains it: adjacent 1s do occur elsewhere on the tape.",
+   "evidence": "Checked at every step up to 3 × 10⁹.",
+   "reproduce": "gcc -O3 -o check_targets tools/check_targets.c && ./check_targets 3000000000",
+   "files": [
+    "tools/check_targets.c"
+   ],
+   "tasks": [
+    "WC-034",
+    "WC-038"
+   ],
+   "target": "CRunsShort"
+  },
+  {
+   "id": "F-013",
+   "date": "2026-12-11",
+   "by": "Claude (seeding the board)",
+   "status": "reported",
+   "statement": "Every time the machine could have moved into its halting situation (state C reading 0), the step before was state B reading 2 on the rightmost visited cell; in fact the situation never arose in 3 × 10⁹ steps.",
+   "evidence": "Checked at every step up to 3 × 10⁹.",
+   "reproduce": "gcc -O3 -o check_targets tools/check_targets.c && ./check_targets 3000000000",
+   "files": [
+    "tools/check_targets.c"
+   ],
+   "tasks": [
+    "WC-063",
+    "WC-064"
+   ],
+   "target": "HaltOnlyAtRightEnd"
   }
  ]
 }

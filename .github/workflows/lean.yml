@@ -1,28 +1,28 @@
 name: Lean proofs
 
-# Builds the Lean library and rejects anything that is not a real proof:
-# sorry, native_decide, or new axioms (checked on the compiled proofs, not the text).
-# Also refuses silent changes to the agreed statement of the goal.
+# Builds the Lean library and verifies proofs of the fixed targets:
+# guarded files unchanged, proof files screened, lake build, exact-type and axiom checks.
+# Runs read-only. For pull requests it saves the result for the auto-merge workflow.
 on:
   push:
-    paths: ["lean/**", ".github/workflows/lean.yml"]
+    branches: [main]
+    paths: ["lean/**", "tools/lean_verify.py", ".github/workflows/lean.yml"]
   pull_request:
-    paths: ["lean/**", ".github/workflows/lean.yml"]
+    paths: ["lean/**", "tools/lean_verify.py", ".github/workflows/lean.yml"]
+
+permissions:
+  contents: read
 
 jobs:
-  build:
+  verify:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: lean
     steps:
       - uses: actions/checkout@v4
 
       - name: Install Lean (elan)
-        working-directory: .
         run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
-          bash elan-init.sh -y --default-toolchain none
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          bash /tmp/elan-init.sh -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       - uses: actions/cache@v4
@@ -30,32 +30,24 @@ jobs:
           path: ~/.elan/toolchains
           key: elan-${{ hashFiles('lean/lean-toolchain') }}
 
-      - name: Build
-        run: lake build 2>&1 | tee build.log
-
-      - name: No sorry warnings
-        run: |
-          if grep -q "declaration uses 'sorry'\|declaration uses \`sorry\`" build.log; then
-            echo "::error::A declaration uses sorry. Hand in complete proofs only."; exit 1
-          fi
-
-      - name: Axiom check (compiled proofs)
-        run: lake env lean CheckAxioms.lean
-
-      - name: The agreed statement is unchanged
-        run: |
-          if [ "$(sha256sum WilyCoyote/Statement.lean | cut -d' ' -f1)" != "$(cat statement.sha256)" ]; then
-            echo "::error::WilyCoyote/Statement.lean changed. The goal can only be changed deliberately by a maintainer, who must also update lean/statement.sha256."
-            exit 1
-          fi
+      - name: Verify
+        shell: bash
+        run: python3 tools/lean_verify.py --json result.json 2>&1 | tee verify.log
 
       - name: Summary
         if: always()
         run: |
-          {
-            echo "## Lean check"
-            echo
-            echo '```'
-            tail -5 build.log || true
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          { echo "## Lean check"; echo; echo '```'; grep -E "FAIL|checked .* theorems|Build completed" verify.log || tail -20 verify.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save result for auto-merge
+        if: github.event_name == 'pull_request'
+        run: |
+          mkdir -p pr
+          echo '{"number": ${{ github.event.pull_request.number }}}' > pr/pr.json
+          cp result.json pr/result.json
+
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: proof-check
+          path: pr/

@@ -149,8 +149,8 @@
    "tier": 2,
    "title": "Lean: #531 halts if and only if #532 halts",
    "body": "Holdout #532 (1RB2LA1LA_2LA0RA2RC_---1RB2RA) is reported equivalent to Wily Coyote. Prove the equivalence formally so one proof settles both.",
-   "deliver": "Lean 4 file in lean/ that builds in CI with no sorry.",
-   "checker": "lake build in CI, then one reviewer reads the theorem statement.",
+   "deliver": "lean/WilyCoyote/Proofs/Equivalence.lean",
+   "checker": "Automatic: a Lean theorem WilyCoyote.Solved.Equivalence of exactly the type WilyCoyote.Targets.Equivalence, in lean/WilyCoyote/Proofs/Equivalence.lean, with standard axioms only.",
    "deps": [
     "WC-003",
     "WC-007"
@@ -159,7 +159,8 @@
    "added": "2026-12-11",
    "notes": [
     "Started (Dec 2026): both tables are defined, and coyote_eq_twin_off_C1 proves they differ only at (C, 1)."
-   ]
+   ],
+   "target": "Equivalence"
   },
   {
    "id": "WC-007",
@@ -218,14 +219,15 @@
    "tier": 3,
    "title": "Lean: a verified macro-step simulator",
    "body": "Write a simulator in Lean that applies shift lemmas and block rules, and prove it agrees with the plain step function. This lets later proofs compute far ahead.",
-   "deliver": "Lean 4 file in lean/ that builds in CI with no sorry.",
-   "checker": "lake build in CI, then one reviewer reads the theorem statement.",
+   "deliver": "lean/WilyCoyote/Proofs/RunsHundredMillion.lean",
+   "checker": "Automatic: a Lean theorem WilyCoyote.Solved.RunsHundredMillion of exactly the type WilyCoyote.Targets.RunsHundredMillion, in lean/WilyCoyote/Proofs/RunsHundredMillion.lean, with standard axioms only.",
    "deps": [
     "WC-009"
    ],
    "proposedBy": "seed",
    "added": "2026-12-11",
-   "critical": true
+   "critical": true,
+   "target": "RunsHundredMillion"
   },
   {
    "id": "WC-011",
@@ -632,15 +634,16 @@
    "status": "conjecture",
    "tier": 2,
    "title": "State C never lasts more than 2 steps",
-   "body": "Observed in a plain C simulation to 3×10⁹ steps (December 2026), every visit to state C lasted 1 step (44,715 times) or 2 steps (499,905,851 times). Prove C is always followed within 2 steps by A.",
-   "deliver": "A written proof.",
-   "checker": "Read and approved by two contributors.",
+   "body": "Whenever state C reads a 1, the cell to its left is a 2, so C writes 0, steps onto that 2 and leaves at once: C lasts at most 2 steps. Checked at every step to 3 × 10⁹. No simple local rule explains it (adjacent 1s occur elsewhere), so the proof needs an invariant describing the tape near the head. The exact statement is the Lean target CRunsShort.",
+   "deliver": "lean/WilyCoyote/Proofs/CRunsShort.lean",
+   "checker": "Automatic: a Lean theorem WilyCoyote.Solved.CRunsShort of exactly the type WilyCoyote.Targets.CRunsShort, in lean/WilyCoyote/Proofs/CRunsShort.lean, with standard axioms only.",
    "deps": [
     "WC-040"
    ],
    "proposedBy": "seed",
    "added": "2026-12-11",
-   "critical": true
+   "critical": true,
+   "target": "CRunsShort"
   },
   {
    "id": "WC-035",
@@ -702,15 +705,16 @@
    "tier": 2,
    "title": "Lean: C lasts at most 2 steps",
    "body": "Formalize the C-run lemma.",
-   "deliver": "Lean 4 file in lean/ that builds in CI with no sorry.",
-   "checker": "lake build in CI, then one reviewer reads the theorem statement.",
+   "deliver": "lean/WilyCoyote/Proofs/CRunsShort.lean",
+   "checker": "Automatic: a Lean theorem WilyCoyote.Solved.CRunsShort of exactly the type WilyCoyote.Targets.CRunsShort, in lean/WilyCoyote/Proofs/CRunsShort.lean, with standard axioms only.",
    "deps": [
     "WC-034",
     "WC-041"
    ],
    "proposedBy": "seed",
    "added": "2026-12-11",
-   "critical": true
+   "critical": true,
+   "target": "CRunsShort"
   },
   {
    "id": "WC-039",
@@ -737,14 +741,15 @@
    "area": "Roadrunner counter",
    "status": "conjecture",
    "tier": 1,
-   "title": "No 0 survives strictly inside the tape",
-   "body": "C on 1 writes a 0, but in our runs C never read a 0 and no 0 was left inside the tape at the end (Observed in a plain C simulation to 3×10⁹ steps (December 2026)). Prove that every 0 written inside is overwritten within a fixed number of steps.",
-   "deliver": "A written proof.",
-   "checker": "Read and approved by two contributors.",
+   "title": "At most one stray 0, never more than 2 cells from the head",
+   "body": "B on 1 and C on 1 both write 0s inside the tape. Prove that, apart from the cell under the head, at most one visited cell ever holds a 0, and it is at most 2 cells from the head. Checked at every step to 3 × 10⁹; the 0 is adjacent to the head except in the 8 near misses at the right end. The exact statement is the Lean target NoInteriorZero.",
+   "deliver": "lean/WilyCoyote/Proofs/NoInteriorZero.lean",
+   "checker": "Automatic: a Lean theorem WilyCoyote.Solved.NoInteriorZero of exactly the type WilyCoyote.Targets.NoInteriorZero, in lean/WilyCoyote/Proofs/NoInteriorZero.lean, with standard axioms only.",
    "deps": [],
    "proposedBy": "seed",
    "added": "2026-12-11",
-   "critical": true
+   "critical": true,
+   "target": "NoInteriorZero"
   },
   {
    "id": "WC-041",
@@ -754,15 +759,16 @@
    "tier": 2,
    "title": "Lean: the no-interior-zero invariant",
    "body": "Formalize the invariant.",
-   "deliver": "Lean 4 file in lean/ that builds in CI with no sorry.",
-   "checker": "lake build in CI, then one reviewer reads the theorem statement.",
+   "deliver": "lean/WilyCoyote/Proofs/NoInteriorZero.lean",
+   "checker": "Automatic: a Lean theorem WilyCoyote.Solved.NoInteriorZero of exactly the type WilyCoyote.Targets.NoInteriorZero, in lean/WilyCoyote/Proofs/NoInteriorZero.lean, with standard axioms only.",
    "deps": [
     "WC-040",
     "WC-003"
    ],
    "proposedBy": "seed",
    "added": "2026-12-11",
-   "critical": true
+   "critical": true,
+   "target": "NoInteriorZero"
   },
   {
    "id": "WC-042",
@@ -1128,9 +1134,9 @@
    "status": "conjecture",
    "tier": 2,
    "title": "Halting happens only via B reading 2 at the right end",
-   "body": "The only halting transition is C reading 0. B on 2 writes 2 and moves right into C, so if B reads 2 on the rightmost cell, C then reads a blank 0 and the machine halts. Prove there is no other way to halt.",
-   "deliver": "A written proof.",
-   "checker": "Read and approved by two contributors.",
+   "body": "The only halting transition is C reading 0. Prove that the machine can only ever get there from B reading a 2 on the rightmost visited cell. Lean already proves the step before a halt has one of two forms (pre_halt); this rules out the other. The exact statement is the Lean target HaltOnlyAtRightEnd.",
+   "deliver": "lean/WilyCoyote/Proofs/HaltOnlyAtRightEnd.lean",
+   "checker": "Automatic: a Lean theorem WilyCoyote.Solved.HaltOnlyAtRightEnd of exactly the type WilyCoyote.Targets.HaltOnlyAtRightEnd, in lean/WilyCoyote/Proofs/HaltOnlyAtRightEnd.lean, with standard axioms only.",
    "deps": [
     "WC-040",
     "WC-034"
@@ -1140,7 +1146,8 @@
    "critical": true,
    "notes": [
     "Partial (Dec 2026): proved in Lean that the only halting step is state C reading 0 (step_coyote_none_iff), and that the step before it must be B reading 2 with a 0 to its right, or C reading 1 with a 0 to its left (pre_halt). The remaining work is to rule out the second case and pin the first to the right end."
-   ]
+   ],
+   "target": "HaltOnlyAtRightEnd"
   },
   {
    "id": "WC-064",
@@ -1150,8 +1157,8 @@
    "tier": 2,
    "title": "Lean: the halting characterization",
    "body": "Formalize the halting characterization.",
-   "deliver": "Lean 4 file in lean/ that builds in CI with no sorry.",
-   "checker": "lake build in CI, then one reviewer reads the theorem statement.",
+   "deliver": "lean/WilyCoyote/Proofs/HaltOnlyAtRightEnd.lean",
+   "checker": "Automatic: a Lean theorem WilyCoyote.Solved.HaltOnlyAtRightEnd of exactly the type WilyCoyote.Targets.HaltOnlyAtRightEnd, in lean/WilyCoyote/Proofs/HaltOnlyAtRightEnd.lean, with standard axioms only.",
    "deps": [
     "WC-063",
     "WC-041",
@@ -1159,7 +1166,8 @@
    ],
    "proposedBy": "seed",
    "added": "2026-12-11",
-   "critical": true
+   "critical": true,
+   "target": "HaltOnlyAtRightEnd"
   },
   {
    "id": "WC-065",
@@ -1240,8 +1248,8 @@
    "tier": 4,
    "title": "Decide Wily Coyote",
    "body": "Prove in Lean 4 that 1RB2LA1LA_2LA0RA2RC_---0LC2RA runs forever from a blank tape, or that it halts.",
-   "deliver": "A Lean proof of the agreed statement with no sorry.",
-   "checker": "lake build in CI, then review by the bbchallenge community.",
+   "deliver": "lean/WilyCoyote/Proofs/Goal.lean",
+   "checker": "Automatic: a Lean theorem WilyCoyote.Solved.Goal of exactly the type WilyCoyote.Targets.Goal, in lean/WilyCoyote/Proofs/Goal.lean, with standard axioms only.",
    "deps": [
     "WC-001",
     "WC-066",
@@ -1251,7 +1259,8 @@
    ],
    "proposedBy": "seed",
    "added": "2026-12-11",
-   "critical": true
+   "critical": true,
+   "target": "Goal"
   },
   {
    "id": "WC-070",
@@ -1261,14 +1270,15 @@
    "tier": 1,
    "title": "Corollary: decide #532",
    "body": "Combine the main result with the formal equivalence to settle holdout #532.",
-   "deliver": "Lean 4 file in lean/ that builds in CI with no sorry.",
-   "checker": "lake build in CI, then one reviewer reads the theorem statement.",
+   "deliver": "lean/WilyCoyote/Proofs/TwinGoal.lean",
+   "checker": "Automatic: a Lean theorem WilyCoyote.Solved.TwinGoal of exactly the type WilyCoyote.Targets.TwinGoal, in lean/WilyCoyote/Proofs/TwinGoal.lean, with standard axioms only.",
    "deps": [
     "WC-069",
     "WC-006"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "target": "TwinGoal"
   },
   {
    "id": "WC-071",

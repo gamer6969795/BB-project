@@ -50,6 +50,17 @@
   <li><b>Guards the statement.</b> If <code>Statement.lean</code> changes at all, the check fails unless a maintainer deliberately updates its recorded hash. Nobody can make the problem easier by quietly rewording it.</li>
 </ol>
 <p>A reviewer then reads the theorem statement to confirm it says what the task asked.</p>
+
+<h3>Lean targets: no human step</h3>
+<p>Some tasks are tied to a fixed statement in <code>lean/WilyCoyote/Targets.lean</code>, for example <code>CRunsShort</code>: whenever state C reads a 1, the cell to its left is a 2. Each target was tested on the real machine at every step up to 3 × 10⁹ before it was posted. The statements are written once by a maintainer and hash-guarded, so the English and the Lean were matched up front.</p>
+<p>A proof is a theorem <code>WilyCoyote.Solved.&lt;Target&gt;</code> in <code>lean/WilyCoyote/Proofs/</code>. When a pull request touches only that folder:</p>
+<ol>
+  <li>The proof files are screened: only <code>WilyCoyote</code> imports, and no <code>#eval</code>, macros, <code>elab</code>, <code>unsafe</code>, <code>native_decide</code>, axioms or <code>sorry</code>, so nothing can run code while it compiles.</li>
+  <li>Lean builds everything and confirms the theorem's type is <em>exactly</em> the target and that it uses only the three standard axioms.</li>
+  <li>A separate workflow, which never runs the pull request's code, confirms through GitHub that only proof files changed and that no commits arrived after the check. Then it merges.</li>
+  <li>The proofs are re-verified on main, and the tasks become <b>checked</b> and the finding <b>proved</b>, with the proof linked.</li>
+</ol>
+<p>Anything else, such as new targets, helper-only changes or edits outside <code>Proofs/</code>, waits for a maintainer.</p>
 <pre><code>cd lean
 lake build
 lake env lean CheckAxioms.lean</code></pre>

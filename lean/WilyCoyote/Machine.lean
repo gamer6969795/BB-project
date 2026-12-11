@@ -52,6 +52,11 @@ structure Config where
   right : List Sym
   deriving DecidableEq, Repr
 
+/-- The cell just left of the head (0 if unvisited). -/
+def Config.leftSym (c : Config) : Sym := c.left.headD .s0
+/-- The cell just right of the head (0 if unvisited). -/
+def Config.rightSym (c : Config) : Sym := c.right.headD .s0
+
 /-- The blank-tape start: state A, every cell 0. -/
 def init : Config := ⟨.A, [], .s0, []⟩
 

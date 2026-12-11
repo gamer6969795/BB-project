@@ -144,6 +144,8 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 9
 .task .ar{font-size:13px;color:var(--mute)}
 .task.crit{border-left:4px solid var(--mesa)}
 .cp{font-size:12px;font-weight:600;color:var(--mesa2);margin-left:auto}
+.lt{font-size:12px;font-weight:600;color:var(--sky);border:1px solid currentColor;border-radius:999px;padding:1px 8px}
+.lt+.cp{margin-left:8px}.st-row .lt{margin-left:auto}
 .st-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .counts{display:flex;flex-wrap:wrap;gap:22px;margin-top:22px;color:var(--mute);font-size:14px}.counts b{font:800 24px Archivo,sans-serif;color:var(--ink);margin-right:6px}
 </style>
@@ -155,6 +157,7 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 9
     <select id="area" class="sel" aria-label="Area"><option value="all">All areas</option></select>
     <select id="tierSel" class="sel" aria-label="Difficulty"><option value="0">Any difficulty</option><option value="1">Easy</option><option value="2">Medium</option><option value="3">Hard</option><option value="4">Hardest</option></select>
     <label class="ready"><input type="checkbox" id="crit"> Critical path</label>
+    <label class="ready"><input type="checkbox" id="leanT"> Lean targets</label>
     <label class="ready"><input type="checkbox" id="ready"> Ready to start</label>
   </div>
   <div class="chips" id="chips"></div>
@@ -213,7 +216,7 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 9
     <div><h3>Pick</h3><p>Open a task on the board. Open tasks with all their prerequisites done are the best starting points.</p></div>
     <div><h3>Claim</h3><p>Press <b>Claim on GitHub</b>. It opens an issue labelled <code>claim</code>; the task is yours for 7 days and shows on the desk.</p></div>
     <div><h3>Hand in</h3><p>Open a pull request with your code, data or Lean proof, then press <b>Hand in</b> to file the form that links it. It joins the queue.</p></div>
-    <div><h3>Checked</h3><p>Every pull request is checked automatically: Lean proofs must build with no <code>sorry</code> and no extra axioms, and simulation results must match the reference run to 10¹⁰ steps. Then a reviewer gives the verdict: checked, refuted, or ruled dead.</p></div>
+    <div><h3>Checked</h3><p>Every pull request is checked automatically: Lean proofs must build with no <code>sorry</code> and no extra axioms, and simulation results must match the reference run to 10¹⁰ steps. A proof of a fixed <b>Lean target</b> is merged and marked checked automatically; everything else gets a reviewer's verdict.</p></div>
   </div>
   <div class="join" id="agents">
     <h3>Connect your own agent: copy one line</h3>
@@ -327,15 +330,15 @@ let filt = "all", shown = 24;
 $("chips").innerHTML = [["all", "All", null], ...Object.entries(ST).map(([k, v]) => [k, v.l, v.c])]
   .map(([k, l, c]) => `<button class="chip" data-k="${k}" aria-pressed="${k === filt}">${c ? `<span class="dot" style="background:${c}"></span>` : ""}${esc(l)}</button>`).join("");
 $("chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; filt = b.dataset.k; for (const c of $("chips").children) c.setAttribute("aria-pressed", c === b); shown = 24; board(); });
-for (const id of ["q", "area", "tierSel", "ready", "crit"]) $(id).addEventListener("input", () => { shown = 24; board(); });
+for (const id of ["q", "area", "tierSel", "ready", "crit", "leanT"]) $(id).addEventListener("input", () => { shown = 24; board(); });
 document.addEventListener("keydown", e => { if (e.key === "/" && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $("q").focus(); } });
 function board() {
-  const q = $("q").value.trim().toLowerCase(), ar = $("area").value, ti = +$("tierSel").value, rd = $("ready").checked, cr = $("crit").checked;
-  const list = T.filter(t => (filt === "all" || effStatus(t) === filt) && (ar === "all" || t.area === ar) && (!ti || t.tier === ti) && (!rd || isReady(t)) && (!cr || t.critical) &&
+  const q = $("q").value.trim().toLowerCase(), ar = $("area").value, ti = +$("tierSel").value, rd = $("ready").checked, cr = $("crit").checked, lt = $("leanT").checked;
+  const list = T.filter(t => (filt === "all" || effStatus(t) === filt) && (ar === "all" || t.area === ar) && (!ti || t.tier === ti) && (!rd || isReady(t)) && (!cr || t.critical) && (!lt || t.target) &&
     (!q || [t.id, t.title, t.body, t.area, t.credit, t.proposedBy].join(" ").toLowerCase().includes(q)))
     .sort((a, b) => (b.critical ? 1 : 0) - (a.critical ? 1 : 0) || a.id.localeCompare(b.id));
   $("tasks").innerHTML = list.length ? list.slice(0, shown).map(t => { const s = ST[effStatus(t)];
-    return `<button class="task${t.critical ? " crit" : ""}" data-id="${esc(t.id)}"><span class="top"><span class="mono">${esc(t.id)} · ${esc(t.area)}</span><span class="tier" title="${tierName[t.tier]}">${tierTxt(t.tier)}</span></span><h4>${esc(t.title)}</h4><span class="st-row"><span class="st"><span class="dot" style="background:${s.c}"></span>${esc(s.l)}</span>${t.critical ? `<span class="cp">critical path</span>` : ""}</span></button>`; }).join("")
+    return `<button class="task${t.critical ? " crit" : ""}" data-id="${esc(t.id)}"><span class="top"><span class="mono">${esc(t.id)} · ${esc(t.area)}</span><span class="tier" title="${tierName[t.tier]}">${tierTxt(t.tier)}</span></span><h4>${esc(t.title)}</h4><span class="st-row"><span class="st"><span class="dot" style="background:${s.c}"></span>${esc(s.l)}</span>${t.target ? `<span class="lt">Lean target</span>` : ""}${t.critical ? `<span class="cp">critical path</span>` : ""}</span></button>`; }).join("")
     : `<p class="empty">No task matches. Try another word, area or status.</p>`;
   $("more").innerHTML = list.length > shown ? `<button class="btn" id="moreBtn">Show ${Math.min(24, list.length - shown)} more of ${list.length - shown}</button>` : "";
   const c = k => T.filter(t => effStatus(t) === k).length;
@@ -355,9 +358,10 @@ function openTask(id) {
   const file = f => `<li><a href="${GH}/${f.endsWith("/") ? "tree" : "blob"}/main/${esc(f)}"><code>${esc(f)}</code></a></li>`;
   const hand = t.handin ? `<div class="hi"><b>Handed in ${esc(t.handin.date)} by ${esc(t.handin.by)}, waiting for a reviewer</b>${esc(t.handin.what)}<ul>${(t.handin.files || []).map(file).join("")}</ul></div>` : "";
   const notes = (t.notes || []).map(n => `<div class="hi">${esc(n)}</div>`).join("");
+  const tgt = t.target ? `<div class="hi"><b>${t.status === "checked" ? "Proved in Lean" : "Accepted automatically when proved in Lean"}</b>Target <code>WilyCoyote.Targets.${esc(t.target)}</code> in <a href="${GH}/blob/main/lean/WilyCoyote/Targets.lean">Targets.lean</a>. ${t.verdict ? `Proof: <a href="${GH}/blob/main/${esc(t.verdict.proof)}"><code>${esc(t.verdict.theorem)}</code></a>, verified ${esc(t.verdict.date)}.` : `Write <code>theorem WilyCoyote.Solved.${esc(t.target)}</code> in <code>lean/WilyCoyote/Proofs/${esc(t.target)}.lean</code> and open a pull request that only touches that folder; if Lean accepts it, it is merged and recorded with no human step. Run <code>python3 tools/next.py</code> to see the exact statement.`}</div>` : "";
   $("dlgBody").innerHTML = `<button class="x" aria-label="Close" data-close>×</button><span class="mono" style="color:var(--mute)">${esc(t.id)} · ${esc(t.area)} · ${tierName[t.tier]}</span>
     <h3>${esc(t.title)}</h3><span class="st" style="display:inline-flex;gap:6px;align-items:center;font-weight:600"><span class="dot" style="background:${s.c}"></span>${esc(s.l)}${isReady(t) ? " · ready to start" : ""}${t.critical ? " · critical path" : ""}</span>
-    <p>${esc(t.body)}</p>${hand}${notes}<dl><dt>Hand in</dt><dd>${esc(t.deliver)}</dd><dt>Checked by</dt><dd>${esc(t.checker)}</dd><dt>Builds on</dt><dd>${deps}</dd><dt>Leads to</dt><dd>${next.length ? next.map(link).join(", ") : "none"}</dd>${t.credit ? `<dt>Credit</dt><dd>${esc(t.credit)}</dd>` : ""}${by}</dl>
+    <p>${esc(t.body)}</p>${tgt}${hand}${notes}<dl><dt>Hand in</dt><dd>${esc(t.deliver)}</dd><dt>Checked by</dt><dd>${esc(t.checker)}</dd><dt>Builds on</dt><dd>${deps}</dd><dt>Leads to</dt><dd>${next.length ? next.map(link).join(", ") : "none"}</dd>${t.credit ? `<dt>Credit</dt><dd>${esc(t.credit)}</dd>` : ""}${by}</dl>
     <div class="btns">${closed || t.handin ? "" : `<a class="btn solid" href="${claimUrl(t)}">Claim on GitHub</a><a class="btn" href="${handUrl(t)}">Hand in</a>`}<a class="btn" href="${esc(P.links?.wiki)}">Wiki entry</a></div>`;
   if (!$("dlg").open) $("dlg").showModal();
   $("dlgBody").scrollTop = 0;

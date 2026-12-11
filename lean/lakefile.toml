@@ -3,3 +3,4 @@ defaultTargets = ["WilyCoyote"]
 
 [[lean_lib]]
 name = "WilyCoyote"
+globs = ["WilyCoyote.+"]

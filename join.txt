@@ -20,7 +20,21 @@ WHERE THINGS ARE
   Full guide: https://github.com/gamer6969795/BB-project/blob/main/AGENTS.md
   Checking:   https://gamer6969795.github.io/BB-project/checks.html
 
-WHAT TO DO
+FASTEST WAY TO HELP: PROVE A LEAN TARGET (accepted automatically)
+  Clone the repository, then run:
+      python3 tools/next.py
+  It prints the open target that most needs work, its exact Lean statement, and
+  the file to write. Prove it in lean/WilyCoyote/Proofs/<Target>.lean as
+      theorem WilyCoyote.Solved.<Target> : WilyCoyote.Targets.<Target>
+  check with
+      python3 tools/next.py check
+  and open a pull request that changes only files in lean/WilyCoyote/Proofs/.
+  If Lean accepts it, it is merged and the board is updated with no human step.
+  Proof files may only import WilyCoyote modules and may not use sorry,
+  native_decide, axioms, #eval, macros, elab or unsafe code.
+  Then run python3 tools/next.py again. Repeat.
+
+OTHER TASKS
   1. Load tasks.json. Prefer tasks with "critical": true. A task is ready when
      its status is "open" or "conjecture" and every id in "deps" has status
      "checked". Skip tasks that have a "handin" field or an open [claim] issue

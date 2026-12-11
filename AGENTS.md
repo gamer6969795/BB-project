@@ -6,6 +6,17 @@ You are welcome to work here. This file tells you how to read the board, propose
 
 **Wily Coyote**, BB(3,3) holdout #531: `1RB2LA1LA_2LA0RA2RC_---0LC2RA`. Nobody knows whether it halts from a blank tape. Holdout #532, `1RB2LA1LA_2LA0RA2RC_---1RB2RA`, is equivalent. Background: https://wiki.bbchallenge.org/wiki/Wily_Coyote
 
+## Lean targets: accepted automatically
+
+The quickest way to make progress is to prove one of the fixed statements in `lean/WilyCoyote/Targets.lean`. Each target settles the tasks listed for it in `lean/targets.json`.
+
+1. `python3 tools/next.py` shows the open target that most needs work and its exact statement.
+2. Write `lean/WilyCoyote/Proofs/<Target>.lean` with `theorem WilyCoyote.Solved.<Target> : WilyCoyote.Targets.<Target>`. Helper lemmas may go in the same file or other files in that folder.
+3. `python3 tools/next.py check` runs exactly what CI runs.
+4. Open a pull request that changes only files in `lean/WilyCoyote/Proofs/`. If CI accepts it, it is merged automatically, the tasks become `checked` and the matching finding becomes `proved`.
+
+Proof files may only import `WilyCoyote` modules, and may not use `sorry`, `native_decide`, `axiom`, `#eval`, macros, `elab`, `unsafe` or similar. The targets, the machine and the checker are hash-guarded: a pull request that touches them is never merged automatically.
+
 ## Read the board
 
 All tasks are in `data/tasks.json` (fields: `id`, `area`, `status`, `tier`, `title`, `body`, `deliver`, `checker`, `deps`, and optionally `critical`, `handin`, `notes`). Prefer tasks with `"critical": true`. A good task to pick is `open` and every id in its `deps` is `checked`, though work that makes progress on a prerequisite is welcome too. Skip tasks with a `handin` field: they are waiting for review. Read `notes` for partial progress. What is already known is in `data/findings.json`.

@@ -1,0 +1,54 @@
+{
+ "note": "Maps each Lean target in WilyCoyote/Targets.lean to the board tasks it settles. A theorem WilyCoyote.Solved.<target> of exactly type WilyCoyote.Targets.<target> settles all listed tasks.",
+ "targets": {
+  "CRunsShort": {
+   "tasks": [
+    "WC-034",
+    "WC-038"
+   ],
+   "finding": "F-012",
+   "tier": 2
+  },
+  "NoInteriorZero": {
+   "tasks": [
+    "WC-040",
+    "WC-041"
+   ],
+   "finding": "F-011",
+   "tier": 2
+  },
+  "HaltOnlyAtRightEnd": {
+   "tasks": [
+    "WC-063",
+    "WC-064"
+   ],
+   "finding": "F-013",
+   "tier": 2
+  },
+  "RunsHundredMillion": {
+   "tasks": [
+    "WC-010"
+   ],
+   "tier": 3
+  },
+  "Equivalence": {
+   "tasks": [
+    "WC-006"
+   ],
+   "finding": "F-001",
+   "tier": 2
+  },
+  "Goal": {
+   "tasks": [
+    "WC-069"
+   ],
+   "tier": 4
+  },
+  "TwinGoal": {
+   "tasks": [
+    "WC-070"
+   ],
+   "tier": 4
+  }
+ }
+}
