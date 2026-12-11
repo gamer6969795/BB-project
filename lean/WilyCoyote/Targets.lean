@@ -175,5 +175,87 @@ def ConfigMillion : Prop :=
     s1,
     [s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s2, s1, s1, s1, s2, s2, s2, s2, s1, s1, s2, s2, s1, s1, s2, s2, s1, s2, s2, s1, s2, s2, s1, s2, s2, s1, s2, s2, s1, s1, s1]⟩
 
+/-! ## Easier pieces of the harder targets
+
+One-step lemmas, small computations, and "bridges" that combine other targets.
+A bridge is a target of the form `A → B → C`: proving it shows the harder target
+`C` follows from the smaller ones, so the hard work is isolated. Proof files may
+import other proofs from `WilyCoyote.Proofs`. -/
+
+/-- Task WC-086. The only ways into state C: B reading 2, or C reading 1. -/
+def EnterC : Prop :=
+  ∀ c c', step coyote c = some c' → c'.state = C →
+    (c.state = B ∧ c.head = s2) ∨ (c.state = C ∧ c.head = s1)
+
+/-- Task WC-087. From B reading 2 with a 1 to its left, the next step is in C with
+2, 1 to its left. -/
+def EnterCFromB : Prop :=
+  ∀ c c', step coyote c = some c' → c.state = B → c.head = s2 → c.leftSym = s1 →
+    c'.state = C ∧ c'.left.take 2 = [s2, s1]
+
+/-- Task WC-088. One step from C reading 1 with 2, 1 to its left: C then reads the 2. -/
+def CStepFromOne : Prop :=
+  ∀ l r, step coyote ⟨C, s2 :: s1 :: l, s1, r⟩ = some ⟨C, s1 :: l, s2, s0 :: r⟩
+
+/-- Task WC-089. Bridge: the strong form of the C lemma gives the short form. -/
+def CRunsShortFromContext : Prop := CReadsOneContext → CRunsShort
+
+/-- Task WC-090. State C never stands on the leftmost visited cell. -/
+def CNeverAtLeftEnd : Prop :=
+  ∀ c, Reachable c → c.state = C → c.left ≠ []
+
+/-- Task WC-091. Bridge: with C kept off the left end (and `BLeftIsOne`, already
+proved), only A reaches the left end. -/
+def OnlyAFromCNeverLeft : Prop := CNeverAtLeftEnd → OnlyAAtLeftEnd
+
+/-- Task WC-092. Bridge: if only A visits the left end, the leftmost cell is never 2. -/
+def LeftEndFromOnlyA : Prop := OnlyAAtLeftEnd → LeftEndNeverTwo
+
+/-- Task WC-093. When B reads a 2 somewhere other than the right end, the cell to its
+right is not 0. -/
+def BTwoRightNotZero : Prop :=
+  ∀ c, Reachable c → c.state = B → c.head = s2 → c.right ≠ [] → c.rightSym ≠ s0
+
+/-- Task WC-094. Bridge to the halting characterization (use `pre_halt` in Basic.lean). -/
+def HaltFromParts : Prop := CRunsShort → BTwoRightNotZero → HaltOnlyAtRightEnd
+
+/-- Task WC-095. The heart of the problem: B never reads a 2 on the rightmost cell. -/
+def NeverBTwoAtRightEnd : Prop :=
+  ∀ c, Reachable c → c.state = B → c.right = [] → c.head ≠ s2
+
+/-- Task WC-096. Bridge: the halting characterization plus the heart of the problem
+give the main goal. -/
+def GoalFromParts : Prop := HaltOnlyAtRightEnd → NeverBTwoAtRightEnd → Goal
+
+/-- Task WC-097. Bridge: the main goal and the equivalence settle the twin. -/
+def TwinFromParts : Prop := Goal → Equivalence → TwinGoal
+
+/-- Task WC-098. One direction of the equivalence: if #531 halts, so does #532. -/
+def EquivalenceForward : Prop := Halts coyote → Halts twin
+
+/-- Task WC-099. The other direction: if #532 halts, so does #531. -/
+def EquivalenceBackward : Prop := Halts twin → Halts coyote
+
+/-- Task WC-100. Bridge: if the machine never halts, the logarithmic lower bound
+makes the right end grow forever. -/
+def GrowsFromParts : Prop := Goal → RightEndLogLower → RightEndGrowsForever
+
+/-- Task WC-101. One cycle of the rightward walk (the case k = 1 of `ShiftWalkRight`). -/
+def WalkOneCycle : Prop :=
+  ∀ l r, run coyote 4 ⟨C, s2 :: s1 :: l, s1, s2 :: s1 :: r⟩ =
+    some ⟨C, s2 :: s1 :: s2 :: s1 :: l, s1, r⟩
+
+/-- Task WC-102. One cell pair of the leftward sweep (the case k = 1 of
+`ShiftSweepLeft`). -/
+def SweepOneCell : Prop :=
+  ∀ l r, run coyote 2 ⟨A, s2 :: s1 :: l, s1, r⟩ = some ⟨A, l, s1, s1 :: s2 :: r⟩ ∧
+    run coyote 2 ⟨A, s1 :: s2 :: l, s2, r⟩ = some ⟨A, l, s2, s2 :: s1 :: r⟩
+
+/-- Task WC-103. No halt in the first 10⁵ steps. -/
+def RunsHundredThousand : Prop := (run coyote 100000 init).isSome = true
+
+/-- Task WC-104. No halt in the first 10⁶ steps. -/
+def RunsMillion : Prop := (run coyote 1000000 init).isSome = true
+
 end Targets
 end WilyCoyote
