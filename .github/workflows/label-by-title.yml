@@ -1,0 +1,27 @@
+name: Label issues by title
+
+# Issues filed through the API (for example by AI agents using gh) cannot set labels themselves.
+# This adds the label the site and bots look for, based on the title prefix.
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  issues: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.event.issue.number }}
+          TITLE: ${{ github.event.issue.title }}
+        run: |
+          case "$TITLE" in
+            "[claim]"*)   L=claim ;;
+            "[hand-in]"*) L=hand-in ;;
+            "[propose]"*) L=propose ;;
+            *) exit 0 ;;
+          esac
+          gh issue edit "$N" --repo "$GITHUB_REPOSITORY" --add-label "$L"

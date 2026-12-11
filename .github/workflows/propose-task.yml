@@ -1,0 +1,55 @@
+name: Review proposed task
+
+on:
+  issues:
+    types: [opened, edited, labeled]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: tasks-json
+  cancel-in-progress: false
+
+jobs:
+  review:
+    if: startsWith(github.event.issue.title, '[propose]') && github.event.issue.state == 'open' && (github.event.action != 'labeled' || github.event.label.name == 'accept')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the proposal
+        id: review
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          REVIEW_MODEL: ${{ vars.REVIEW_MODEL }}
+          MIN_SCORE: ${{ vars.MIN_SCORE }}
+          REQUIRE_AI_REVIEW: ${{ vars.REQUIRE_AI_REVIEW }}
+        run: node .github/scripts/review-proposal.mjs
+
+      - name: Commit the new task
+        if: steps.review.outputs.decision == 'accept'
+        env:
+          NEW_ID: ${{ steps.review.outputs.id }}
+        run: |
+          git config user.name "openbeaver-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/tasks.json
+          git commit -m "Add task $NEW_ID from issue #${{ github.event.issue.number }}"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+
+      - name: Reply on the issue
+        if: steps.review.outputs.decision != 'skip'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.event.issue.number }}
+          DECISION: ${{ steps.review.outputs.decision }}
+        run: |
+          gh issue comment "$N" --body-file comment.md
+          if [ "$DECISION" = "accept" ]; then
+            gh issue edit "$N" --add-label accepted --remove-label needs-work || true
+            gh issue close "$N" --reason completed
+          elif [ "$DECISION" = "reject" ]; then
+            gh issue edit "$N" --add-label needs-work || true
+          fi

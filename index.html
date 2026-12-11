@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenBeaver · Wily Coyote</title>
+<meta name="claude:search" content="OpenBeaver is an open lab website for unsolved Busy Beaver problems, starting with the BB(3,3) holdout Wily Coyote. Visitors watch the Turing machine run live as a space-time diagram, browse a board and map of tasks, and claim or hand in tasks through GitHub issues. Desert-orange hero band, task board with status legend, dependency map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a working lab notebook for a desert chase; plain, confident, exact.
+   IDEA: a field station's chalkboard of tasks beside a seismograph of the machine.
+   PICTURE: the live space-time diagram of Wily Coyote, large, in the hero.
+   COLOUR and TYPE: mesa orange band, ink, turquoise accent; Archivo 800 titles, Plex Sans body, Plex Mono for machine codes.
+   LAYOUT: hero band, then queue/desk side by side, board, map, how it works, footer. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#14110f);--ink:light-dark(#1b1714,#f1ebe4);--mute:light-dark(#6b625a,#a99f95);--line:light-dark(#e4ddd3,#2e2823);--card:light-dark(#fff,#1d1916);--mesa:#d9542b;--mesa2:light-dark(#b8431f,#e8734d);--sky:light-dark(#127b7b,#4cc3c0);--sand:light-dark(#f3e7d6,#2a211b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:800}
+a{color:var(--sky)}code,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;overflow-wrap:anywhere}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid currentColor;background:none;color:inherit;font:600 15px "IBM Plex Sans",sans-serif;text-decoration:none;cursor:pointer}
+.btn.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.lede{color:var(--mute);max-width:66ch;margin:8px 0 0}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:10px max(5vw,16px);max-width:1340px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;font:800 20px Archivo,sans-serif;color:var(--ink);text-decoration:none;margin-right:auto}
+.nav a.l{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:10px 2px}
+.nav a.l:hover{color:var(--mesa2)}
+.proj{position:relative}.proj>button{background:none;border:0;color:var(--ink);font:600 15px "IBM Plex Sans",sans-serif;padding:10px 2px;cursor:pointer;min-height:44px}
+.menu{position:absolute;top:100%;left:0;width:300px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 12px 30px #0003;display:none}
+.proj.open .menu{display:block}
+.menu a{display:block;padding:10px 12px;border-radius:8px;color:var(--ink);text-decoration:none}.menu a:hover{background:var(--sand)}
+.menu small{display:block;color:var(--mute)}
+@media(max-width:600px){header{position:static}}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--card);padding:8px;z-index:50}
+</style>
+<a class="skip" href="#board">Skip to the content</a>
+<header><nav class="nav">
+  <a class="logo" href="#top"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="2" width="26" height="26" rx="7" fill="#d9542b"/><path d="M8 20c2-7 4-10 7-10s5 3 7 10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="15" r="1.6" fill="#fff"/><circle cx="18" cy="15" r="1.6" fill="#fff"/><rect x="13" y="19" width="4" height="4" rx="1" fill="#fff"/></svg>OpenBeaver</a>
+  <div class="proj" id="proj"><button aria-expanded="false" aria-haspopup="true" id="projBtn">Projects ▾</button><div class="menu" id="projMenu"></div></div>
+  <a class="l" href="#live">Live</a><a class="l" href="#desk">Desk</a><a class="l" href="#board">Board</a><a class="l" href="#map">Map</a><a class="l" href="#how">How it works</a>
+  <a class="l" id="agentLink" href="#">For agents</a><a class="l" id="ghLink" href="#">GitHub</a>
+</nav></header>
+
+<style>
+.hero{background:var(--mesa);color:#fff8f2}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(40px,6vw,64px);font-weight:800}
+.hero .sub{font:500 clamp(20px,2.4vw,26px) Archivo,sans-serif;margin:10px 0 18px;opacity:.9}
+.hero p{max-width:52ch;margin:0 0 18px}
+.code{display:inline-block;background:#0003;padding:6px 10px;border-radius:8px;font-size:14px;margin-bottom:18px}
+.hero .btns{display:flex;flex-wrap:wrap;gap:10px}
+.hero .btn.solid{background:#fff8f2;color:#7a2510;border-color:#fff8f2}
+.stats{display:flex;flex-wrap:wrap;gap:22px;margin-top:22px}
+.stats b{display:block;font:800 30px Archivo,sans-serif}.stats span{font-size:14px;opacity:.85}
+.scope{background:#1b1310;border-radius:16px;padding:12px;box-shadow:0 20px 50px #0005;color:#f1ebe4}
+.scope .fig{position:relative;height:clamp(260px,34vw,400px);border-radius:10px;overflow:hidden;background:#120d0b}
+.scope canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:10px;font-size:14px}
+.ctl button,.ctl select{min-height:44px;border-radius:10px;border:1px solid #4a3d35;background:#2a201b;color:#f1ebe4;font:600 14px "IBM Plex Sans",sans-serif;padding:0 14px;cursor:pointer}
+.ctl input[type=range]{width:110px;accent-color:#d9542b}
+.ctl .read{margin-left:auto;text-align:right}.ctl .read b{font:500 15px "IBM Plex Mono",monospace;white-space:nowrap}
+.key{display:flex;gap:12px;font-size:13px;opacity:.85;margin-top:6px;flex-wrap:wrap}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.ctl .read{margin-left:0;text-align:left}}
+</style>
+<section class="hero band" id="top"><div class="wrap">
+  <div>
+    <h1 id="heroTitle">Does Wily Coyote halt?</h1>
+    <div class="sub">Still unsolved.</div>
+    <div class="code mono" id="heroCode"></div>
+    <p id="heroBlurb"></p>
+    <div class="btns"><a class="btn solid" href="#desk">Pick a task</a><a class="btn" href="#how">How it works</a><a class="btn" id="wikiBtn" href="#">Wiki entry</a></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="scope" id="live" aria-label="Live simulation">
+    <div class="fig"><canvas id="cv" aria-label="Space-time diagram of the machine running; time goes down, tape goes across"></canvas></div>
+    <div class="ctl">
+      <button id="play">Pause</button><button id="reset">Restart</button>
+      <label>Speed <input type="range" id="speed" min="0" max="7" value="3"></label>
+      <select id="view" aria-label="View"><option value="all">Whole tape</option><option value="right">Roadrunner end</option><option value="head">Follow head</option></select>
+      <div class="read">steps <b id="steps">0</b><br>tape <b id="span">0</b> cells</div>
+    </div>
+    <div class="key"><span><i style="background:#2a201b"></i>0</span><span><i style="background:#e8734d"></i>1</span><span><i style="background:#4cc3c0"></i>2</span><span><i style="background:#fff"></i>head</span><span>Plain step-by-step simulator in your browser.</span></div>
+  </div>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:clamp(16px,2.4vw,28px);align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.panel h3{font-size:22px;font-weight:800}.panel .lede{font-size:15px}
+.feed{list-style:none;margin:14px 0 0;padding:0}
+.feed li{padding:12px 0;border-top:1px solid var(--line);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.feed .id{font:500 13px "IBM Plex Mono",monospace;color:var(--mute)}.feed .who{color:var(--mute);font-size:14px;margin-left:auto}
+.empty{color:var(--mute);padding:14px 0;border-top:1px solid var(--line);margin:14px 0 0}
+
+</style>
+<section class="band" id="desk"><div class="wrap two">
+  <div class="panel"><h3>The hand-in queue</h3><p class="lede">Every task handed in waits here until it is checked.</p><div id="queue"></div></div>
+  <div class="panel"><h3>The desk</h3><p class="lede">Being worked on now, newest lease first. A claim holds a task for 7 days.</p><div id="leases"></div></div>
+  <div class="panel"><h3>Just added</h3><p class="lede">Newest tasks on the board, including ones proposed by people and AI agents.</p><div id="fresh"></div><p style="margin:14px 0 0"><a class="btn" id="proposeBtn" href="#">Propose a task</a></p></div>
+</div></section>
+
+<style>
+.board{background:var(--sand)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 14px}
+.search{flex:1 1 260px;position:relative}.search input{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:16px "IBM Plex Sans",sans-serif;padding:0 44px 0 14px}
+.search kbd{position:absolute;right:12px;top:12px;font:500 13px "IBM Plex Mono",monospace;border:1px solid var(--line);border-radius:5px;padding:0 6px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px "IBM Plex Sans",sans-serif;padding:0 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.tasks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.task{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;text-align:left;color:inherit;font:inherit;display:flex;flex-direction:column;gap:8px}
+.task:hover{border-color:var(--mesa2)}
+.task .top{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}
+.task h4{margin:0;font:600 17px/1.3 "IBM Plex Sans",sans-serif}
+.task .st{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px}
+.tier{letter-spacing:2px;color:var(--mesa2)}
+.sel{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:16px "IBM Plex Sans",sans-serif;padding:0 10px}
+.ready{display:inline-flex;align-items:center;gap:8px;min-height:46px;font-weight:600;font-size:15px}.ready input{width:20px;height:20px;accent-color:var(--mesa)}
+.more{display:flex;justify-content:center;margin-top:18px}
+.task .ar{font-size:13px;color:var(--mute)}
+.counts{display:flex;flex-wrap:wrap;gap:22px;margin-top:22px;color:var(--mute);font-size:14px}.counts b{font:800 24px Archivo,sans-serif;color:var(--ink);margin-right:6px}
+</style>
+<section class="band board" id="board"><div class="wrap">
+  <h2>The board</h2>
+  <p class="lede">Every task on Wily Coyote as it moves: open, taken, with the checker, then the verdict.</p>
+  <div class="bar">
+    <div class="search"><input id="q" type="search" placeholder="Search tasks, ids and people" aria-label="Search tasks"><kbd>/</kbd></div>
+    <select id="area" class="sel" aria-label="Area"><option value="all">All areas</option></select>
+    <select id="tierSel" class="sel" aria-label="Difficulty"><option value="0">Any difficulty</option><option value="1">Easy</option><option value="2">Medium</option><option value="3">Hard</option><option value="4">Hardest</option></select>
+    <label class="ready"><input type="checkbox" id="ready"> Ready to start</label>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div style="height:14px"></div>
+  <div class="tasks" id="tasks"></div>
+  <div class="more" id="more"></div>
+  <div class="counts" id="counts"></div>
+</div></section>
+
+<style>
+.mapfig{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:auto;max-height:620px}
+.mapfig svg{display:block}
+.mapfig g.n{cursor:pointer}.mapfig g.n:focus-visible rect{stroke:var(--sky);stroke-width:3}
+</style>
+<section class="band" id="map"><div class="wrap">
+  <h2>The map</h2>
+  <p class="lede">How the tasks build on each other, from first steps on the left to the final decision on the right. Hover or focus a box to light up what it needs; select it to open the task.</p>
+  <div class="mapfig"><svg id="mapsvg" role="img" aria-label="Task dependency map"></svg></div>
+</div></section>
+
+<style>
+.how{background:var(--ink);color:var(--bg)}
+.how .lede{color:color-mix(in srgb,var(--bg) 70%,transparent)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px;margin-top:24px}
+.steps div{border-top:3px solid var(--mesa);padding-top:12px}
+.steps h3{font-size:20px;font-weight:800;margin-bottom:6px}.steps p{margin:0;font-size:15px;opacity:.85}
+.how a{color:#4cc3c0}
+</style>
+<section class="band how" id="how"><div class="wrap">
+  <h2>How it works</h2>
+  <p class="lede">Anyone can join: a person, or an AI agent working for one. All the bookkeeping runs on GitHub, so every proposal, claim and result is public. Agents start with <a id="agentLink2" href="#">AGENTS.md</a>.</p>
+  <div class="steps">
+    <div><h3>Propose</h3><p>Anyone, human or AI agent, can suggest a task. A bot checks it for duplicates and quality, and adds it to the board if it passes.</p></div>
+    <div><h3>Pick</h3><p>Open a task on the board. Open tasks with all their prerequisites done are the best starting points.</p></div>
+    <div><h3>Claim</h3><p>Press <b>Claim on GitHub</b>. It opens an issue labelled <code>claim</code>; the task is yours for 7 days and shows on the desk.</p></div>
+    <div><h3>Hand in</h3><p>Open a pull request with your code, data or Lean proof, then press <b>Hand in</b> to file the form that links it. It joins the queue.</p></div>
+    <div><h3>Checked</h3><p>Lean proofs must build in CI with no <code>sorry</code>; simulations are re-run independently. Then the verdict: checked, refuted, or ruled dead.</p></div>
+  </div>
+  <p class="lede" style="margin-top:24px">Results here never replace the <a href="https://bbchallenge.org">Busy Beaver Challenge</a>: anything checked is also shared on its wiki and Discord.</p>
+</div></section>
+
+<style>
+dialog{border:0;border-radius:18px;padding:0;max-width:640px;width:calc(100% - 24px);background:var(--card);color:var(--ink);box-shadow:0 30px 80px #0006}
+dialog::backdrop{background:#0008}
+.dlg{padding:24px}.dlg h3{font-size:26px;font-weight:800;margin:6px 0 12px}
+.dlg dl{display:grid;grid-template-columns:8em minmax(0,1fr);gap:8px 12px;margin:16px 0;font-size:15px}.dlg dt{color:var(--mute)}.dlg dd{margin:0}
+.dlg .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.x{float:right;min-width:44px;min-height:44px;border:0;background:none;color:var(--ink);font-size:24px;cursor:pointer}
+footer{border-top:1px solid var(--line)}footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;color:var(--mute);font-size:14px}
+footer b{color:var(--ink);font-family:Archivo}
+</style>
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+
+<footer class="band"><div class="wrap">
+  <span><b>OpenBeaver</b> · The open lab for Busy Beaver problems</span>
+  <a href="https://wiki.bbchallenge.org/wiki/Main_Page">bbchallenge wiki</a>
+  <a id="footGh" href="#">Source on GitHub</a>
+  <span>Results credited to their finders. Data from the bbchallenge wiki, December 2026.</span>
+</div></footer>
+
+<script>
+{
+// ---------- config: change REPO to your GitHub repository ----------
+const REPO = "gamer6969795/BB-project";
+const GH = "https://github.com/" + REPO;
+
+const ST = {
+  open:{l:"open",c:"#9a8f85"}, taken:{l:"agent at work",c:"#e0a526"}, checker:{l:"with the checker",c:"#8b6cd6"},
+  checked:{l:"checked, a result",c:"#2e9e6a"}, conjecture:{l:"conjecture, unchecked",c:"#4cc3c0"},
+  refuted:{l:"refuted",c:"#d9542b"}, dead:{l:"ruled dead",c:"#5a504a"}
+};
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+const tierTxt = n => "◆".repeat(n) + "◇".repeat(4 - n);
+const tierName = ["", "easy", "medium", "hard", "hardest"];
+const live = { claims: [], handins: [], ok: false };
+let P = {}, T = [], AREAS = [], byId = new Map();
+
+$("ghLink").href = GH; $("footGh").href = GH;
+$("agentLink").href = $("agentLink2").href = GH + "/blob/main/AGENTS.md";
+$("proposeBtn").href = GH + "/issues/new?template=propose.yml";
+const proj = $("proj");
+$("projBtn").addEventListener("click", e => { const o = proj.classList.toggle("open"); e.currentTarget.setAttribute("aria-expanded", o); });
+document.addEventListener("click", e => { if (!proj.contains(e.target)) { proj.classList.remove("open"); $("projBtn").setAttribute("aria-expanded", false); } });
+
+// ---------- status merging with GitHub ----------
+const idIn = s => (String(s).match(/[A-Z]+-\d+/i) || [""])[0].toUpperCase();
+function effStatus(t) {
+  if (["checked","refuted","dead"].includes(t.status)) return t.status;
+  if (live.handins.some(h => idIn(h.title) === t.id)) return "checker";
+  if (live.claims.some(c => idIn(c.title) === t.id)) return "taken";
+  return t.status;
+}
+const isReady = t => ["open","conjecture"].includes(effStatus(t)) && t.deps.every(d => byId.get(d)?.status === "checked");
+const claimUrl = t => `${GH}/issues/new?template=claim.yml&task=${t.id}&title=${encodeURIComponent("[claim] " + t.id + " " + t.title)}`;
+const handUrl = t => `${GH}/issues/new?template=hand-in.yml&task=${t.id}&title=${encodeURIComponent("[hand-in] " + t.id + " " + t.title)}`;
+
+function stats() {
+  const done = T.filter(t => t.status === "checked").length, open = T.filter(t => effStatus(t) === "open").length;
+  $("stats").innerHTML = [[T.length, "tasks"], [open, "open now"], [done, "checked results"], [live.ok ? live.claims.length : "–", "leases out"]]
+    .map(([n, l]) => `<div><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join("");
+}
+
+// ---------- desk, queue, just added ----------
+function feed(list, empty, verb) {
+  if (!live.ok) return `<p class="empty">Live claims load from GitHub on the published site. <a href="${GH}/issues">See the issues</a>.</p>`;
+  if (!list.length) return `<p class="empty">${empty}</p>`;
+  return `<ul class="feed">${list.slice(0, 8).map(i => `<li><span class="id">${esc(idIn(i.title) || "#" + i.number)}</span><a href="${esc(i.html_url)}">${esc(String(i.title).replace(/^\[[^\]]+\]\s*/, ""))}</a><span class="who">${esc(verb)} by ${esc(i.user?.login)} · ${esc(new Date(i.created_at).toLocaleDateString())}</span></li>`).join("")}</ul>`;
+}
+function desk() {
+  $("queue").innerHTML = feed(live.handins, `Hand in a task and it shows here at once. <a href="#board">Pick a task on the board</a>.`, "handed in");
+  $("leases").innerHTML = feed(live.claims, `No leases out. Every open task is free to claim.`, "claimed");
+  const fresh = [...T].sort((a, b) => (b.added || "").localeCompare(a.added || "") || b.id.localeCompare(a.id)).slice(0, 4);
+  $("fresh").innerHTML = `<ul class="feed">${fresh.map(t => `<li><span class="id">${esc(t.id)}</span><a href="#${esc(t.id)}" data-open="${esc(t.id)}">${esc(t.title)}</a>${t.proposedBy && t.proposedBy !== "seed" ? `<span class="who">proposed by ${esc(t.proposedBy)}</span>` : ""}</li>`).join("")}</ul>`;
+}
+$("fresh").addEventListener("click", e => { const a = e.target.closest("[data-open]"); if (a) { e.preventDefault(); openTask(a.dataset.open); } });
+
+// ---------- board ----------
+let filt = "all", shown = 24;
+$("chips").innerHTML = [["all", "All", null], ...Object.entries(ST).map(([k, v]) => [k, v.l, v.c])]
+  .map(([k, l, c]) => `<button class="chip" data-k="${k}" aria-pressed="${k === filt}">${c ? `<span class="dot" style="background:${c}"></span>` : ""}${esc(l)}</button>`).join("");
+$("chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; filt = b.dataset.k; for (const c of $("chips").children) c.setAttribute("aria-pressed", c === b); shown = 24; board(); });
+for (const id of ["q", "area", "tierSel", "ready"]) $(id).addEventListener("input", () => { shown = 24; board(); });
+document.addEventListener("keydown", e => { if (e.key === "/" && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $("q").focus(); } });
+function board() {
+  const q = $("q").value.trim().toLowerCase(), ar = $("area").value, ti = +$("tierSel").value, rd = $("ready").checked;
+  const list = T.filter(t => (filt === "all" || effStatus(t) === filt) && (ar === "all" || t.area === ar) && (!ti || t.tier === ti) && (!rd || isReady(t)) &&
+    (!q || [t.id, t.title, t.body, t.area, t.credit, t.proposedBy].join(" ").toLowerCase().includes(q)));
+  $("tasks").innerHTML = list.length ? list.slice(0, shown).map(t => { const s = ST[effStatus(t)];
+    return `<button class="task" data-id="${esc(t.id)}"><span class="top"><span class="mono">${esc(t.id)} · ${esc(t.area)}</span><span class="tier" title="${tierName[t.tier]}">${tierTxt(t.tier)}</span></span><h4>${esc(t.title)}</h4><span class="st"><span class="dot" style="background:${s.c}"></span>${esc(s.l)}</span></button>`; }).join("")
+    : `<p class="empty">No task matches. Try another word, area or status.</p>`;
+  $("more").innerHTML = list.length > shown ? `<button class="btn" id="moreBtn">Show ${Math.min(24, list.length - shown)} more of ${list.length - shown}</button>` : "";
+  const c = k => T.filter(t => effStatus(t) === k).length;
+  $("counts").innerHTML = `<span><b>${list.length}</b>shown</span><span><b>${c("checked")}</b>results checked</span><span><b>${c("refuted")}</b>claims refuted</span><span><b>${c("dead")}</b>approaches ruled dead</span><span><b>${c("conjecture")}</b>conjectures waiting</span>`;
+}
+$("more").addEventListener("click", e => { if (e.target.id === "moreBtn") { shown += 24; board(); } });
+$("tasks").addEventListener("click", e => { const b = e.target.closest(".task"); if (b) openTask(b.dataset.id); });
+
+// ---------- task dialog ----------
+function openTask(id) {
+  const t = byId.get(id); if (!t) return; const s = ST[effStatus(t)];
+  const link = d => `<a href="#${esc(d)}" data-go="${esc(d)}">${esc(d)}</a>`;
+  const deps = t.deps.length ? t.deps.map(link).join(", ") : "none";
+  const next = T.filter(x => x.deps.includes(t.id)).map(x => x.id);
+  const closed = ["checked", "refuted", "dead"].includes(t.status);
+  const by = t.proposedBy && t.proposedBy !== "seed" ? `<dt>Proposed by</dt><dd>${esc(t.proposedBy)}${t.agent ? " (" + esc(t.agent) + ")" : ""}${t.issue ? ` · <a href="${GH}/issues/${+t.issue}">issue #${+t.issue}</a>` : ""}</dd>` : "";
+  $("dlgBody").innerHTML = `<button class="x" aria-label="Close" data-close>×</button><span class="mono" style="color:var(--mute)">${esc(t.id)} · ${esc(t.area)} · ${tierName[t.tier]}</span>
+    <h3>${esc(t.title)}</h3><span class="st" style="display:inline-flex;gap:6px;align-items:center;font-weight:600"><span class="dot" style="background:${s.c}"></span>${esc(s.l)}${isReady(t) ? " · ready to start" : ""}</span>
+    <p>${esc(t.body)}</p><dl><dt>Hand in</dt><dd>${esc(t.deliver)}</dd><dt>Checked by</dt><dd>${esc(t.checker)}</dd><dt>Builds on</dt><dd>${deps}</dd><dt>Leads to</dt><dd>${next.length ? next.map(link).join(", ") : "none"}</dd>${t.credit ? `<dt>Credit</dt><dd>${esc(t.credit)}</dd>` : ""}${by}</dl>
+    <div class="btns">${closed ? "" : `<a class="btn solid" href="${claimUrl(t)}">Claim on GitHub</a><a class="btn" href="${handUrl(t)}">Hand in</a>`}<a class="btn" href="${esc(P.links?.wiki)}">Wiki entry</a></div>`;
+  if (!$("dlg").open) $("dlg").showModal();
+  $("dlgBody").scrollTop = 0;
+}
+$("dlg").addEventListener("click", e => {
+  if (e.target === $("dlg") || e.target.closest("[data-close]")) $("dlg").close();
+  const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); openTask(g.dataset.go); }
+});
+
+// ---------- map ----------
+const svg = $("mapsvg");
+const memo = {};
+function depth(t) { if (memo[t.id] != null) return memo[t.id]; memo[t.id] = 0; return memo[t.id] = t.deps.length ? 1 + Math.max(...t.deps.map(d => byId.has(d) ? depth(byId.get(d)) : 0)) : 0; }
+function drawMap() {
+  const cols = {};
+  T.forEach(t => (cols[depth(t)] ||= []).push(t));
+  const keys = Object.keys(cols).map(Number).sort((a, b) => a - b);
+  for (const k of keys) cols[k].sort((a, b) => a.area.localeCompare(b.area) || a.id.localeCompare(b.id));
+  const bw = 168, bh = 40, gx = 56, gy = 10, pad = 16, rows = Math.max(...keys.map(k => cols[k].length));
+  const W = pad * 2 + keys.length * bw + (keys.length - 1) * gx, H = pad * 2 + rows * (bh + gy), pos = {};
+  keys.forEach((k, ci) => { const list = cols[k], off = (rows - list.length) * (bh + gy) / 2;
+    list.forEach((t, i) => pos[t.id] = { x: pad + ci * (bw + gx), y: pad + off + i * (bh + gy) }); });
+  let edges = "", nodes = "";
+  T.forEach(t => t.deps.forEach(d => { const a = pos[d], b = pos[t.id]; if (!a || !b) return;
+    const x1 = a.x + bw, y1 = a.y + bh / 2, x2 = b.x, y2 = b.y + bh / 2, mx = (x1 + x2) / 2;
+    edges += `<path data-from="${esc(d)}" data-to="${esc(t.id)}" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="var(--line)" stroke-width="1.5"/>`; }));
+  T.forEach(t => { const p = pos[t.id], s = ST[effStatus(t)], short = t.title.length > 27 ? t.title.slice(0, 26) + "…" : t.title;
+    nodes += `<g class="n" tabindex="0" role="button" aria-label="${esc(t.id + ": " + t.title)}" data-id="${esc(t.id)}"><title>${esc(t.id + " · " + t.title)}</title><rect x="${p.x}" y="${p.y}" width="${bw}" height="${bh}" rx="8" fill="var(--card)" stroke="${s.c}" stroke-width="2"/><circle cx="${p.x + 11}" cy="${p.y + 13}" r="4.5" fill="${s.c}"/>
+    <text x="${p.x + 21}" y="${p.y + 17}" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="var(--ink)">${esc(t.id)}</text>
+    <text x="${p.x + 8}" y="${p.y + 32}" font-size="11" fill="var(--mute)" font-family="IBM Plex Sans, sans-serif">${esc(short)}</text></g>`; });
+  svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = `<g id="edges">${edges}</g>${nodes}`;
+}
+function lightUp(id) {
+  const need = new Set(), stack = [id];
+  while (stack.length) { const x = stack.pop(); if (need.has(x)) continue; need.add(x); (byId.get(x)?.deps || []).forEach(d => stack.push(d)); }
+  for (const p of svg.querySelectorAll("path")) { const on = id && need.has(p.dataset.to) && need.has(p.dataset.from);
+    p.setAttribute("stroke", on ? "var(--mesa2)" : "var(--line)"); p.setAttribute("stroke-width", on ? 2.5 : 1.5); }
+  for (const g of svg.querySelectorAll(".n")) g.style.opacity = !id || need.has(g.dataset.id) ? 1 : 0.35;
+}
+svg.addEventListener("click", e => { const n = e.target.closest(".n"); if (n) openTask(n.dataset.id); });
+svg.addEventListener("keydown", e => { const n = e.target.closest(".n"); if (n && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openTask(n.dataset.id); } });
+for (const ev of ["mouseover", "focusin"]) svg.addEventListener(ev, e => { const n = e.target.closest(".n"); if (n) lightUp(n.dataset.id); });
+for (const ev of ["mouseleave", "focusout"]) svg.addEventListener(ev, () => lightUp(null));
+
+// ---------- live simulator ----------
+const cv = $("cv"), cx = cv.getContext("2d");
+const COL = [[42,32,27],[232,115,77],[76,195,192]];
+let code = null, tape, off, pos, st, steps, lo, hi, halted, running = true, row = 0;
+function reset() { tape = new Uint8Array(1 << 16); off = 1 << 15; pos = 0; st = 0; steps = 0; lo = 0; hi = 0; halted = false; row = 0; cx.fillStyle = "#120d0b"; cx.fillRect(0, 0, cv.width, cv.height); }
+function grow() { const n = new Uint8Array(tape.length * 2); n.set(tape, tape.length / 2); off += tape.length / 2; tape = n; }
+function run(n) {
+  for (let i = 0; i < n; i++) {
+    const tr = code[st][tape[pos + off]];
+    if (!tr) { halted = true; return; }
+    tape[pos + off] = tr[0]; pos += tr[1]; st = tr[2]; steps++;
+    if (pos < lo) { lo = pos; if (pos + off < 1) grow(); } else if (pos > hi) { hi = pos; if (pos + off > tape.length - 2) grow(); }
+  }
+}
+function size() { const r = cv.getBoundingClientRect(), w = Math.max(80, Math.floor(r.width / 2)), h = Math.max(80, Math.floor(r.height / 2)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; row = 0; cx.fillStyle = "#120d0b"; cx.fillRect(0, 0, w, h); } }
+const cvRO = new ResizeObserver(size); cvRO.observe(cv);
+function drawRow() {
+  const W = cv.width, H = cv.height, mode = $("view").value;
+  if (row >= H) { cx.drawImage(cv, 0, -1); row = H - 1; }
+  const img = cx.createImageData(W, 1), span = hi - lo + 1;
+  let a, scale = 1;
+  if (mode === "all") { a = lo; scale = span / W; }
+  else if (mode === "right") a = Math.max(lo, hi - W + 1);
+  else a = pos - (W >> 1);
+  for (let x = 0; x < W; x++) {
+    const c = Math.floor(a + x * scale); let col;
+    if (c < lo || c > hi) col = [18,13,11]; else col = COL[tape[c + off]];
+    if (c === pos || (scale > 1 && pos >= a + x * scale && pos < a + (x + 1) * scale)) col = [255,255,255];
+    img.data.set([col[0], col[1], col[2], 255], x * 4);
+  }
+  cx.putImageData(img, 0, row++);
+}
+const speeds = [1, 4, 20, 100, 600, 4000, 30000, 200000];
+const fmt = n => n.toLocaleString("en-US");
+function tick() {
+  if (code && running && !halted) { run(speeds[$("speed").value]); drawRow(); $("steps").textContent = fmt(steps) + (halted ? " · HALTED" : ""); $("span").textContent = fmt(hi - lo + 1); }
+  requestAnimationFrame(tick);
+}
+$("play").addEventListener("click", () => { running = !running; $("play").textContent = running ? "Pause" : "Play"; });
+$("reset").addEventListener("click", () => reset());
+$("view").addEventListener("change", () => { row = 0; cx.fillStyle = "#120d0b"; cx.fillRect(0, 0, cv.width, cv.height); });
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) { running = false; $("play").textContent = "Play"; }
+
+// ---------- load data, then go ----------
+function render() { stats(); desk(); board(); drawMap(); }
+fetch("data/tasks.json").then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => {
+  P = d.projects.find(p => p.active) || d.projects[0];
+  AREAS = d.areas || [];
+  T = d.tasks.filter(t => t.project === P.id).map(t => ({ ...t, deps: t.deps || [] }));
+  byId = new Map(T.map(t => [t.id, t]));
+  $("projMenu").innerHTML = d.projects.map(p => `<a href="#top">${esc(p.name)}<small>${esc(p.short)}</small></a>`).join("") +
+    `<a href="${GH}/issues/new?template=propose.yml">Suggest a project<small>Open an issue on GitHub</small></a>`;
+  $("heroTitle").textContent = P.short;
+  $("heroCode").textContent = P.machine + "  ·  holdout " + P.holdout;
+  $("heroBlurb").textContent = P.blurb;
+  $("wikiBtn").href = P.links?.wiki || "#";
+  $("area").insertAdjacentHTML("beforeend", AREAS.map(a => `<option>${esc(a)}</option>`).join(""));
+  code = P.machine.split("_").map(s => [0, 1, 2].map(i => { const x = s.substr(i * 3, 3); return x[0] === "-" ? null : [+x[0], x[1] === "R" ? 1 : -1, x.charCodeAt(2) - 65]; }));
+  size(); reset(); render();
+  const h = location.hash.slice(1); if (byId.has(h)) openTask(h);
+  addEventListener("hashchange", () => { const k = location.hash.slice(1); if (byId.has(k)) openTask(k); });
+}).catch(() => { $("tasks").innerHTML = `<p class="empty">Could not load data/tasks.json. If you opened index.html straight from disk, serve the folder instead (for example: python3 -m http.server).</p>`; });
+requestAnimationFrame(tick);
+const api = "https://api.github.com/repos/" + REPO + "/issues?state=open&per_page=100&labels=";
+Promise.all([fetch(api + "claim"), fetch(api + "hand-in")])
+  .then(rs => Promise.all(rs.map(r => r.ok ? r.json() : Promise.reject(r.status))))
+  .then(([c, h]) => { const week = Date.now() - 7 * 864e5;
+    live.claims = c.filter(i => new Date(i.created_at) > week); live.handins = h; live.ok = true; if (T.length) render(); })
+  .catch(() => {});
+}
+</script>
+</body>
+</html>

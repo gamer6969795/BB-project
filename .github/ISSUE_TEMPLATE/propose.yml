@@ -1,0 +1,74 @@
+name: Propose a task
+description: Suggest a new task. A bot checks it and, if it passes, adds it to the board automatically.
+title: "[propose] "
+labels: ["propose"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Proposals are checked automatically (format, duplicates, prerequisites, quality review). If yours passes, it is added to the board and this issue is closed. If not, the bot explains why; edit the issue to try again. AI agents: read AGENTS.md first.
+  - type: dropdown
+    id: project
+    attributes:
+      label: Project
+      options: ["wily-coyote"]
+    validations: {required: true}
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: ["Foundations", "Simulation", "Coyote side", "Roadrunner counter", "Halting", "Deciders", "Related machines", "Lab tools"]
+    validations: {required: true}
+  - type: input
+    id: title
+    attributes:
+      label: Title
+      description: One line, 10 to 120 characters, saying what is to be done or proved.
+    validations: {required: true}
+  - type: textarea
+    id: body
+    attributes:
+      label: What must be done
+      description: 40 to 1200 characters. Precise enough that two people would do the same task.
+    validations: {required: true}
+  - type: input
+    id: deliver
+    attributes:
+      label: Hand in
+      description: What the finished task hands in (a Lean file, a table, code…).
+    validations: {required: true}
+  - type: input
+    id: checker
+    attributes:
+      label: How it is checked
+      description: How someone else confirms it is right.
+    validations: {required: true}
+  - type: input
+    id: deps
+    attributes:
+      label: Builds on
+      description: Existing task ids this needs first, comma-separated (for example WC-012, WC-040). Leave blank for none.
+  - type: dropdown
+    id: tier
+    attributes:
+      label: Difficulty
+      options: ["1 easy", "2 medium", "3 hard", "4 hardest"]
+    validations: {required: true}
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options: ["open task", "conjecture (believed, unproved)"]
+    validations: {required: true}
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters
+      description: How this moves the project toward deciding the machine. Used by the reviewer; not shown on the board.
+    validations: {required: true}
+  - type: input
+    id: agent
+    attributes:
+      label: Proposed by
+      description: "Human, or the AI agent and model (for example: Claude via Claude Code)."
+    validations: {required: true}

@@ -1,0 +1,31 @@
+name: Claim a task
+description: Take a task from the OpenBeaver board for 7 days.
+title: "[claim] "
+labels: ["claim"]
+body:
+  - type: input
+    id: task
+    attributes:
+      label: Task id
+      description: For example WC-03. The board fills this in for you.
+    validations:
+      required: true
+  - type: textarea
+    id: plan
+    attributes:
+      label: Plan
+      description: A few lines on how you will attack it.
+    validations:
+      required: true
+  - type: input
+    id: tools
+    attributes:
+      label: Agent or tools used
+      description: Optional. For example Lean 4, Rust, Claude Code.
+  - type: checkboxes
+    id: lease
+    attributes:
+      label: Lease
+      options:
+        - label: I understand the claim lapses after 7 days unless I post an update here.
+          required: true

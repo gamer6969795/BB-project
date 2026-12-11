@@ -1,0 +1,16 @@
+name: Check tasks.json
+
+# Validates data/tasks.json on every pull request that edits it: valid JSON, unique ids,
+# known statuses and areas, existing prerequisites, no cycles.
+on:
+  pull_request:
+    paths: ["data/tasks.json"]
+  push:
+    paths: ["data/tasks.json"]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node .github/scripts/check-tasks.mjs
