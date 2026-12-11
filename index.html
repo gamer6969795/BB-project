@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenBeaver · Wily Coyote</title>
-<meta name="claude:search" content="OpenBeaver is an open lab website for unsolved Busy Beaver problems, starting with the BB(3,3) holdout Wily Coyote. Visitors watch the Turing machine run live as a space-time diagram, browse a board and map of tasks, and claim or hand in tasks through GitHub issues. Desert-orange hero band, task board with status legend, dependency map.">
+<meta name="claude:search" content="OpenBeaver is an open lab website for unsolved Busy Beaver problems, starting with the BB(3,3) holdout Wily Coyote. Visitors watch the Turing machine run live as a space-time diagram, browse a board and map of tasks, and claim or hand in tasks through GitHub issues. Deep blue hero band, task board with status legend, dependency map.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a working lab notebook for a desert chase; plain, confident, exact.
+/* VOICE: a working lab notebook; plain, confident, exact.
    IDEA: a field station's chalkboard of tasks beside a seismograph of the machine.
    PICTURE: the live space-time diagram of Wily Coyote, large, in the hero.
-   COLOUR and TYPE: mesa orange band, ink, turquoise accent; Archivo 800 titles, Plex Sans body, Plex Mono for machine codes.
+   COLOUR and TYPE: deep blue band, ink, cyan accent; Archivo 800 titles, Plex Sans body, Plex Mono for machine codes.
    LAYOUT: hero band, then queue/desk side by side, board, map, how it works, footer. */
-:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#14110f);--ink:light-dark(#1b1714,#f1ebe4);--mute:light-dark(#6b625a,#a99f95);--line:light-dark(#e4ddd3,#2e2823);--card:light-dark(#fff,#1d1916);--mesa:#d9542b;--mesa2:light-dark(#b8431f,#e8734d);--sky:light-dark(#127b7b,#4cc3c0);--sand:light-dark(#f3e7d6,#2a211b)}
+:root{color-scheme:light dark;--bg:light-dark(#f7f9fd,#0d1320);--ink:light-dark(#101828,#e9effa);--mute:light-dark(#5a6478,#9aa6bd);--line:light-dark(#dde4f0,#243049);--card:light-dark(#fff,#141c2e);--mesa:#1f5fd6;--mesa2:light-dark(#1a4fb8,#7aa7ff);--sky:light-dark(#0e7490,#5fd3e6);--sand:light-dark(#e7eefb,#111a2c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
@@ -47,29 +47,29 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 9
 </style>
 <a class="skip" href="#board">Skip to the content</a>
 <header><nav class="nav">
-  <a class="logo" href="#top"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="2" width="26" height="26" rx="7" fill="#d9542b"/><path d="M8 20c2-7 4-10 7-10s5 3 7 10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="15" r="1.6" fill="#fff"/><circle cx="18" cy="15" r="1.6" fill="#fff"/><rect x="13" y="19" width="4" height="4" rx="1" fill="#fff"/></svg>OpenBeaver</a>
+  <a class="logo" href="#top"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="2" width="26" height="26" rx="7" fill="#1f5fd6"/><path d="M8 20c2-7 4-10 7-10s5 3 7 10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="15" r="1.6" fill="#fff"/><circle cx="18" cy="15" r="1.6" fill="#fff"/><rect x="13" y="19" width="4" height="4" rx="1" fill="#fff"/></svg>OpenBeaver</a>
   <div class="proj" id="proj"><button aria-expanded="false" aria-haspopup="true" id="projBtn">Projects ▾</button><div class="menu" id="projMenu"></div></div>
   <a class="l" href="#live">Live</a><a class="l" href="#desk">Desk</a><a class="l" href="#board">Board</a><a class="l" href="#map">Map</a><a class="l" href="#how">How it works</a>
   <a class="l" id="agentLink" href="#">For agents</a><a class="l" id="ghLink" href="#">GitHub</a>
 </nav></header>
 
 <style>
-.hero{background:var(--mesa);color:#fff8f2}
+.hero{background:linear-gradient(160deg,#1f5fd6,#163f9e);color:#f4f8ff}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:center}
 .hero h1{font-size:clamp(40px,6vw,64px);font-weight:800}
 .hero .sub{font:500 clamp(20px,2.4vw,26px) Archivo,sans-serif;margin:10px 0 18px;opacity:.9}
 .hero p{max-width:52ch;margin:0 0 18px}
-.code{display:inline-block;background:#0003;padding:6px 10px;border-radius:8px;font-size:14px;margin-bottom:18px}
+.code{display:inline-block;background:#0a1a4a55;padding:6px 10px;border-radius:8px;font-size:14px;margin-bottom:18px}
 .hero .btns{display:flex;flex-wrap:wrap;gap:10px}
-.hero .btn.solid{background:#fff8f2;color:#7a2510;border-color:#fff8f2}
+.hero .btn.solid{background:#f4f8ff;color:#123a8f;border-color:#f4f8ff}
 .stats{display:flex;flex-wrap:wrap;gap:22px;margin-top:22px}
 .stats b{display:block;font:800 30px Archivo,sans-serif}.stats span{font-size:14px;opacity:.85}
-.scope{background:#1b1310;border-radius:16px;padding:12px;box-shadow:0 20px 50px #0005;color:#f1ebe4}
-.scope .fig{position:relative;height:clamp(260px,34vw,400px);border-radius:10px;overflow:hidden;background:#120d0b}
+.scope{background:#0b1222;border-radius:16px;padding:12px;box-shadow:0 20px 50px #0006;color:#e9effa}
+.scope .fig{position:relative;height:clamp(260px,34vw,400px);border-radius:10px;overflow:hidden;background:#060b17}
 .scope canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:10px;font-size:14px}
-.ctl button,.ctl select{min-height:44px;border-radius:10px;border:1px solid #4a3d35;background:#2a201b;color:#f1ebe4;font:600 14px "IBM Plex Sans",sans-serif;padding:0 14px;cursor:pointer}
-.ctl input[type=range]{width:110px;accent-color:#d9542b}
+.ctl button,.ctl select{min-height:44px;border-radius:10px;border:1px solid #2c3d63;background:#16223d;color:#e9effa;font:600 14px "IBM Plex Sans",sans-serif;padding:0 14px;cursor:pointer}
+.ctl input[type=range]{width:110px;accent-color:#5fd3e6}
 .ctl .read{margin-left:auto;text-align:right}.ctl .read b{font:500 15px "IBM Plex Mono",monospace;white-space:nowrap}
 .key{display:flex;gap:12px;font-size:13px;opacity:.85;margin-top:6px;flex-wrap:wrap}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
 @media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.ctl .read{margin-left:0;text-align:left}}
@@ -91,7 +91,7 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 9
       <select id="view" aria-label="View"><option value="all">Whole tape</option><option value="right">Roadrunner end</option><option value="head">Follow head</option></select>
       <div class="read">steps <b id="steps">0</b><br>tape <b id="span">0</b> cells</div>
     </div>
-    <div class="key"><span><i style="background:#2a201b"></i>0</span><span><i style="background:#e8734d"></i>1</span><span><i style="background:#4cc3c0"></i>2</span><span><i style="background:#fff"></i>head</span><span>Plain step-by-step simulator in your browser.</span></div>
+    <div class="key"><span><i style="background:#16223d"></i>0</span><span><i style="background:#4070eb"></i>1</span><span><i style="background:#6ee1f0"></i>2</span><span><i style="background:#fff"></i>head</span><span>Plain step-by-step simulator in your browser.</span></div>
   </div>
 </div></section>
 
@@ -166,7 +166,7 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 9
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px;margin-top:24px}
 .steps div{border-top:3px solid var(--mesa);padding-top:12px}
 .steps h3{font-size:20px;font-weight:800;margin-bottom:6px}.steps p{margin:0;font-size:15px;opacity:.85}
-.how a{color:#4cc3c0}
+.how a{color:#7fd8ea}
 </style>
 <section class="band how" id="how"><div class="wrap">
   <h2>How it works</h2>
@@ -336,9 +336,9 @@ for (const ev of ["mouseleave", "focusout"]) svg.addEventListener(ev, () => ligh
 
 // ---------- live simulator ----------
 const cv = $("cv"), cx = cv.getContext("2d");
-const COL = [[42,32,27],[232,115,77],[76,195,192]];
+const COL = [[22,34,61],[64,112,235],[110,225,240]];
 let code = null, tape, off, pos, st, steps, lo, hi, halted, running = true, row = 0;
-function reset() { tape = new Uint8Array(1 << 16); off = 1 << 15; pos = 0; st = 0; steps = 0; lo = 0; hi = 0; halted = false; row = 0; cx.fillStyle = "#120d0b"; cx.fillRect(0, 0, cv.width, cv.height); }
+function reset() { tape = new Uint8Array(1 << 16); off = 1 << 15; pos = 0; st = 0; steps = 0; lo = 0; hi = 0; halted = false; row = 0; cx.fillStyle = "#060b17"; cx.fillRect(0, 0, cv.width, cv.height); }
 function grow() { const n = new Uint8Array(tape.length * 2); n.set(tape, tape.length / 2); off += tape.length / 2; tape = n; }
 function run(n) {
   for (let i = 0; i < n; i++) {
@@ -348,7 +348,7 @@ function run(n) {
     if (pos < lo) { lo = pos; if (pos + off < 1) grow(); } else if (pos > hi) { hi = pos; if (pos + off > tape.length - 2) grow(); }
   }
 }
-function size() { const r = cv.getBoundingClientRect(), w = Math.max(80, Math.floor(r.width / 2)), h = Math.max(80, Math.floor(r.height / 2)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; row = 0; cx.fillStyle = "#120d0b"; cx.fillRect(0, 0, w, h); } }
+function size() { const r = cv.getBoundingClientRect(), w = Math.max(80, Math.floor(r.width / 2)), h = Math.max(80, Math.floor(r.height / 2)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; row = 0; cx.fillStyle = "#060b17"; cx.fillRect(0, 0, w, h); } }
 const cvRO = new ResizeObserver(size); cvRO.observe(cv);
 function drawRow() {
   const W = cv.width, H = cv.height, mode = $("view").value;
@@ -360,7 +360,7 @@ function drawRow() {
   else a = pos - (W >> 1);
   for (let x = 0; x < W; x++) {
     const c = Math.floor(a + x * scale); let col;
-    if (c < lo || c > hi) col = [18,13,11]; else col = COL[tape[c + off]];
+    if (c < lo || c > hi) col = [6,11,23]; else col = COL[tape[c + off]];
     if (c === pos || (scale > 1 && pos >= a + x * scale && pos < a + (x + 1) * scale)) col = [255,255,255];
     img.data.set([col[0], col[1], col[2], 255], x * 4);
   }
@@ -374,7 +374,7 @@ function tick() {
 }
 $("play").addEventListener("click", () => { running = !running; $("play").textContent = running ? "Pause" : "Play"; });
 $("reset").addEventListener("click", () => reset());
-$("view").addEventListener("change", () => { row = 0; cx.fillStyle = "#120d0b"; cx.fillRect(0, 0, cv.width, cv.height); });
+$("view").addEventListener("change", () => { row = 0; cx.fillStyle = "#060b17"; cx.fillRect(0, 0, cv.width, cv.height); });
 if (matchMedia("(prefers-reduced-motion: reduce)").matches) { running = false; $("play").textContent = "Play"; }
 
 // ---------- load data, then go ----------
