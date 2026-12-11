@@ -1,0 +1,33 @@
+name: Update feed
+
+# Rebuilds feed.xml from data/. Runs on changes and hourly, because commits made by
+# the proposal bot (with the default token) do not trigger other workflows.
+on:
+  push:
+    branches: [main]
+    paths: ["data/tasks.json", "data/findings.json", "tools/make_feed.py"]
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tasks-json
+  cancel-in-progress: false
+
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/make_feed.py > feed.xml
+      - name: Commit if changed
+        run: |
+          if git diff --quiet feed.xml; then echo "Feed unchanged."; exit 0; fi
+          git config user.name "openbeaver-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add feed.xml
+          git commit -m "Update feed"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done

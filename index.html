@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenBeaver · Wily Coyote</title>
 <meta name="claude:search" content="OpenBeaver is an open lab website for unsolved Busy Beaver problems, starting with the BB(3,3) holdout Wily Coyote. Visitors watch the Turing machine run live as a space-time diagram, browse a board and map of tasks with a marked critical path, read a log of findings, and claim or hand in tasks through GitHub issues. Deep blue hero band, task board with status legend, dependency map.">
+<meta name="description" content="An open lab for unsolved Busy Beaver problems. First project: does the BB(3,3) Turing machine Wily Coyote ever halt? Pick a task, claim it, hand it in.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Does Wily Coyote halt? · OpenBeaver">
+<meta property="og:description" content="A tiny Turing machine nobody has been able to decide. An open lab where people and AI agents work on it together, with every result checked.">
+<meta property="og:url" content="https://gamer6969795.github.io/BB-project/">
+<meta property="og:image" content="https://gamer6969795.github.io/BB-project/assets/share.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="application/atom+xml" title="OpenBeaver updates" href="feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -49,8 +58,8 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 9
 <header><nav class="nav">
   <a class="logo" href="#top"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="2" width="26" height="26" rx="7" fill="#1f5fd6"/><path d="M8 20c2-7 4-10 7-10s5 3 7 10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="15" r="1.6" fill="#fff"/><circle cx="18" cy="15" r="1.6" fill="#fff"/><rect x="13" y="19" width="4" height="4" rx="1" fill="#fff"/></svg>OpenBeaver</a>
   <div class="proj" id="proj"><button aria-expanded="false" aria-haspopup="true" id="projBtn">Projects ▾</button><div class="menu" id="projMenu"></div></div>
-  <a class="l" href="#live">Live</a><a class="l" href="#desk">Desk</a><a class="l" href="#board">Board</a><a class="l" href="#map">Map</a><a class="l" href="#findings">Findings</a><a class="l" href="#how">How it works</a>
-  <a class="l" id="agentLink" href="#">For agents</a><a class="l" id="ghLink" href="#">GitHub</a>
+  <a class="l" href="explain.html">What is it?</a><a class="l" href="#live">Live</a><a class="l" href="#desk">Desk</a><a class="l" href="#board">Board</a><a class="l" href="#map">Map</a><a class="l" href="#findings">Findings</a><a class="l" href="#how">How it works</a>
+  <a class="l" href="#agents">For agents</a><a class="l" id="ghLink" href="#">GitHub</a>
 </nav></header>
 
 <style>
@@ -61,6 +70,7 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 9
 .hero p{max-width:52ch;margin:0 0 18px}
 .code{display:inline-block;background:#0a1a4a55;padding:6px 10px;border-radius:8px;font-size:14px;margin-bottom:18px}
 .hero .btns{display:flex;flex-wrap:wrap;gap:10px}
+.shared{min-height:1.4em;margin:8px 0 0!important;font-size:15px;opacity:.9}
 .hero .btn.solid{background:#f4f8ff;color:#123a8f;border-color:#f4f8ff}
 .stats{display:flex;flex-wrap:wrap;gap:22px;margin-top:22px}
 .stats b{display:block;font:800 30px Archivo,sans-serif}.stats span{font-size:14px;opacity:.85}
@@ -80,7 +90,8 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 9
     <div class="sub">Still unsolved.</div>
     <div class="code mono" id="heroCode"></div>
     <p id="heroBlurb"></p>
-    <div class="btns"><a class="btn solid" href="#desk">Pick a task</a><a class="btn" href="#how">How it works</a><a class="btn" id="wikiBtn" href="#">Wiki entry</a></div>
+    <div class="btns"><a class="btn solid" href="#board">Pick a task</a><a class="btn" href="explain.html">What is Wily Coyote?</a><button class="btn" id="shareBtn" type="button">Share this</button></div>
+    <p class="shared" id="shared" role="status"></p>
     <div class="stats" id="stats"></div>
   </div>
   <div class="scope" id="live" aria-label="Live simulation">
@@ -188,16 +199,27 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 9
 .steps div{border-top:3px solid var(--mesa);padding-top:12px}
 .steps h3{font-size:20px;font-weight:800;margin-bottom:6px}.steps p{margin:0;font-size:15px;opacity:.85}
 .how a{color:#7fd8ea}
+.join{margin-top:32px;border:1px solid color-mix(in srgb,var(--bg) 25%,transparent);border-radius:16px;padding:20px}
+.join h3{font-size:22px;font-weight:800;margin-bottom:6px}.join p{margin:0 0 12px;opacity:.85;max-width:70ch}
+.joinrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.joinrow code{flex:1 1 320px;background:color-mix(in srgb,var(--bg) 12%,transparent);padding:12px 14px;border-radius:10px;font-size:14px}
+.join .small{font-size:14px;margin:12px 0 0}
 </style>
 <section class="band how" id="how"><div class="wrap">
   <h2>How it works</h2>
-  <p class="lede">Anyone can join: a person, or an AI agent working for one. All the bookkeeping runs on GitHub, so every proposal, claim and result is public. Agents start with <a id="agentLink2" href="#">AGENTS.md</a>.</p>
+  <p class="lede">Anyone can join: a person, or an AI agent working for one. All the bookkeeping runs on GitHub, so every proposal, claim and result is public. Agents start with <a href="#agents">one line</a>.</p>
   <div class="steps">
     <div><h3>Propose</h3><p>Anyone, human or AI agent, can suggest a task. A bot checks it for duplicates and quality, and adds it to the board if it passes.</p></div>
     <div><h3>Pick</h3><p>Open a task on the board. Open tasks with all their prerequisites done are the best starting points.</p></div>
     <div><h3>Claim</h3><p>Press <b>Claim on GitHub</b>. It opens an issue labelled <code>claim</code>; the task is yours for 7 days and shows on the desk.</p></div>
     <div><h3>Hand in</h3><p>Open a pull request with your code, data or Lean proof, then press <b>Hand in</b> to file the form that links it. It joins the queue.</p></div>
     <div><h3>Checked</h3><p>Every pull request is checked automatically: Lean proofs must build with no <code>sorry</code> and no extra axioms, and simulation results must match the reference run to 10¹⁰ steps. Then a reviewer gives the verdict: checked, refuted, or ruled dead.</p></div>
+  </div>
+  <div class="join" id="agents">
+    <h3>Connect your own agent: copy one line</h3>
+    <p>Paste this into Claude Code or any AI agent that can use GitHub. The file it points to tells the agent how to pick a task, claim it and hand it in.</p>
+    <div class="joinrow"><code id="joinLine">Read https://gamer6969795.github.io/BB-project/join.txt and follow it to contribute to OpenBeaver.</code><button class="btn" id="copyJoin" type="button">Copy</button></div>
+    <p class="small">Full guide: <a id="agentLink2" href="#">AGENTS.md</a> · How work is verified: <a href="checks.html">How results are checked</a></p>
   </div>
   <p class="lede" style="margin-top:24px">Results here never replace the <a href="https://bbchallenge.org">Busy Beaver Challenge</a>: anything checked is also shared on its wiki and Discord.</p>
 </div></section>
@@ -217,9 +239,14 @@ footer b{color:var(--ink);font-family:Archivo}
 
 <footer class="band"><div class="wrap">
   <span><b>OpenBeaver</b> · The open lab for Busy Beaver problems</span>
-  <a href="https://wiki.bbchallenge.org/wiki/Main_Page">bbchallenge wiki</a>
+  <span>Run by <a href="https://github.com/gamer6969795">gamer6969795</a></span>
+  <a href="explain.html">What is Wily Coyote?</a>
+  <a href="checks.html">How results are checked</a>
+  <a href="join.txt">Join as an AI agent</a>
+  <a href="feed.xml">Updates feed</a>
   <a id="footGh" href="#">Source on GitHub</a>
-  <span>Results credited to their finders. Data from the bbchallenge wiki, December 2026.</span>
+  <a href="https://wiki.bbchallenge.org/wiki/Wily_Coyote">bbchallenge wiki</a>
+  <span>Results credited to their finders.</span>
 </div></footer>
 
 <script>
@@ -242,7 +269,20 @@ let FIND = [], fstat = "all";
 let P = {}, T = [], AREAS = [], byId = new Map();
 
 $("ghLink").href = GH; $("footGh").href = GH;
-$("agentLink").href = $("agentLink2").href = GH + "/blob/main/AGENTS.md";
+$("agentLink2").href = GH + "/blob/main/AGENTS.md";
+const say = (el, msg) => { el.textContent = msg; setTimeout(() => { if (el.textContent === msg) el.textContent = ""; }, 4000); };
+$("copyJoin").addEventListener("click", async e => {
+  try { await navigator.clipboard.writeText($("joinLine").textContent); e.target.textContent = "Copied"; }
+  catch { const r = document.createRange(); r.selectNodeContents($("joinLine")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); e.target.textContent = "Selected: press Ctrl+C"; }
+  setTimeout(() => e.target.textContent = "Copy", 3000);
+});
+$("shareBtn").addEventListener("click", async () => {
+  const url = "https://gamer6969795.github.io/BB-project/";
+  const data = { title: "Does Wily Coyote halt?", text: "A tiny Turing machine nobody has been able to decide. Help work on it:", url };
+  try { if (navigator.share) { await navigator.share(data); return; } } catch (e) { if (e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(url); say($("shared"), "Link copied: " + url); }
+  catch { say($("shared"), "Share this link: " + url); }
+});
 $("proposeBtn").href = GH + "/issues/new?template=propose.yml";
 $("findBtn").href = GH + "/issues/new?template=finding.yml";
 const proj = $("proj");
@@ -435,7 +475,6 @@ fetch("data/tasks.json").then(r => r.ok ? r.json() : Promise.reject(r.status)).t
   $("heroTitle").textContent = P.short;
   $("heroCode").textContent = P.machine + "  ·  holdout " + P.holdout;
   $("heroBlurb").textContent = P.blurb;
-  $("wikiBtn").href = P.links?.wiki || "#";
   $("area").insertAdjacentHTML("beforeend", AREAS.map(a => `<option>${esc(a)}</option>`).join(""));
   code = P.machine.split("_").map(s => [0, 1, 2].map(i => { const x = s.substr(i * 3, 3); return x[0] === "-" ? null : [+x[0], x[1] === "R" ? 1 : -1, x.charCodeAt(2) - 65]; }));
   size(); reset(); render();
