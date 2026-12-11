@@ -20,8 +20,7 @@ jobs:
         run: |
           case "$TITLE" in
             "[claim]"*)   L=claim ;;
-            "[hand-in]"*) L=hand-in ;;
-            "[propose]"*) L=propose ;;
+            "[target]"*) L=target ;;
             "[finding]"*) L=finding ;;
             *) exit 0 ;;
           esac

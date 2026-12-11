@@ -1,5 +1,5 @@
 name: Claim a task
-description: Take a task from the OpenBeaver board for 7 days.
+description: Tell others you are working on a Lean target, for 7 days.
 title: "[claim] "
 labels: ["claim"]
 body:

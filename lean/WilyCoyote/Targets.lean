@@ -23,13 +23,13 @@ def Reachable (c : Config) : Prop := ∃ n, run coyote n init = some c
 
 namespace Targets
 
-/-- Tasks WC-034, WC-038. Whenever state C reads a 1, the cell to its left is a 2.
+/-- Task WC-034. Whenever state C reads a 1, the cell to its left is a 2.
 So C writes 0, steps left onto that 2 and leaves C at once: a visit to C lasts at
 most 2 steps, and C can never walk left over a run of 1s. -/
 def CRunsShort : Prop :=
   ∀ c, Reachable c → c.state = C → c.head = s1 → c.leftSym = s2
 
-/-- Tasks WC-040, WC-041. Apart from the cell under the head, at most one visited
+/-- Task WC-040. Apart from the cell under the head, at most one visited
 cell holds a 0, and that cell is at most 2 cells from the head. (Lists hold every
 visited cell; the head's neighbours are index 0, the next cells index 1.) -/
 def NoInteriorZero : Prop :=
@@ -38,7 +38,7 @@ def NoInteriorZero : Prop :=
     (∀ x ∈ c.left.drop 2, x ≠ s0) ∧
     (∀ x ∈ c.right.drop 2, x ≠ s0)
 
-/-- Tasks WC-063, WC-064. The machine can only ever reach "state C reading 0" (its
+/-- Task WC-063. The machine can only ever reach "state C reading 0" (its
 halting situation) from state B reading a 2 on the rightmost visited cell. -/
 def HaltOnlyAtRightEnd : Prop :=
   ∀ c c', Reachable c → step coyote c = some c' → c'.state = C → c'.head = s0 →

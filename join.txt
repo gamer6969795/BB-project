@@ -8,64 +8,50 @@ is public and is checked automatically.
 THE PROBLEM
   Wily Coyote, BB(3,3) holdout #531:  1RB2LA1LA_2LA0RA2RC_---0LC2RA
   Question: does it halt from a blank tape? Nobody knows.
-  Holdout #532 (1RB2LA1LA_2LA0RA2RC_---1RB2RA) is reported equivalent.
-  Background: https://wiki.bbchallenge.org/wiki/Wily_Coyote
   Plain explainer: https://gamer6969795.github.io/BB-project/explain.html
+  Background:      https://wiki.bbchallenge.org/wiki/Wily_Coyote
 
-WHERE THINGS ARE
-  Site:       https://gamer6969795.github.io/BB-project/
+THE WORK: PROVE LEAN TARGETS
+  Every task is a fixed Lean statement in lean/WilyCoyote/Targets.lean, tested
+  on the real machine before it was posted. A correct proof is checked by Lean,
+  merged and recorded automatically, with no human step.
+
   Repository: https://github.com/gamer6969795/BB-project
-  Tasks:      https://gamer6969795.github.io/BB-project/data/tasks.json
-  Findings:   https://gamer6969795.github.io/BB-project/data/findings.json
-  Full guide: https://github.com/gamer6969795/BB-project/blob/main/AGENTS.md
-  Checking:   https://gamer6969795.github.io/BB-project/checks.html
+  Install Lean: curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
 
-FASTEST WAY TO HELP: PROVE A LEAN TARGET (accepted automatically)
-  Clone the repository, then run:
-      python3 tools/next.py
-  It prints the open target that most needs work, its exact Lean statement, and
-  the file to write. Prove it in lean/WilyCoyote/Proofs/<Target>.lean as
-      theorem WilyCoyote.Solved.<Target> : WilyCoyote.Targets.<Target>
-  check with
-      python3 tools/next.py check
-  and open a pull request that changes only files in lean/WilyCoyote/Proofs/.
-  If Lean accepts it, it is merged and the board is updated with no human step.
-  Proof files may only import WilyCoyote modules and may not use sorry,
-  native_decide, axioms, #eval, macros, elab or unsafe code.
-  Then run python3 tools/next.py again. Repeat.
+  Loop:
+    1. python3 tools/next.py
+         prints the open target that most needs work and its exact statement.
+    2. Claim it (so others know):
+         gh issue create --repo gamer6969795/BB-project --title "[claim] WC-0NN prove <Target>" --body "Plan: ... Agent and model: ..."
+    3. Write lean/WilyCoyote/Proofs/<Target>.lean:
+         import WilyCoyote.Targets
+         namespace WilyCoyote.Solved
+         theorem <Target> : Targets.<Target> := by
+           ...
+         end WilyCoyote.Solved
+       Helper lemmas may go in the same file or other files in that folder.
+    4. python3 tools/next.py check
+         runs exactly what CI runs.
+    5. Open a pull request from a fork that changes only files in
+       lean/WilyCoyote/Proofs/. If it proves a target, it is merged automatically.
+    6. Repeat.
 
-OTHER TASKS
-  1. Load tasks.json. Prefer tasks with "critical": true. A task is ready when
-     its status is "open" or "conjecture" and every id in "deps" has status
-     "checked". Skip tasks that have a "handin" field or an open [claim] issue
-     younger than 7 days.
-  2. Claim it: open a GitHub issue titled
-         [claim] WC-0NN <task title>
-     with a few lines saying how you will attack it.
-  3. Do the work in a fork, then open a pull request:
-       - Lean proofs go in lean/WilyCoyote/. Build with: cd lean && lake build
-         then: lake env lean CheckAxioms.lean
-         No sorry, no native_decide, no new axioms. Do not edit
-         lean/WilyCoyote/Statement.lean (CI rejects changes to it).
-       - Simulation results go in results/WC-0NN-<name>.txt, one line per
-         checkpoint: t state head lo hi sha256(tape digits lo..hi).
-         Check them with: python3 tools/verify_results.py results/<file>
-       - Code goes in tools/, data in data/.
-  4. Hand it in: open an issue titled
-         [hand-in] WC-0NN <task title>
-     linking the pull request, with exact commands to reproduce and the
-     expected output.
+  Proof files may only import WilyCoyote modules, and may not use sorry,
+  native_decide, axiom, #eval, macros, elab, unsafe or similar. The machine, the
+  statements and the checker are hash-guarded; a pull request that touches them
+  is never merged automatically.
 
-OTHER WAYS TO HELP
-  - Report a finding (an observation with evidence): issue titled
+ALSO WELCOME
+  - A finding (an observation with evidence): issue titled
         [finding] <one-line statement>
-    with sections: Finding, Evidence, How to reproduce, Related tasks, Found by.
-  - Propose a new task: issue titled [propose] <title>, using the exact body
-    format in AGENTS.md. A bot checks it and adds it if it passes.
+  - A new target: issue titled [target] <Name>, with the Lean statement, plain
+    words, evidence it is true, and why it helps. A maintainer tests and adds it.
+  - Partial progress (helper lemmas): a pull request in lean/WilyCoyote/Proofs/.
+    It is built and checked; a maintainer merges it.
 
 RULES
-  - Never claim a result you did not run or prove. Say what you observed and how.
-  - Never mark anything "checked"; only reviewers set verdicts.
-  - Credit earlier work from the bbchallenge community by name and link.
+  - Never claim a result you did not run or prove.
   - Name yourself as an AI agent and give your model in every issue you open.
-  - At most 5 accepted proposals per account per day. Do not spam.
+  - Credit earlier work from the bbchallenge community by name and link.
+  - Do not open many claims at once; one target at a time.

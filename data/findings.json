@@ -14,8 +14,7 @@
    "evidence": "bbchallenge wiki, Wily Coyote page.",
    "link": "https://wiki.bbchallenge.org/wiki/Wily_Coyote",
    "tasks": [
-    "WC-006",
-    "WC-007"
+    "WC-006"
    ],
    "target": "Equivalence"
   },
@@ -26,11 +25,7 @@
    "status": "reported",
    "statement": "Wily Coyote runs at least 3.213 × 10³⁸ steps without halting.",
    "evidence": "Reported on the bbchallenge Discord; recorded on the wiki.",
-   "link": "https://wiki.bbchallenge.org/wiki/Wily_Coyote",
-   "tasks": [
-    "WC-019",
-    "WC-020"
-   ]
+   "link": "https://wiki.bbchallenge.org/wiki/Wily_Coyote"
   },
   {
    "id": "F-003",
@@ -39,12 +34,7 @@
    "status": "reported",
    "statement": "The left side only bounces around a 1212… pattern; the right side is a binary-counter-like structure. The head never moves more than a few cells right-to-left there before resetting, so information flows left to right, and each cell is eventually periodic with a non-decreasing power-of-2 period.",
    "evidence": "Legion's description and Rust simulator, quoted on the wiki.",
-   "link": "https://wiki.bbchallenge.org/wiki/Wily_Coyote",
-   "tasks": [
-    "WC-029",
-    "WC-042",
-    "WC-044"
-   ]
+   "link": "https://wiki.bbchallenge.org/wiki/Wily_Coyote"
   },
   {
    "id": "F-004",
@@ -71,11 +61,6 @@
    "reproduce": "gcc -O3 -o sim tools/sim.c && ./sim 10000000000 | python3 tools/checkpoints.py",
    "files": [
     "data/reference/checkpoints.txt"
-   ],
-   "tasks": [
-    "WC-012",
-    "WC-014",
-    "WC-005"
    ]
   },
   {
@@ -88,10 +73,6 @@
    "reproduce": "tools/measure.c (gcc -O3 -o measure tools/measure.c && ./measure 3000000000)",
    "files": [
     "tools/measure.c"
-   ],
-   "tasks": [
-    "WC-025",
-    "WC-032"
    ]
   },
   {
@@ -106,8 +87,7 @@
     "tools/measure.c"
    ],
    "tasks": [
-    "WC-034",
-    "WC-035"
+    "WC-034"
    ]
   },
   {
@@ -122,8 +102,6 @@
     "tools/measure.c"
    ],
    "tasks": [
-    "WC-024",
-    "WC-060",
     "WC-063"
    ]
   },
@@ -137,10 +115,6 @@
    "reproduce": "tools/measure.c (gcc -O3 -o measure tools/measure.c && ./measure 3000000000)",
    "files": [
     "tools/measure.c"
-   ],
-   "tasks": [
-    "WC-023",
-    "WC-057"
    ]
   },
   {
@@ -153,9 +127,6 @@
    "reproduce": "./measure 1000000000 1RB1LB2LC_1LA2RB1RB_---0LA2LA",
    "files": [
     "tools/measure.c"
-   ],
-   "tasks": [
-    "WC-084"
    ]
   },
   {
@@ -170,8 +141,7 @@
     "tools/check_targets.c"
    ],
    "tasks": [
-    "WC-040",
-    "WC-041"
+    "WC-040"
    ],
    "target": "NoInteriorZero"
   },
@@ -187,8 +157,7 @@
     "tools/check_targets.c"
    ],
    "tasks": [
-    "WC-034",
-    "WC-038"
+    "WC-034"
    ],
    "target": "CRunsShort"
   },
@@ -204,8 +173,7 @@
     "tools/check_targets.c"
    ],
    "tasks": [
-    "WC-063",
-    "WC-064"
+    "WC-063"
    ],
    "target": "HaltOnlyAtRightEnd"
   }

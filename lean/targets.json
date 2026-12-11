@@ -3,24 +3,21 @@
  "targets": {
   "CRunsShort": {
    "tasks": [
-    "WC-034",
-    "WC-038"
+    "WC-034"
    ],
    "finding": "F-012",
    "tier": 2
   },
   "NoInteriorZero": {
    "tasks": [
-    "WC-040",
-    "WC-041"
+    "WC-040"
    ],
    "finding": "F-011",
    "tier": 2
   },
   "HaltOnlyAtRightEnd": {
    "tasks": [
-    "WC-063",
-    "WC-064"
+    "WC-063"
    ],
    "finding": "F-013",
    "tier": 2

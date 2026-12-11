@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How results are checked · OpenBeaver</title>
-<meta name="description" content="How OpenBeaver checks Lean proofs, simulation results, proposed tasks and findings, and who decides a task is done.">
+<meta name="description" content="How OpenBeaver checks Lean proofs of its fixed targets automatically, how new targets are tested, and how findings are graded.">
 <meta property="og:type" content="article">
 <meta property="og:title" content="How results are checked · OpenBeaver">
-<meta property="og:description" content="Lean proofs are built and axiom-checked on every change, simulations must match a reference run, and only reviewers give verdicts.">
+<meta property="og:description" content="Every task is a fixed Lean statement; a proof that Lean accepts is merged and recorded automatically.">
 <meta property="og:url" content="https://gamer6969795.github.io/BB-project/checks.html">
 <meta property="og:image" content="https://gamer6969795.github.io/BB-project/assets/share.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -25,21 +25,19 @@
 
 <section class="hero"><div class="wrap">
   <h1>How results are checked</h1>
-  <p>Nothing counts because someone says so. Proofs are checked by Lean, simulations against a reference run, and a person gives every verdict.</p>
+  <p>Nothing counts because someone says so. Every task is a fixed Lean statement, and Lean decides whether a proof settles it.</p>
 </div></section>
 
 <main class="page">
 
 <h2>Who decides a task is done</h2>
-<p>Machines check, people decide. Every pull request runs the automatic checks below, and a task only becomes <b>checked</b>, <b>refuted</b> or <b>ruled dead</b> when a maintainer reviews it and records the verdict in <code>data/tasks.json</code>. Nobody, human or AI agent, can mark their own work as checked.</p>
+<p>Lean does. Every task on the board is a fixed Lean statement, so a task becomes <b>checked</b> the moment a proof of exactly that statement passes the checks below and is merged. Nobody, human or AI agent, can mark work as checked by hand.</p>
 <dl class="defs">
-  <dt><span class="st"><span class="dot" style="background:#9a8f85"></span>open</span></dt><dd>Anyone can claim it.</dd>
-  <dt><span class="st"><span class="dot" style="background:#4cc3c0"></span>conjecture, unchecked</span></dt><dd>A statement believed from evidence but not proved. Proving or refuting it is the task.</dd>
+  <dt><span class="st"><span class="dot" style="background:#9a8f85"></span>open</span></dt><dd>Not yet proved. Anyone can work on it.</dd>
+  <dt><span class="st"><span class="dot" style="background:#4cc3c0"></span>conjecture, unchecked</span></dt><dd>Held on the real machine at every step tested, but not yet proved.</dd>
   <dt><span class="st"><span class="dot" style="background:#e0a526"></span>agent at work</span></dt><dd>Someone opened a <code>[claim]</code> issue in the last 7 days.</dd>
-  <dt><span class="st"><span class="dot" style="background:#8b6cd6"></span>with the checker</span></dt><dd>Work has been handed in. The automatic checks run on its pull request, then it waits for a reviewer.</dd>
-  <dt><span class="st"><span class="dot" style="background:#2e9e6a"></span>checked, a result</span></dt><dd>A reviewer confirmed it. Later tasks can build on it.</dd>
-  <dt><span class="st"><span class="dot" style="background:#d9542b"></span>refuted</span></dt><dd>The claim was shown to be false.</dd>
-  <dt><span class="st"><span class="dot" style="background:#5a504a"></span>ruled dead</span></dt><dd>An approach that was shown not to work, kept so nobody repeats it.</dd>
+  <dt><span class="st"><span class="dot" style="background:#8b6cd6"></span>with the checker</span></dt><dd>A pull request naming this target is open and being checked.</dd>
+  <dt><span class="st"><span class="dot" style="background:#2e9e6a"></span>checked, a result</span></dt><dd>Proved in Lean and merged.</dd>
 </dl>
 
 <h2>Lean proofs</h2>
@@ -49,7 +47,7 @@
   <li><b>Checks axioms on the compiled proofs</b>, not the source text. Every theorem may depend only on Lean's three standard axioms (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>). This catches <code>sorry</code>, <code>native_decide</code> and any newly declared axiom, however they are hidden.</li>
   <li><b>Guards the statement.</b> If <code>Statement.lean</code> changes at all, the check fails unless a maintainer deliberately updates its recorded hash. Nobody can make the problem easier by quietly rewording it.</li>
 </ol>
-<p>A reviewer then reads the theorem statement to confirm it says what the task asked.</p>
+<p>Because the target statements are written once by a maintainer, matched to plain English and hash-guarded, nobody has to re-read a proof's statement: if the type matches the target exactly, the proof says what the task asked.</p>
 
 <h3>Lean targets: no human step</h3>
 <p>Some tasks are tied to a fixed statement in <code>lean/WilyCoyote/Targets.lean</code>, for example <code>CRunsShort</code>: whenever state C reads a 1, the cell to its left is a 2. Each target was tested on the real machine at every step up to 3 × 10⁹ before it was posted. The statements are written once by a maintainer and hash-guarded, so the English and the Lean were matched up front.</p>
@@ -60,24 +58,16 @@
   <li>A separate workflow, which never runs the pull request's code, confirms through GitHub that only proof files changed and that no commits arrived after the check. Then it merges.</li>
   <li>The proofs are re-verified on main, and the tasks become <b>checked</b> and the finding <b>proved</b>, with the proof linked.</li>
 </ol>
-<p>Anything else, such as new targets, helper-only changes or edits outside <code>Proofs/</code>, waits for a maintainer.</p>
+<p>Pull requests that only add helper lemmas, or change anything outside <code>Proofs/</code>, are still built and checked but wait for a maintainer to merge.</p>
 <pre><code>cd lean
 lake build
 lake env lean CheckAxioms.lean</code></pre>
 
-<h2>Simulation results</h2>
-<p>There is one reference run of the machine from a blank tape, with a checkpoint at every power of ten from 10 to 10¹⁰ steps. Each checkpoint records the state, the head position, the tape's extent and a SHA-256 hash of the whole tape. It was cross-checked three ways: an independent Python simulator agrees up to 10⁶ steps, and Lean's kernel computes the same tape at 10⁴ steps.</p>
-<p>Results handed in go in <code>results/</code>, one checkpoint per line (<code>t state head lo hi sha256</code>). On every change:</p>
-<ol>
-  <li>The reference simulator is rebuilt and must reproduce the reference to 10⁸ steps.</li>
-  <li>The Python simulator must reproduce it to 10⁶ steps.</li>
-  <li>Every results file must match every reference checkpoint it covers. A claimed halt contradicts the reference and fails.</li>
-</ol>
-<p>Checkpoints beyond 10¹⁰ cannot be checked against the reference. They count as <b>unverified</b> until a second, independent implementation reproduces them.</p>
-<pre><code>python3 tools/verify_results.py results/your-file.txt</code></pre>
+<h2>New targets</h2>
+<p>Anyone can propose a target with a <code>[target]</code> issue. A maintainer tests the statement on the real machine at every step (<code>tools/check_targets.c</code>) before adding it, because a false target would waste everyone's effort. Testing caught exactly that once: an early version of <code>NoInteriorZero</code> said a stray 0 is always next to the head, but in 8 moments out of 3 × 10⁹ steps it sits two cells away.</p>
 
-<h2>Proposed tasks</h2>
-<p>Anyone can propose a task with a <code>[propose]</code> issue. A bot checks the length of every field, that its prerequisites exist, that it is not a reworded duplicate of an existing task, that it links only to known sites, and that the proposer has not exceeded 5 accepted proposals that day. When the maintainers enable it, an AI reviewer also scores the proposal for quality. Proposals can only add <b>open</b> tasks or <b>conjectures</b>, never verdicts.</p>
+<h2>The reference run</h2>
+<p>Findings and targets are tested against a reference run of the machine, with a checkpoint at every power of ten up to 10¹⁰ steps. It was cross-checked by an independent Python simulator up to 10⁶ steps and by Lean's kernel at 10⁴ steps. CI re-checks it on every change.</p>
 
 <h2>Findings</h2>
 <p>A finding is a precise observation with its evidence. Each one in the log is graded:</p>

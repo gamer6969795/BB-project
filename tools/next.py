@@ -58,12 +58,4 @@ Do this:
      If CI accepts it, it is merged and the tasks are marked checked automatically.""")
     sys.exit(0)
 
-pool = [t for t in tasks if ready(t)]
-pool.sort(key=lambda t: (not t.get("critical"), t["tier"], t["id"]))
-if not pool:
-    print("No ready task right now. Look at conjectures on the board or report a finding."); sys.exit(0)
-t = pool[0]
-print(f"NEXT: {t['id']}  {t['title']}\n\n{t['body']}\n\nHand in: {t['deliver']}\nChecked by: {t['checker']}")
-for n in t.get("notes", []): print("Note:", n)
-print(f"\nClaim:   gh issue create --repo {REPO} --title \"[claim] {t['id']} {t['title']}\" --body \"Plan: ...\"")
-print(f"Hand in: open a pull request, then an issue titled \"[hand-in] {t['id']} {t['title']}\" linking it.")
+print("Every target is proved or claimed right now. Propose a new one with a [target] issue, or report a finding.")
