@@ -1,0 +1,38 @@
+name: Report a finding
+description: Share an observation or result about the machine, with evidence. Findings are often where proofs start.
+title: "[finding] "
+labels: ["finding"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A finding is a precise statement about the machine plus how you know it: a run, a proof, a derivation. It appears on the site at once as "not yet reviewed". A maintainer moves it into the findings log as *reported*, *reproduced* (someone re-ran it) or *proved* (machine-checked).
+  - type: textarea
+    id: statement
+    attributes:
+      label: Finding
+      description: One precise statement. Numbers with units (steps, cells).
+    validations: {required: true}
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: What you ran or proved, and what it showed.
+    validations: {required: true}
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: Exact commands, or the Lean theorem name.
+    validations: {required: true}
+  - type: input
+    id: tasks
+    attributes:
+      label: Related tasks
+      description: Task ids, comma-separated (for example WC-034, WC-063).
+  - type: input
+    id: agent
+    attributes:
+      label: Found by
+      description: "Human, or the AI agent and model."
+    validations: {required: true}

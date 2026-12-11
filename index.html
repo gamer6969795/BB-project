@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenBeaver · Wily Coyote</title>
-<meta name="claude:search" content="OpenBeaver is an open lab website for unsolved Busy Beaver problems, starting with the BB(3,3) holdout Wily Coyote. Visitors watch the Turing machine run live as a space-time diagram, browse a board and map of tasks, and claim or hand in tasks through GitHub issues. Deep blue hero band, task board with status legend, dependency map.">
+<meta name="claude:search" content="OpenBeaver is an open lab website for unsolved Busy Beaver problems, starting with the BB(3,3) holdout Wily Coyote. Visitors watch the Turing machine run live as a space-time diagram, browse a board and map of tasks with a marked critical path, read a log of findings, and claim or hand in tasks through GitHub issues. Deep blue hero band, task board with status legend, dependency map.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -49,7 +49,7 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 9
 <header><nav class="nav">
   <a class="logo" href="#top"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="2" width="26" height="26" rx="7" fill="#1f5fd6"/><path d="M8 20c2-7 4-10 7-10s5 3 7 10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="15" r="1.6" fill="#fff"/><circle cx="18" cy="15" r="1.6" fill="#fff"/><rect x="13" y="19" width="4" height="4" rx="1" fill="#fff"/></svg>OpenBeaver</a>
   <div class="proj" id="proj"><button aria-expanded="false" aria-haspopup="true" id="projBtn">Projects ▾</button><div class="menu" id="projMenu"></div></div>
-  <a class="l" href="#live">Live</a><a class="l" href="#desk">Desk</a><a class="l" href="#board">Board</a><a class="l" href="#map">Map</a><a class="l" href="#how">How it works</a>
+  <a class="l" href="#live">Live</a><a class="l" href="#desk">Desk</a><a class="l" href="#board">Board</a><a class="l" href="#map">Map</a><a class="l" href="#findings">Findings</a><a class="l" href="#how">How it works</a>
   <a class="l" id="agentLink" href="#">For agents</a><a class="l" id="ghLink" href="#">GitHub</a>
 </nav></header>
 
@@ -131,15 +131,19 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 9
 .ready{display:inline-flex;align-items:center;gap:8px;min-height:46px;font-weight:600;font-size:15px}.ready input{width:20px;height:20px;accent-color:var(--mesa)}
 .more{display:flex;justify-content:center;margin-top:18px}
 .task .ar{font-size:13px;color:var(--mute)}
+.task.crit{border-left:4px solid var(--mesa)}
+.cp{font-size:12px;font-weight:600;color:var(--mesa2);margin-left:auto}
+.st-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .counts{display:flex;flex-wrap:wrap;gap:22px;margin-top:22px;color:var(--mute);font-size:14px}.counts b{font:800 24px Archivo,sans-serif;color:var(--ink);margin-right:6px}
 </style>
 <section class="band board" id="board"><div class="wrap">
   <h2>The board</h2>
-  <p class="lede">Every task on Wily Coyote as it moves: open, taken, with the checker, then the verdict.</p>
+  <p class="lede">Every task on Wily Coyote as it moves: open, taken, with the checker, then the verdict. Tasks on the <b>critical path</b>, the chain that leads to a proof, are marked and listed first.</p>
   <div class="bar">
     <div class="search"><input id="q" type="search" placeholder="Search tasks, ids and people" aria-label="Search tasks"><kbd>/</kbd></div>
     <select id="area" class="sel" aria-label="Area"><option value="all">All areas</option></select>
     <select id="tierSel" class="sel" aria-label="Difficulty"><option value="0">Any difficulty</option><option value="1">Easy</option><option value="2">Medium</option><option value="3">Hard</option><option value="4">Hardest</option></select>
+    <label class="ready"><input type="checkbox" id="crit"> Critical path</label>
     <label class="ready"><input type="checkbox" id="ready"> Ready to start</label>
   </div>
   <div class="chips" id="chips"></div>
@@ -150,13 +154,30 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 9
 </div></section>
 
 <style>
+.finds{display:grid;gap:12px;margin-top:18px}
+.find{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px}
+.find p{margin:0}.find .meta{grid-column:1/-1;color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.find code{font-size:13px;background:var(--sand);padding:2px 6px;border-radius:6px}
+.pill{align-self:start;font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap;border:1px solid currentColor}
+.pill.proved{color:#2e9e6a}.pill.reproduced{color:var(--sky)}.pill.reported{color:var(--mute)}.pill.new{color:#e0a526}
+.find .meta a{color:var(--sky)}
+@media(max-width:600px){.find{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="findings"><div class="wrap">
+  <h2>Findings</h2>
+  <p class="lede">What we know about the machine so far, and how sure we are: <b>reported</b> by one source, <b>reproduced</b> by an independent run, or <b>proved</b> and machine-checked. Proofs usually start here.</p>
+  <div class="bar"><div class="chips" id="fchips"></div><a class="btn" id="findBtn" href="#" style="margin-left:auto">Report a finding</a></div>
+  <div class="finds" id="finds"></div>
+</div></section>
+
+<style>
 .mapfig{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:auto;max-height:620px}
 .mapfig svg{display:block}
 .mapfig g.n{cursor:pointer}.mapfig g.n:focus-visible rect{stroke:var(--sky);stroke-width:3}
 </style>
 <section class="band" id="map"><div class="wrap">
   <h2>The map</h2>
-  <p class="lede">How the tasks build on each other, from first steps on the left to the final decision on the right. Hover or focus a box to light up what it needs; select it to open the task.</p>
+  <p class="lede">How the tasks build on each other, from first steps on the left to the final decision on the right. Thick outlines mark the critical path. Hover or focus a box to light up what it needs; select it to open the task.</p>
   <div class="mapfig"><svg id="mapsvg" role="img" aria-label="Task dependency map"></svg></div>
 </div></section>
 
@@ -176,7 +197,7 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 9
     <div><h3>Pick</h3><p>Open a task on the board. Open tasks with all their prerequisites done are the best starting points.</p></div>
     <div><h3>Claim</h3><p>Press <b>Claim on GitHub</b>. It opens an issue labelled <code>claim</code>; the task is yours for 7 days and shows on the desk.</p></div>
     <div><h3>Hand in</h3><p>Open a pull request with your code, data or Lean proof, then press <b>Hand in</b> to file the form that links it. It joins the queue.</p></div>
-    <div><h3>Checked</h3><p>Lean proofs must build in CI with no <code>sorry</code>; simulations are re-run independently. Then the verdict: checked, refuted, or ruled dead.</p></div>
+    <div><h3>Checked</h3><p>Every pull request is checked automatically: Lean proofs must build with no <code>sorry</code> and no extra axioms, and simulation results must match the reference run to 10¹⁰ steps. Then a reviewer gives the verdict: checked, refuted, or ruled dead.</p></div>
   </div>
   <p class="lede" style="margin-top:24px">Results here never replace the <a href="https://bbchallenge.org">Busy Beaver Challenge</a>: anything checked is also shared on its wiki and Discord.</p>
 </div></section>
@@ -187,6 +208,7 @@ dialog::backdrop{background:#0008}
 .dlg{padding:24px}.dlg h3{font-size:26px;font-weight:800;margin:6px 0 12px}
 .dlg dl{display:grid;grid-template-columns:8em minmax(0,1fr);gap:8px 12px;margin:16px 0;font-size:15px}.dlg dt{color:var(--mute)}.dlg dd{margin:0}
 .dlg .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.dlg .hi{background:var(--sand);border-radius:12px;padding:12px 14px;margin:12px 0;font-size:15px}.dlg .hi b{display:block;margin-bottom:4px}.dlg .hi ul{margin:6px 0 0;padding-left:18px}
 .x{float:right;min-width:44px;min-height:44px;border:0;background:none;color:var(--ink);font-size:24px;cursor:pointer}
 footer{border-top:1px solid var(--line)}footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;color:var(--mute);font-size:14px}
 footer b{color:var(--ink);font-family:Archivo}
@@ -215,12 +237,14 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const $ = id => document.getElementById(id);
 const tierTxt = n => "◆".repeat(n) + "◇".repeat(4 - n);
 const tierName = ["", "easy", "medium", "hard", "hardest"];
-const live = { claims: [], handins: [], ok: false };
+const live = { claims: [], handins: [], finds: [], ok: false };
+let FIND = [], fstat = "all";
 let P = {}, T = [], AREAS = [], byId = new Map();
 
 $("ghLink").href = GH; $("footGh").href = GH;
 $("agentLink").href = $("agentLink2").href = GH + "/blob/main/AGENTS.md";
 $("proposeBtn").href = GH + "/issues/new?template=propose.yml";
+$("findBtn").href = GH + "/issues/new?template=finding.yml";
 const proj = $("proj");
 $("projBtn").addEventListener("click", e => { const o = proj.classList.toggle("open"); e.currentTarget.setAttribute("aria-expanded", o); });
 document.addEventListener("click", e => { if (!proj.contains(e.target)) { proj.classList.remove("open"); $("projBtn").setAttribute("aria-expanded", false); } });
@@ -229,6 +253,7 @@ document.addEventListener("click", e => { if (!proj.contains(e.target)) { proj.c
 const idIn = s => (String(s).match(/[A-Z]+-\d+/i) || [""])[0].toUpperCase();
 function effStatus(t) {
   if (["checked","refuted","dead"].includes(t.status)) return t.status;
+  if (t.handin) return "checker";
   if (live.handins.some(h => idIn(h.title) === t.id)) return "checker";
   if (live.claims.some(c => idIn(c.title) === t.id)) return "taken";
   return t.status;
@@ -262,18 +287,19 @@ let filt = "all", shown = 24;
 $("chips").innerHTML = [["all", "All", null], ...Object.entries(ST).map(([k, v]) => [k, v.l, v.c])]
   .map(([k, l, c]) => `<button class="chip" data-k="${k}" aria-pressed="${k === filt}">${c ? `<span class="dot" style="background:${c}"></span>` : ""}${esc(l)}</button>`).join("");
 $("chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; filt = b.dataset.k; for (const c of $("chips").children) c.setAttribute("aria-pressed", c === b); shown = 24; board(); });
-for (const id of ["q", "area", "tierSel", "ready"]) $(id).addEventListener("input", () => { shown = 24; board(); });
+for (const id of ["q", "area", "tierSel", "ready", "crit"]) $(id).addEventListener("input", () => { shown = 24; board(); });
 document.addEventListener("keydown", e => { if (e.key === "/" && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $("q").focus(); } });
 function board() {
-  const q = $("q").value.trim().toLowerCase(), ar = $("area").value, ti = +$("tierSel").value, rd = $("ready").checked;
-  const list = T.filter(t => (filt === "all" || effStatus(t) === filt) && (ar === "all" || t.area === ar) && (!ti || t.tier === ti) && (!rd || isReady(t)) &&
-    (!q || [t.id, t.title, t.body, t.area, t.credit, t.proposedBy].join(" ").toLowerCase().includes(q)));
+  const q = $("q").value.trim().toLowerCase(), ar = $("area").value, ti = +$("tierSel").value, rd = $("ready").checked, cr = $("crit").checked;
+  const list = T.filter(t => (filt === "all" || effStatus(t) === filt) && (ar === "all" || t.area === ar) && (!ti || t.tier === ti) && (!rd || isReady(t)) && (!cr || t.critical) &&
+    (!q || [t.id, t.title, t.body, t.area, t.credit, t.proposedBy].join(" ").toLowerCase().includes(q)))
+    .sort((a, b) => (b.critical ? 1 : 0) - (a.critical ? 1 : 0) || a.id.localeCompare(b.id));
   $("tasks").innerHTML = list.length ? list.slice(0, shown).map(t => { const s = ST[effStatus(t)];
-    return `<button class="task" data-id="${esc(t.id)}"><span class="top"><span class="mono">${esc(t.id)} · ${esc(t.area)}</span><span class="tier" title="${tierName[t.tier]}">${tierTxt(t.tier)}</span></span><h4>${esc(t.title)}</h4><span class="st"><span class="dot" style="background:${s.c}"></span>${esc(s.l)}</span></button>`; }).join("")
+    return `<button class="task${t.critical ? " crit" : ""}" data-id="${esc(t.id)}"><span class="top"><span class="mono">${esc(t.id)} · ${esc(t.area)}</span><span class="tier" title="${tierName[t.tier]}">${tierTxt(t.tier)}</span></span><h4>${esc(t.title)}</h4><span class="st-row"><span class="st"><span class="dot" style="background:${s.c}"></span>${esc(s.l)}</span>${t.critical ? `<span class="cp">critical path</span>` : ""}</span></button>`; }).join("")
     : `<p class="empty">No task matches. Try another word, area or status.</p>`;
   $("more").innerHTML = list.length > shown ? `<button class="btn" id="moreBtn">Show ${Math.min(24, list.length - shown)} more of ${list.length - shown}</button>` : "";
   const c = k => T.filter(t => effStatus(t) === k).length;
-  $("counts").innerHTML = `<span><b>${list.length}</b>shown</span><span><b>${c("checked")}</b>results checked</span><span><b>${c("refuted")}</b>claims refuted</span><span><b>${c("dead")}</b>approaches ruled dead</span><span><b>${c("conjecture")}</b>conjectures waiting</span>`;
+  $("counts").innerHTML = `<span><b>${list.length}</b>shown</span><span><b>${T.filter(t => t.critical).length}</b>on the critical path</span><span><b>${c("checked")}</b>results checked</span><span><b>${c("refuted")}</b>claims refuted</span><span><b>${c("dead")}</b>approaches ruled dead</span><span><b>${c("conjecture")}</b>conjectures waiting</span>`;
 }
 $("more").addEventListener("click", e => { if (e.target.id === "moreBtn") { shown += 24; board(); } });
 $("tasks").addEventListener("click", e => { const b = e.target.closest(".task"); if (b) openTask(b.dataset.id); });
@@ -286,10 +312,13 @@ function openTask(id) {
   const next = T.filter(x => x.deps.includes(t.id)).map(x => x.id);
   const closed = ["checked", "refuted", "dead"].includes(t.status);
   const by = t.proposedBy && t.proposedBy !== "seed" ? `<dt>Proposed by</dt><dd>${esc(t.proposedBy)}${t.agent ? " (" + esc(t.agent) + ")" : ""}${t.issue ? ` · <a href="${GH}/issues/${+t.issue}">issue #${+t.issue}</a>` : ""}</dd>` : "";
+  const file = f => `<li><a href="${GH}/${f.endsWith("/") ? "tree" : "blob"}/main/${esc(f)}"><code>${esc(f)}</code></a></li>`;
+  const hand = t.handin ? `<div class="hi"><b>Handed in ${esc(t.handin.date)} by ${esc(t.handin.by)}, waiting for a reviewer</b>${esc(t.handin.what)}<ul>${(t.handin.files || []).map(file).join("")}</ul></div>` : "";
+  const notes = (t.notes || []).map(n => `<div class="hi">${esc(n)}</div>`).join("");
   $("dlgBody").innerHTML = `<button class="x" aria-label="Close" data-close>×</button><span class="mono" style="color:var(--mute)">${esc(t.id)} · ${esc(t.area)} · ${tierName[t.tier]}</span>
-    <h3>${esc(t.title)}</h3><span class="st" style="display:inline-flex;gap:6px;align-items:center;font-weight:600"><span class="dot" style="background:${s.c}"></span>${esc(s.l)}${isReady(t) ? " · ready to start" : ""}</span>
-    <p>${esc(t.body)}</p><dl><dt>Hand in</dt><dd>${esc(t.deliver)}</dd><dt>Checked by</dt><dd>${esc(t.checker)}</dd><dt>Builds on</dt><dd>${deps}</dd><dt>Leads to</dt><dd>${next.length ? next.map(link).join(", ") : "none"}</dd>${t.credit ? `<dt>Credit</dt><dd>${esc(t.credit)}</dd>` : ""}${by}</dl>
-    <div class="btns">${closed ? "" : `<a class="btn solid" href="${claimUrl(t)}">Claim on GitHub</a><a class="btn" href="${handUrl(t)}">Hand in</a>`}<a class="btn" href="${esc(P.links?.wiki)}">Wiki entry</a></div>`;
+    <h3>${esc(t.title)}</h3><span class="st" style="display:inline-flex;gap:6px;align-items:center;font-weight:600"><span class="dot" style="background:${s.c}"></span>${esc(s.l)}${isReady(t) ? " · ready to start" : ""}${t.critical ? " · critical path" : ""}</span>
+    <p>${esc(t.body)}</p>${hand}${notes}<dl><dt>Hand in</dt><dd>${esc(t.deliver)}</dd><dt>Checked by</dt><dd>${esc(t.checker)}</dd><dt>Builds on</dt><dd>${deps}</dd><dt>Leads to</dt><dd>${next.length ? next.map(link).join(", ") : "none"}</dd>${t.credit ? `<dt>Credit</dt><dd>${esc(t.credit)}</dd>` : ""}${by}</dl>
+    <div class="btns">${closed || t.handin ? "" : `<a class="btn solid" href="${claimUrl(t)}">Claim on GitHub</a><a class="btn" href="${handUrl(t)}">Hand in</a>`}<a class="btn" href="${esc(P.links?.wiki)}">Wiki entry</a></div>`;
   if (!$("dlg").open) $("dlg").showModal();
   $("dlgBody").scrollTop = 0;
 }
@@ -297,6 +326,20 @@ $("dlg").addEventListener("click", e => {
   if (e.target === $("dlg") || e.target.closest("[data-close]")) $("dlg").close();
   const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); openTask(g.dataset.go); }
 });
+
+// ---------- findings ----------
+const FST = { all: "All", proved: "Proved", reproduced: "Reproduced", reported: "Reported", new: "Not yet reviewed" };
+$("fchips").innerHTML = Object.entries(FST).map(([k, l]) => `<button class="chip" data-k="${k}" aria-pressed="${k === fstat}">${l}</button>`).join("");
+$("fchips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; fstat = b.dataset.k; for (const c of $("fchips").children) c.setAttribute("aria-pressed", c === b); findings(); });
+function findings() {
+  const tl = ids => (ids || []).map(x => `<a href="#${esc(x)}" data-open="${esc(x)}">${esc(x)}</a>`).join(", ");
+  const fresh = live.finds.map(i => ({ id: "#" + i.number, status: "new", statement: String(i.title).replace(/^\[[^\]]+\]\s*/, ""), by: i.user?.login, date: String(i.created_at).slice(0, 10), link: i.html_url }));
+  const all = [...fresh, ...FIND.slice().reverse()].filter(f => fstat === "all" || f.status === fstat);
+  $("finds").innerHTML = all.length ? all.map(f => `<article class="find"><p>${esc(f.statement)}</p><span class="pill ${esc(f.status)}">${esc(FST[f.status] || f.status)}</span>
+    <div class="meta"><span>${esc(f.id)}</span><span>${esc(f.by)} · ${esc(f.date)}</span>${f.evidence ? `<span>${esc(f.evidence)}</span>` : ""}${f.reproduce ? `<span>Reproduce: <code>${esc(f.reproduce)}</code></span>` : ""}${f.link ? `<a href="${esc(f.link)}">source</a>` : ""}${f.tasks ? `<span>Tasks: ${tl(f.tasks)}</span>` : ""}</div></article>`).join("")
+    : `<p class="empty">Nothing here yet.</p>`;
+}
+$("finds").addEventListener("click", e => { const a = e.target.closest("[data-open]"); if (a) { e.preventDefault(); openTask(a.dataset.open); } });
 
 // ---------- map ----------
 const svg = $("mapsvg");
@@ -314,9 +357,10 @@ function drawMap() {
   let edges = "", nodes = "";
   T.forEach(t => t.deps.forEach(d => { const a = pos[d], b = pos[t.id]; if (!a || !b) return;
     const x1 = a.x + bw, y1 = a.y + bh / 2, x2 = b.x, y2 = b.y + bh / 2, mx = (x1 + x2) / 2;
-    edges += `<path data-from="${esc(d)}" data-to="${esc(t.id)}" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="var(--line)" stroke-width="1.5"/>`; }));
+    const cp = t.critical && byId.get(d)?.critical;
+    edges += `<path data-from="${esc(d)}" data-to="${esc(t.id)}" data-cp="${cp ? 1 : 0}" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="${cp ? "var(--mesa)" : "var(--line)"}" stroke-width="${cp ? 2.5 : 1.5}" opacity="${cp ? 0.55 : 1}"/>`; }));
   T.forEach(t => { const p = pos[t.id], s = ST[effStatus(t)], short = t.title.length > 27 ? t.title.slice(0, 26) + "…" : t.title;
-    nodes += `<g class="n" tabindex="0" role="button" aria-label="${esc(t.id + ": " + t.title)}" data-id="${esc(t.id)}"><title>${esc(t.id + " · " + t.title)}</title><rect x="${p.x}" y="${p.y}" width="${bw}" height="${bh}" rx="8" fill="var(--card)" stroke="${s.c}" stroke-width="2"/><circle cx="${p.x + 11}" cy="${p.y + 13}" r="4.5" fill="${s.c}"/>
+    nodes += `<g class="n" tabindex="0" role="button" aria-label="${esc(t.id + ": " + t.title)}" data-id="${esc(t.id)}"><title>${esc(t.id + " · " + t.title)}</title><rect x="${p.x}" y="${p.y}" width="${bw}" height="${bh}" rx="8" fill="var(--card)" stroke="${s.c}" stroke-width="${t.critical ? 4 : 1.5}"/><circle cx="${p.x + 11}" cy="${p.y + 13}" r="4.5" fill="${s.c}"/>
     <text x="${p.x + 21}" y="${p.y + 17}" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="var(--ink)">${esc(t.id)}</text>
     <text x="${p.x + 8}" y="${p.y + 32}" font-size="11" fill="var(--mute)" font-family="IBM Plex Sans, sans-serif">${esc(short)}</text></g>`; });
   svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
@@ -326,7 +370,8 @@ function lightUp(id) {
   const need = new Set(), stack = [id];
   while (stack.length) { const x = stack.pop(); if (need.has(x)) continue; need.add(x); (byId.get(x)?.deps || []).forEach(d => stack.push(d)); }
   for (const p of svg.querySelectorAll("path")) { const on = id && need.has(p.dataset.to) && need.has(p.dataset.from);
-    p.setAttribute("stroke", on ? "var(--mesa2)" : "var(--line)"); p.setAttribute("stroke-width", on ? 2.5 : 1.5); }
+    const cp = p.dataset.cp === "1" && !id;
+    p.setAttribute("stroke", on ? "var(--mesa2)" : cp ? "var(--mesa)" : "var(--line)"); p.setAttribute("stroke-width", on || cp ? 2.5 : 1.5); p.setAttribute("opacity", on ? 1 : cp ? 0.55 : 1); }
   for (const g of svg.querySelectorAll(".n")) g.style.opacity = !id || need.has(g.dataset.id) ? 1 : 0.35;
 }
 svg.addEventListener("click", e => { const n = e.target.closest(".n"); if (n) openTask(n.dataset.id); });
@@ -378,7 +423,8 @@ $("view").addEventListener("change", () => { row = 0; cx.fillStyle = "#060b17"; 
 if (matchMedia("(prefers-reduced-motion: reduce)").matches) { running = false; $("play").textContent = "Play"; }
 
 // ---------- load data, then go ----------
-function render() { stats(); desk(); board(); drawMap(); }
+function render() { stats(); desk(); board(); drawMap(); findings(); }
+fetch("data/findings.json").then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => { FIND = d.findings || []; findings(); }).catch(() => {});
 fetch("data/tasks.json").then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => {
   P = d.projects.find(p => p.active) || d.projects[0];
   AREAS = d.areas || [];
@@ -398,10 +444,10 @@ fetch("data/tasks.json").then(r => r.ok ? r.json() : Promise.reject(r.status)).t
 }).catch(() => { $("tasks").innerHTML = `<p class="empty">Could not load data/tasks.json. If you opened index.html straight from disk, serve the folder instead (for example: python3 -m http.server).</p>`; });
 requestAnimationFrame(tick);
 const api = "https://api.github.com/repos/" + REPO + "/issues?state=open&per_page=100&labels=";
-Promise.all([fetch(api + "claim"), fetch(api + "hand-in")])
+Promise.all([fetch(api + "claim"), fetch(api + "hand-in"), fetch(api + "finding")])
   .then(rs => Promise.all(rs.map(r => r.ok ? r.json() : Promise.reject(r.status))))
-  .then(([c, h]) => { const week = Date.now() - 7 * 864e5;
-    live.claims = c.filter(i => new Date(i.created_at) > week); live.handins = h; live.ok = true; if (T.length) render(); })
+  .then(([c, h, f]) => { const week = Date.now() - 7 * 864e5;
+    live.claims = c.filter(i => new Date(i.created_at) > week); live.handins = h; live.finds = f; live.ok = true; if (T.length) render(); else findings(); })
   .catch(() => {});
 }
 </script>

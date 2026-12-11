@@ -39,7 +39,17 @@
    "checker": "Two reviewers sign off that the statement says what we mean.",
    "deps": [],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "critical": true,
+   "handin": {
+    "by": "Claude (seeding the board)",
+    "date": "2026-12-11",
+    "what": "The goal stated in Lean as WilyCoyote.Goal := ¬ Halts coyote, with the twin goal and the equivalence, as Prop definitions. CI refuses changes to this file unless a maintainer updates its recorded hash.",
+    "files": [
+     "lean/WilyCoyote/Statement.lean",
+     "lean/WilyCoyote/Machine.lean"
+    ]
+   }
   },
   {
    "id": "WC-002",
@@ -70,7 +80,16 @@
     "WC-002"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "critical": true,
+   "handin": {
+    "by": "Claude (seeding the board)",
+    "date": "2026-12-11",
+    "what": "Core-Lean definitions: symbols, states, both transition tables, configurations with blank extension, step, run, Halts. No Mathlib, builds in seconds. Uses its own small model; the library survey (WC-002) may still recommend switching.",
+    "files": [
+     "lean/WilyCoyote/Machine.lean"
+    ]
+   }
   },
   {
    "id": "WC-004",
@@ -86,7 +105,16 @@
     "WC-003"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "handin": {
+    "by": "Claude (seeding the board)",
+    "date": "2026-12-11",
+    "what": "GitHub Actions workflow: lake build, fail on sorry, axiom check on compiled proofs (only propext, Classical.choice, Quot.sound allowed; catches sorry and native_decide), and a guard on the statement file. Tested locally, including a planted sorry.",
+    "files": [
+     ".github/workflows/lean.yml",
+     "lean/CheckAxioms.lean"
+    ]
+   }
   },
   {
    "id": "WC-005",
@@ -103,7 +131,15 @@
     "WC-004"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "handin": {
+    "by": "Claude (seeding the board)",
+    "date": "2026-12-11",
+    "what": "Kernel-checked (decide +kernel, no extra axioms): both machines run 10,000 steps without halting, and the exact configuration of Wily Coyote at step 10,000. Its tape hashes to the reference checkpoint.",
+    "files": [
+     "lean/WilyCoyote/Compute.lean"
+    ]
+   }
   },
   {
    "id": "WC-006",
@@ -120,7 +156,10 @@
     "WC-007"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "notes": [
+    "Started (Dec 2026): both tables are defined, and coyote_eq_twin_off_C1 proves they differ only at (C, 1)."
+   ]
   },
   {
    "id": "WC-007",
@@ -151,7 +190,8 @@
     "WC-003"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "critical": true
   },
   {
    "id": "WC-009",
@@ -167,7 +207,8 @@
     "WC-008"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "critical": true
   },
   {
    "id": "WC-010",
@@ -183,7 +224,8 @@
     "WC-009"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "critical": true
   },
   {
    "id": "WC-011",
@@ -214,7 +256,17 @@
    "checker": "A second contributor re-runs it and gets identical numbers.",
    "deps": [],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "handin": {
+    "by": "Claude (seeding the board)",
+    "date": "2026-12-11",
+    "what": "Plain C simulation to 10¹⁰ steps with hashed checkpoints at every power of 10. At 10¹⁰: state B, head −61024, tape −81645…52. CI re-runs it to 10⁸ on every change.",
+    "files": [
+     "tools/sim.c",
+     "tools/checkpoints.py",
+     "data/reference/checkpoints.txt"
+    ]
+   }
   },
   {
    "id": "WC-013",
@@ -230,7 +282,10 @@
     "WC-012"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "notes": [
+    "Partial (Dec 2026): tools/sim_check.py is an independent Python simulator that agrees with the C reference on every checkpoint up to 10⁶. Still needed: a fast second implementation compared to 10⁹."
+   ]
   },
   {
    "id": "WC-014",
@@ -246,7 +301,16 @@
     "WC-013"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "handin": {
+    "by": "Claude (seeding the board)",
+    "date": "2026-12-11",
+    "what": "Full tapes at t = 10¹ … 10¹⁰ (44 KB compressed), with hashes. Cross-checked against an independent Python simulator to 10⁶ and against the Lean configuration at 10⁴.",
+    "files": [
+     "data/reference/snapshots/",
+     "data/reference/README.md"
+    ]
+   }
   },
   {
    "id": "WC-015",
@@ -489,7 +553,8 @@
     "WC-036"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "critical": true
   },
   {
    "id": "WC-030",
@@ -505,7 +570,8 @@
     "WC-029"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "critical": true
   },
   {
    "id": "WC-031",
@@ -556,7 +622,8 @@
     "WC-034"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "critical": true
   },
   {
    "id": "WC-034",
@@ -572,7 +639,8 @@
     "WC-040"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "critical": true
   },
   {
    "id": "WC-035",
@@ -605,7 +673,8 @@
     "WC-014"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "critical": true
   },
   {
    "id": "WC-037",
@@ -622,7 +691,8 @@
     "WC-009"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "critical": true
   },
   {
    "id": "WC-038",
@@ -639,7 +709,8 @@
     "WC-041"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "critical": true
   },
   {
    "id": "WC-039",
@@ -657,7 +728,8 @@
     "WC-038"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "critical": true
   },
   {
    "id": "WC-040",
@@ -671,7 +743,8 @@
    "checker": "Read and approved by two contributors.",
    "deps": [],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "critical": true
   },
   {
    "id": "WC-041",
@@ -688,7 +761,8 @@
     "WC-003"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "critical": true
   },
   {
    "id": "WC-042",
@@ -705,7 +779,8 @@
     "WC-036"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "critical": true
   },
   {
    "id": "WC-043",
@@ -805,7 +880,8 @@
     "WC-015"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "critical": true
   },
   {
    "id": "WC-049",
@@ -822,7 +898,8 @@
     "WC-030"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "critical": true
   },
   {
    "id": "WC-050",
@@ -838,7 +915,8 @@
     "WC-049"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "critical": true
   },
   {
    "id": "WC-051",
@@ -855,7 +933,8 @@
     "WC-042"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "critical": true
   },
   {
    "id": "WC-052",
@@ -872,7 +951,8 @@
     "WC-010"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "critical": true
   },
   {
    "id": "WC-053",
@@ -904,7 +984,8 @@
     "WC-050"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "critical": true
   },
   {
    "id": "WC-055",
@@ -971,7 +1052,8 @@
     "WC-053"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "critical": true
   },
   {
    "id": "WC-059",
@@ -1054,7 +1136,11 @@
     "WC-034"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "critical": true,
+   "notes": [
+    "Partial (Dec 2026): proved in Lean that the only halting step is state C reading 0 (step_coyote_none_iff), and that the step before it must be B reading 2 with a 0 to its right, or C reading 1 with a 0 to its left (pre_halt). The remaining work is to rule out the second case and pin the first to the right end."
+   ]
   },
   {
    "id": "WC-064",
@@ -1072,7 +1158,8 @@
     "WC-038"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "critical": true
   },
   {
    "id": "WC-065",
@@ -1090,7 +1177,8 @@
     "WC-060"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "critical": true
   },
   {
    "id": "WC-066",
@@ -1108,7 +1196,8 @@
     "WC-058"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "critical": true
   },
   {
    "id": "WC-067",
@@ -1161,7 +1250,8 @@
     "WC-052"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "critical": true
   },
   {
    "id": "WC-070",
@@ -1528,7 +1618,10 @@
     "WC-004"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "notes": [
+    "Partial (Dec 2026): Lean checks now run on every pull request (.github/workflows/lean.yml). Still needed: post the verdict on the matching hand-in issue."
+   ]
   },
   {
    "id": "WC-093",
@@ -1544,7 +1637,10 @@
     "WC-014"
    ],
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "notes": [
+    "Partial (Dec 2026): results/*.txt files are verified against the reference on every pull request (.github/workflows/simulation.yml). Still needed: post the verdict on the matching hand-in issue."
+   ]
   },
   {
    "id": "WC-094",

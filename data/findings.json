@@ -1,0 +1,161 @@
+{
+ "statuses": {
+  "reported": "one source, not yet re-run",
+  "reproduced": "independently re-run and matching",
+  "proved": "proved, machine-checked"
+ },
+ "findings": [
+  {
+   "id": "F-001",
+   "date": "2024",
+   "by": "@dyuan01",
+   "status": "reported",
+   "statement": "Holdout #532 (1RB2LA1LA_2LA0RA2RC_---1RB2RA) behaves equivalently to Wily Coyote, so deciding one decides the other.",
+   "evidence": "bbchallenge wiki, Wily Coyote page.",
+   "link": "https://wiki.bbchallenge.org/wiki/Wily_Coyote",
+   "tasks": [
+    "WC-006",
+    "WC-007"
+   ]
+  },
+  {
+   "id": "F-002",
+   "date": "2025",
+   "by": "hipparcos",
+   "status": "reported",
+   "statement": "Wily Coyote runs at least 3.213 × 10³⁸ steps without halting.",
+   "evidence": "Reported on the bbchallenge Discord; recorded on the wiki.",
+   "link": "https://wiki.bbchallenge.org/wiki/Wily_Coyote",
+   "tasks": [
+    "WC-019",
+    "WC-020"
+   ]
+  },
+  {
+   "id": "F-003",
+   "date": "2024",
+   "by": "Legion",
+   "status": "reported",
+   "statement": "The left side only bounces around a 1212… pattern; the right side is a binary-counter-like structure. The head never moves more than a few cells right-to-left there before resetting, so information flows left to right, and each cell is eventually periodic with a non-decreasing power-of-2 period.",
+   "evidence": "Legion's description and Rust simulator, quoted on the wiki.",
+   "link": "https://wiki.bbchallenge.org/wiki/Wily_Coyote",
+   "tasks": [
+    "WC-029",
+    "WC-042",
+    "WC-044"
+   ]
+  },
+  {
+   "id": "F-004",
+   "date": "2026-12-11",
+   "by": "Claude (seeding the board)",
+   "status": "proved",
+   "statement": "The only halting step is state C reading 0, and the step before a halt must be either B reading 2 with a 0 to its right, or C reading 1 with a 0 to its left.",
+   "evidence": "Lean theorems step_coyote_none_iff and pre_halt, checked in CI with standard axioms only.",
+   "reproduce": "cd lean && lake build",
+   "files": [
+    "lean/WilyCoyote/Basic.lean"
+   ],
+   "tasks": [
+    "WC-063"
+   ]
+  },
+  {
+   "id": "F-005",
+   "date": "2026-12-11",
+   "by": "Claude (seeding the board)",
+   "status": "reproduced",
+   "statement": "No halt in the first 10¹⁰ steps. At 10¹⁰ the machine is in state B at cell −61,024, and the visited tape spans cells −81,645 to 52.",
+   "evidence": "C reference run with hashed checkpoints; an independent Python simulator agrees to 10⁶; the Lean kernel computes the same configuration at 10⁴.",
+   "reproduce": "gcc -O3 -o sim tools/sim.c && ./sim 10000000000 | python3 tools/checkpoints.py",
+   "files": [
+    "data/reference/checkpoints.txt"
+   ],
+   "tasks": [
+    "WC-012",
+    "WC-014",
+    "WC-005"
+   ]
+  },
+  {
+   "id": "F-006",
+   "date": "2026-12-11",
+   "by": "Claude (seeding the board)",
+   "status": "reported",
+   "statement": "The leftmost visited cell lo(t) satisfies lo²/t → 2/3: 0.6641 at 10⁷, 0.6659 at 10⁸, 0.6664 at 10⁹. The left side grows like √(2t/3).",
+   "evidence": "Plain simulation to 3 × 10⁹ steps.",
+   "reproduce": "tools/measure.c (gcc -O3 -o measure tools/measure.c && ./measure 3000000000)",
+   "files": [
+    "tools/measure.c"
+   ],
+   "tasks": [
+    "WC-025",
+    "WC-032"
+   ]
+  },
+  {
+   "id": "F-007",
+   "date": "2026-12-11",
+   "by": "Claude (seeding the board)",
+   "status": "reported",
+   "statement": "Every visit to state C lasts 1 step (44,715 times) or 2 steps (499,905,851 times), never longer, and C never reads a 0. The 1-step visits are one fewer than the 44,716 new leftmost cells.",
+   "evidence": "Plain simulation to 3 × 10⁹ steps.",
+   "reproduce": "tools/measure.c (gcc -O3 -o measure tools/measure.c && ./measure 3000000000)",
+   "files": [
+    "tools/measure.c"
+   ],
+   "tasks": [
+    "WC-034",
+    "WC-035"
+   ]
+  },
+  {
+   "id": "F-008",
+   "date": "2026-12-11",
+   "by": "Claude (seeding the board)",
+   "status": "reported",
+   "statement": "The head stood on the rightmost visited cell only 83 times in 3 × 10⁹ steps. Each time B stood on an already-written rightmost cell (8 times) it read 1, never 2; reading 2 there would lead straight to a halt.",
+   "evidence": "Plain simulation to 3 × 10⁹ steps.",
+   "reproduce": "tools/measure.c (gcc -O3 -o measure tools/measure.c && ./measure 3000000000)",
+   "files": [
+    "tools/measure.c"
+   ],
+   "tasks": [
+    "WC-024",
+    "WC-060",
+    "WC-063"
+   ]
+  },
+  {
+   "id": "F-009",
+   "date": "2026-12-11",
+   "by": "Claude (seeding the board)",
+   "status": "reported",
+   "statement": "The right end grows extremely slowly: cell 48 by 3 × 10⁹ steps (cell 52 by 10¹⁰), with new cells at irregular steps …, 524062, 2064324, 4557749, 6286135, 100740749, 244423619, 836938507, 2327258327.",
+   "evidence": "Plain simulation to 3 × 10⁹ steps.",
+   "reproduce": "tools/measure.c (gcc -O3 -o measure tools/measure.c && ./measure 3000000000)",
+   "files": [
+    "tools/measure.c"
+   ],
+   "tasks": [
+    "WC-023",
+    "WC-057"
+   ]
+  },
+  {
+   "id": "F-010",
+   "date": "2026-12-11",
+   "by": "Claude (seeding the board)",
+   "status": "reported",
+   "statement": "Holdout #397 (1RB1LB2LC_1LA2RB1RB_---0LA2LA) grows the other way: cells −64 to 25,811 after 10⁹ steps, and it keeps 4,094 zeros inside its tape.",
+   "evidence": "Plain simulation to 10⁹ steps.",
+   "reproduce": "./measure 1000000000 1RB1LB2LC_1LA2RB1RB_---0LA2LA",
+   "files": [
+    "tools/measure.c"
+   ],
+   "tasks": [
+    "WC-084"
+   ]
+  }
+ ]
+}
