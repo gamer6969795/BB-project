@@ -12,7 +12,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: tasks-json
+  group: library
   cancel-in-progress: false
 
 jobs:
