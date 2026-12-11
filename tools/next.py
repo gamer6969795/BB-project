@@ -58,4 +58,4 @@ Do this:
      If CI accepts it, it is merged and the tasks are marked checked automatically.""")
     sys.exit(0)
 
-print("Every target is proved or claimed right now. Propose a new one with a [target] issue, or report a finding.")
+print("Every target is proved or claimed right now. Check back later for new targets.")

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build feed.xml (Atom) from data/tasks.json and data/findings.json.
+"""Build feed.xml (Atom) from data/tasks.json.
 Deterministic: output only changes when the data changes.
 Usage: python3 tools/make_feed.py > feed.xml"""
 import json, pathlib, re
@@ -8,7 +8,6 @@ from xml.sax.saxutils import escape
 SITE = "https://gamer6969795.github.io/BB-project/"
 root = pathlib.Path(__file__).resolve().parent.parent
 tasks = json.loads((root / "data/tasks.json").read_text())["tasks"]
-finds = json.loads((root / "data/findings.json").read_text())["findings"]
 
 def stamp(d):
     d = str(d or "")
@@ -17,10 +16,6 @@ def stamp(d):
     return "2026-12-11T12:00:00Z"
 
 E = []  # (updated, id, title, link, summary)
-for f in finds:
-    grade = {"reported": "reported", "reproduced": "reproduced", "proved": "proved"}.get(f["status"], f["status"])
-    E.append((stamp(f.get("date")), f"finding/{f['id']}", f"Finding {f['id']} ({grade}): {f['statement'][:110]}",
-              SITE + "#findings", f"{f['statement']} Evidence: {f.get('evidence', '')} By {f.get('by', '')}."))
 for t in tasks:
     if t.get("handin"):
         h = t["handin"]
@@ -40,7 +35,7 @@ E = E[:60]
 
 out = ['<?xml version="1.0" encoding="utf-8"?>', '<feed xmlns="http://www.w3.org/2005/Atom">',
        '  <title>OpenBeaver: Wily Coyote</title>',
-       '  <subtitle>Proved targets and findings on the BB(3,3) holdout Wily Coyote.</subtitle>',
+       '  <subtitle>Lean targets proved on the BB(3,3) holdout Wily Coyote.</subtitle>',
        f'  <link href="{SITE}"/>', f'  <link rel="self" href="{SITE}feed.xml"/>',
        f'  <id>{SITE}feed.xml</id>', f'  <updated>{E[0][0]}</updated>',
        '  <author><name>OpenBeaver</name></author>']

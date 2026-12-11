@@ -1,7 +1,7 @@
 name: Record proofs
 
 # Re-verifies the proofs on main (read-only job), then marks solved targets' tasks as
-# checked and their findings as proved (write job, which runs no Lean code).
+# checked (write job, which runs no Lean code).
 on:
   push:
     branches: [main]
@@ -52,6 +52,6 @@ jobs:
           if git diff --quiet; then echo "Nothing to record."; exit 0; fi
           git config user.name "openbeaver-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/tasks.json data/findings.json feed.xml
+          git add data/tasks.json feed.xml
           git commit -m "Record Lean-verified results" -m "$(cat changes.txt)"
           for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done

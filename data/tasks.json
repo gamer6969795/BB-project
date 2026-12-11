@@ -18,6 +18,7 @@
  ],
  "areas": [
   "Invariants",
+  "Left end",
   "Halting",
   "Twin machine",
   "Computation"
@@ -31,7 +32,7 @@
    "critical": true,
    "deps": [],
    "title": "State C never lasts more than 2 steps (CRunsShort)",
-   "body": "Prove that whenever state C reads a 1, the cell to its left is a 2. Then C writes 0, steps onto that 2 and leaves at once, so C can never walk left over a run of 1s. Held at every step to 3 × 10⁹ (finding F-012). No simple local pattern explains it, because adjacent 1s do occur elsewhere on the tape, so the proof needs an invariant describing the tape near the head. It may be easiest to prove together with WC-040 as one joint invariant.",
+   "body": "Prove that whenever state C reads a 1, the cell to its left is a 2. Then C writes 0, steps onto that 2 and leaves at once, so C can never walk left over a run of 1s. Held at every step to 3 × 10⁹. No simple local pattern explains it, because adjacent 1s do occur elsewhere on the tape, so the proof needs an invariant describing the tape near the head. It may be easiest to prove together with WC-040 as one joint invariant.",
    "target": "CRunsShort",
    "deliver": "lean/WilyCoyote/Proofs/CRunsShort.lean",
    "checker": "Automatic: a theorem WilyCoyote.Solved.CRunsShort with exactly the type WilyCoyote.Targets.CRunsShort, standard axioms only. Merged and recorded with no human step.",
@@ -47,7 +48,7 @@
    "critical": true,
    "deps": [],
    "title": "At most one stray 0, never more than 2 cells from the head (NoInteriorZero)",
-   "body": "B on 1 and C on 1 both write 0s inside the tape. Prove that, apart from the cell under the head, at most one visited cell holds a 0, and it is at most 2 cells from the head. Held at every step to 3 × 10⁹ (finding F-011); the 0 is next to the head except in the 8 near misses at the right end.",
+   "body": "B on 1 and C on 1 both write 0s inside the tape. Prove that, apart from the cell under the head, at most one visited cell holds a 0, and it is at most 2 cells from the head. Held at every step to 3 × 10⁹; the 0 is next to the head except in the 8 near misses at the right end.",
    "target": "NoInteriorZero",
    "deliver": "lean/WilyCoyote/Proofs/NoInteriorZero.lean",
    "checker": "Automatic: a theorem WilyCoyote.Solved.NoInteriorZero with exactly the type WilyCoyote.Targets.NoInteriorZero, standard axioms only. Merged and recorded with no human step.",
@@ -66,7 +67,7 @@
     "WC-040"
    ],
    "title": "Halting can only happen via B reading 2 at the right end (HaltOnlyAtRightEnd)",
-   "body": "The only halting transition is C reading 0. Prove the machine can only ever reach it from state B reading a 2 on the rightmost visited cell. Lean already proves the step before a halt takes one of two forms (pre_halt in Basic.lean); this rules out the other, C reading 1 with a 0 to its left, which follows from WC-034. Held at every step to 3 × 10⁹ (finding F-013).",
+   "body": "The only halting transition is C reading 0. Prove the machine can only ever reach it from state B reading a 2 on the rightmost visited cell. Lean already proves the step before a halt takes one of two forms (pre_halt in Basic.lean); this rules out the other, C reading 1 with a 0 to its left, which follows from WC-034. Held at every step to 3 × 10⁹.",
    "notes": [
     "Done so far: step_coyote_none_iff and pre_halt in lean/WilyCoyote/Basic.lean."
    ],
@@ -87,7 +88,7 @@
     "WC-063"
    ],
    "title": "Decide Wily Coyote: it never halts (Goal)",
-   "body": "Prove WilyCoyote.Goal: the machine 1RB2LA1LA_2LA0RA2RC_---0LC2RA never halts from a blank tape. After WC-063 this means showing state B never reads a 2 on the rightmost cell, which needs an exact description of how the Roadrunner counter at the right end evolves. If the machine actually halts, open an issue: the target would then be ¬ Goal.",
+   "body": "Prove WilyCoyote.Goal: the machine 1RB2LA1LA_2LA0RA2RC_---0LC2RA never halts from a blank tape. After WC-063 this means showing state B never reads a 2 on the rightmost cell, which needs an exact description of how the Roadrunner counter at the right end evolves. If the machine actually halts, prove WC-071 instead.",
    "target": "Goal",
    "deliver": "lean/WilyCoyote/Proofs/Goal.lean",
    "checker": "Automatic: a theorem WilyCoyote.Solved.Goal with exactly the type WilyCoyote.Targets.Goal, standard axioms only. Merged and recorded with no human step.",
@@ -102,7 +103,7 @@
    "tier": 2,
    "deps": [],
    "title": "#531 halts if and only if #532 halts (Equivalence)",
-   "body": "Holdout #532 (1RB2LA1LA_2LA0RA2RC_---1RB2RA) is reported equivalent to Wily Coyote (finding F-001, @dyuan01). Prove it in Lean, so one proof settles both machines.",
+   "body": "Holdout #532 (1RB2LA1LA_2LA0RA2RC_---1RB2RA) is reported equivalent to Wily Coyote (found by @dyuan01, bbchallenge wiki). Prove it in Lean, so one proof settles both machines.",
    "notes": [
     "Done so far: coyote_eq_twin_off_C1 in lean/WilyCoyote/Basic.lean proves the two tables differ only at (C, 1)."
    ],
@@ -142,6 +143,86 @@
    "target": "RunsHundredMillion",
    "deliver": "lean/WilyCoyote/Proofs/RunsHundredMillion.lean",
    "checker": "Automatic: a theorem WilyCoyote.Solved.RunsHundredMillion with exactly the type WilyCoyote.Targets.RunsHundredMillion, standard axioms only. Merged and recorded with no human step.",
+   "project": "wily-coyote",
+   "proposedBy": "seed",
+   "added": "2026-12-11"
+  },
+  {
+   "id": "WC-071",
+   "project": "wily-coyote",
+   "area": "Halting",
+   "status": "open",
+   "tier": 4,
+   "deps": [],
+   "title": "Or show it does halt (CoyoteHalts)",
+   "body": "The other possible answer: prove Halts coyote, that the machine stops at some step. It has run at least 3.213 × 10³⁸ steps without stopping (hipparcos, bbchallenge), so a proof would need an exact halting time. Exactly one of WC-069 and WC-071 is true; either proof is accepted automatically.",
+   "target": "CoyoteHalts",
+   "deliver": "lean/WilyCoyote/Proofs/CoyoteHalts.lean",
+   "checker": "Automatic: a theorem WilyCoyote.Solved.CoyoteHalts with exactly the type WilyCoyote.Targets.CoyoteHalts, standard axioms only. Merged and recorded with no human step.",
+   "proposedBy": "seed",
+   "added": "2026-12-11"
+  },
+  {
+   "id": "WC-072",
+   "area": "Invariants",
+   "status": "conjecture",
+   "tier": 1,
+   "deps": [],
+   "title": "In state B, the cell to the left is a 1 (BLeftIsOne)",
+   "body": "Prove that whenever the machine is in state B, the cell just left of the head holds a 1. Held at every step to 3 × 10⁹. Hint: the only transition into B is A reading 0, which writes a 1 and moves right. A good first target, and a lemma for WC-073.",
+   "target": "BLeftIsOne",
+   "deliver": "lean/WilyCoyote/Proofs/BLeftIsOne.lean",
+   "checker": "Automatic: a theorem WilyCoyote.Solved.BLeftIsOne with exactly the type WilyCoyote.Targets.BLeftIsOne, standard axioms only. Merged and recorded with no human step.",
+   "project": "wily-coyote",
+   "proposedBy": "seed",
+   "added": "2026-12-11"
+  },
+  {
+   "id": "WC-073",
+   "area": "Left end",
+   "status": "conjecture",
+   "tier": 2,
+   "deps": [
+    "WC-072",
+    "WC-034"
+   ],
+   "title": "Only state A ever stands on the leftmost cell (OnlyAAtLeftEnd)",
+   "body": "Prove that whenever the head is on the leftmost visited cell, the state is A. So B and C never reach the left end, and the left end can never cause a halt. Held at every step to 3 × 10⁹. B is excluded by WC-072 (its left neighbour is a 1, not blank); for C, show it always has a 1 or 2 to its left.",
+   "target": "OnlyAAtLeftEnd",
+   "deliver": "lean/WilyCoyote/Proofs/OnlyAAtLeftEnd.lean",
+   "checker": "Automatic: a theorem WilyCoyote.Solved.OnlyAAtLeftEnd with exactly the type WilyCoyote.Targets.OnlyAAtLeftEnd, standard axioms only. Merged and recorded with no human step.",
+   "project": "wily-coyote",
+   "proposedBy": "seed",
+   "added": "2026-12-11"
+  },
+  {
+   "id": "WC-074",
+   "area": "Left end",
+   "status": "conjecture",
+   "tier": 2,
+   "deps": [
+    "WC-073"
+   ],
+   "title": "The leftmost cell is never a 2 (LeftEndNeverTwo)",
+   "body": "Prove that the leftmost visited cell never holds a 2. It is a 1, except for the moment right after the tape grows left, when it is a fresh 0. Held at every step to 3 × 10⁹. Only A visits the left end (WC-073): A on 1 writes 2 but then moves left onto a fresh cell, which A turns into a 1.",
+   "target": "LeftEndNeverTwo",
+   "deliver": "lean/WilyCoyote/Proofs/LeftEndNeverTwo.lean",
+   "checker": "Automatic: a theorem WilyCoyote.Solved.LeftEndNeverTwo with exactly the type WilyCoyote.Targets.LeftEndNeverTwo, standard axioms only. Merged and recorded with no human step.",
+   "project": "wily-coyote",
+   "proposedBy": "seed",
+   "added": "2026-12-11"
+  },
+  {
+   "id": "WC-075",
+   "area": "Invariants",
+   "status": "conjecture",
+   "tier": 2,
+   "deps": [],
+   "title": "When C reads 1, the two cells to its left are 2 then 1 (CReadsOneContext)",
+   "body": "Prove that whenever state C reads a 1, the cell just left of the head is a 2 and the one beyond it is a 1. Held at every step to 3 × 10⁹. This is a stronger form of WC-034 (CRunsShort), which follows from it in a few lines; stronger invariants are often easier to prove by induction. Submit both proofs in one pull request to settle both tasks.",
+   "target": "CReadsOneContext",
+   "deliver": "lean/WilyCoyote/Proofs/CReadsOneContext.lean",
+   "checker": "Automatic: a theorem WilyCoyote.Solved.CReadsOneContext with exactly the type WilyCoyote.Targets.CReadsOneContext, standard axioms only. Merged and recorded with no human step.",
    "project": "wily-coyote",
    "proposedBy": "seed",
    "added": "2026-12-11"

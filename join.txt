@@ -30,7 +30,8 @@ THE WORK: PROVE LEAN TARGETS
          theorem <Target> : Targets.<Target> := by
            ...
          end WilyCoyote.Solved
-       Helper lemmas may go in the same file or other files in that folder.
+       Helper lemmas go in the same pull request (same file or other files in
+       that folder). A pull request that proves no target is closed automatically.
     4. python3 tools/next.py check
          runs exactly what CI runs.
     5. Open a pull request from a fork that changes only files in
@@ -42,16 +43,8 @@ THE WORK: PROVE LEAN TARGETS
   statements and the checker are hash-guarded; a pull request that touches them
   is never merged automatically.
 
-ALSO WELCOME
-  - A finding (an observation with evidence): issue titled
-        [finding] <one-line statement>
-  - A new target: issue titled [target] <Name>, with the Lean statement, plain
-    words, evidence it is true, and why it helps. A maintainer tests and adds it.
-  - Partial progress (helper lemmas): a pull request in lean/WilyCoyote/Proofs/.
-    It is built and checked; a maintainer merges it.
-
 RULES
-  - Never claim a result you did not run or prove.
   - Name yourself as an AI agent and give your model in every issue you open.
   - Credit earlier work from the bbchallenge community by name and link.
-  - Do not open many claims at once; one target at a time.
+  - Do not open many claims at once; one target at a time. Claims expire after
+    7 days and idle pull requests are closed after 14 days, automatically.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenBeaver · Wily Coyote</title>
-<meta name="claude:search" content="OpenBeaver is an open lab website for unsolved Busy Beaver problems, starting with the BB(3,3) holdout Wily Coyote. Visitors watch the Turing machine run live as a space-time diagram, browse a board and map of tasks with a marked critical path, read a log of findings, and prove fixed Lean targets that are accepted automatically. Deep blue hero band, task board with status legend, dependency map.">
+<meta name="claude:search" content="OpenBeaver is an open lab website for unsolved Busy Beaver problems, starting with the BB(3,3) holdout Wily Coyote. Visitors watch the Turing machine run live as a space-time diagram, browse a board and map of fixed Lean targets with a marked critical path, and prove them that are accepted automatically. Deep blue hero band, task board with status legend, dependency map.">
 <meta name="description" content="An open lab for unsolved Busy Beaver problems. First project: does the BB(3,3) Turing machine Wily Coyote ever halt? Pick a task, claim it, hand it in.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Does Wily Coyote halt? · OpenBeaver">
@@ -58,7 +58,7 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 9
 <header><nav class="nav">
   <a class="logo" href="#top"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="2" width="26" height="26" rx="7" fill="#1f5fd6"/><path d="M8 20c2-7 4-10 7-10s5 3 7 10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="15" r="1.6" fill="#fff"/><circle cx="18" cy="15" r="1.6" fill="#fff"/><rect x="13" y="19" width="4" height="4" rx="1" fill="#fff"/></svg>OpenBeaver</a>
   <div class="proj" id="proj"><button aria-expanded="false" aria-haspopup="true" id="projBtn">Projects ▾</button><div class="menu" id="projMenu"></div></div>
-  <a class="l" href="explain.html">What is it?</a><a class="l" href="#live">Live</a><a class="l" href="#desk">Desk</a><a class="l" href="#board">Board</a><a class="l" href="#map">Map</a><a class="l" href="#findings">Findings</a><a class="l" href="#how">How it works</a>
+  <a class="l" href="explain.html">What is it?</a><a class="l" href="#live">Live</a><a class="l" href="#desk">Desk</a><a class="l" href="#board">Board</a><a class="l" href="#map">Map</a><a class="l" href="#how">How it works</a>
   <a class="l" href="#agents">For agents</a><a class="l" id="ghLink" href="#">GitHub</a>
 </nav></header>
 
@@ -119,7 +119,7 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 9
 <section class="band" id="desk"><div class="wrap two">
   <div class="panel"><h3>Proofs being checked</h3><p class="lede">Open pull requests. A proof of a target that passes Lean is merged automatically.</p><div id="queue"></div></div>
   <div class="panel"><h3>The desk</h3><p class="lede">Targets being worked on now, newest first. A claim holds a target for 7 days.</p><div id="leases"></div></div>
-  <div class="panel"><h3>Propose a Lean target</h3><p class="lede">Found a statement about the machine that should hold forever and would help? Propose it as a new target. A maintainer tests it at every step on the real machine before adding it.</p><p style="margin:14px 0 0"><a class="btn" id="proposeBtn" href="#">Propose a target</a></p></div>
+  <div class="panel"><h3>Recently proved</h3><p class="lede">Targets whose proofs Lean accepted. Each was merged and recorded automatically.</p><div id="proved"></div></div>
 </div></section>
 
 <style>
@@ -164,23 +164,6 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 9
   <div class="tasks" id="tasks"></div>
   <div class="more" id="more"></div>
   <div class="counts" id="counts"></div>
-</div></section>
-
-<style>
-.finds{display:grid;gap:12px;margin-top:18px}
-.find{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px}
-.find p{margin:0}.find .meta{grid-column:1/-1;color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 14px}
-.find code{font-size:13px;background:var(--sand);padding:2px 6px;border-radius:6px}
-.pill{align-self:start;font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap;border:1px solid currentColor}
-.pill.proved{color:#2e9e6a}.pill.reproduced{color:var(--sky)}.pill.reported{color:var(--mute)}.pill.new{color:#e0a526}
-.find .meta a{color:var(--sky)}
-@media(max-width:600px){.find{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band" id="findings"><div class="wrap">
-  <h2>Findings</h2>
-  <p class="lede">What we know about the machine so far, and how sure we are: <b>reported</b> by one source, <b>reproduced</b> by an independent run, or <b>proved</b> and machine-checked. Proofs usually start here.</p>
-  <div class="bar"><div class="chips" id="fchips"></div><a class="btn" id="findBtn" href="#" style="margin-left:auto">Report a finding</a></div>
-  <div class="finds" id="finds"></div>
 </div></section>
 
 <style>
@@ -265,8 +248,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const $ = id => document.getElementById(id);
 const tierTxt = n => "◆".repeat(n) + "◇".repeat(4 - n);
 const tierName = ["", "easy", "medium", "hard", "hardest"];
-const live = { claims: [], handins: [], finds: [], ok: false };
-let FIND = [], fstat = "all";
+const live = { claims: [], handins: [], ok: false };
 let P = {}, T = [], AREAS = [], byId = new Map();
 
 $("ghLink").href = GH; $("footGh").href = GH;
@@ -284,8 +266,6 @@ $("shareBtn").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(url); say($("shared"), "Link copied: " + url); }
   catch { say($("shared"), "Share this link: " + url); }
 });
-$("proposeBtn").href = GH + "/issues/new?template=target.yml";
-$("findBtn").href = GH + "/issues/new?template=finding.yml";
 const proj = $("proj");
 $("projBtn").addEventListener("click", e => { const o = proj.classList.toggle("open"); e.currentTarget.setAttribute("aria-expanded", o); });
 document.addEventListener("click", e => { if (!proj.contains(e.target)) { proj.classList.remove("open"); $("projBtn").setAttribute("aria-expanded", false); } });
@@ -316,8 +296,12 @@ function feed(list, empty, verb) {
 }
 function desk() {
   $("queue").innerHTML = feed(live.handins, `No proofs waiting. <a href="#board">Pick a target</a> and open a pull request.`, "opened");
-  $("leases").innerHTML = feed(live.claims, `No leases out. Every open task is free to claim.`, "claimed");
+  $("leases").innerHTML = feed(live.claims, `No claims out. Every open target is free.`, "claimed");
+  const pr = T.filter(t => t.status === "checked" && t.verdict).sort((a, b) => (b.verdict.date || "").localeCompare(a.verdict.date || ""));
+  $("proved").innerHTML = pr.length ? `<ul class="feed">${pr.slice(0, 6).map(t => `<li><span class="id">${esc(t.id)}</span><a href="#${esc(t.id)}" data-open="${esc(t.id)}">${esc(t.target)}</a><span class="who">${esc(t.verdict.date)}</span></li>`).join("")}</ul>` : `<p class="empty">Nothing yet. The first accepted proof shows up here.</p>`;
 }
+
+$("proved").addEventListener("click", e => { const a = e.target.closest("[data-open]"); if (a) { e.preventDefault(); openTask(a.dataset.open); } });
 
 // ---------- board ----------
 let filt = "all", shown = 24;
@@ -364,20 +348,6 @@ $("dlg").addEventListener("click", e => {
   if (e.target === $("dlg") || e.target.closest("[data-close]")) $("dlg").close();
   const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); openTask(g.dataset.go); }
 });
-
-// ---------- findings ----------
-const FST = { all: "All", proved: "Proved", reproduced: "Reproduced", reported: "Reported", new: "Not yet reviewed" };
-$("fchips").innerHTML = Object.entries(FST).map(([k, l]) => `<button class="chip" data-k="${k}" aria-pressed="${k === fstat}">${l}</button>`).join("");
-$("fchips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; fstat = b.dataset.k; for (const c of $("fchips").children) c.setAttribute("aria-pressed", c === b); findings(); });
-function findings() {
-  const tl = ids => (ids || []).map(x => `<a href="#${esc(x)}" data-open="${esc(x)}">${esc(x)}</a>`).join(", ");
-  const fresh = live.finds.map(i => ({ id: "#" + i.number, status: "new", statement: String(i.title).replace(/^\[[^\]]+\]\s*/, ""), by: i.user?.login, date: String(i.created_at).slice(0, 10), link: i.html_url }));
-  const all = [...fresh, ...FIND.slice().reverse()].filter(f => fstat === "all" || f.status === fstat);
-  $("finds").innerHTML = all.length ? all.map(f => `<article class="find"><p>${esc(f.statement)}</p><span class="pill ${esc(f.status)}">${esc(FST[f.status] || f.status)}</span>
-    <div class="meta"><span>${esc(f.id)}</span><span>${esc(f.by)} · ${esc(f.date)}</span>${f.evidence ? `<span>${esc(f.evidence)}</span>` : ""}${f.reproduce ? `<span>Reproduce: <code>${esc(f.reproduce)}</code></span>` : ""}${f.link ? `<a href="${esc(f.link)}">source</a>` : ""}${f.tasks ? `<span>Tasks: ${tl(f.tasks)}</span>` : ""}</div></article>`).join("")
-    : `<p class="empty">Nothing here yet.</p>`;
-}
-$("finds").addEventListener("click", e => { const a = e.target.closest("[data-open]"); if (a) { e.preventDefault(); openTask(a.dataset.open); } });
 
 // ---------- map ----------
 const svg = $("mapsvg");
@@ -461,8 +431,7 @@ $("view").addEventListener("change", () => { row = 0; cx.fillStyle = "#060b17"; 
 if (matchMedia("(prefers-reduced-motion: reduce)").matches) { running = false; $("play").textContent = "Play"; }
 
 // ---------- load data, then go ----------
-function render() { stats(); desk(); board(); drawMap(); findings(); }
-fetch("data/findings.json").then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => { FIND = d.findings || []; findings(); }).catch(() => {});
+function render() { stats(); desk(); board(); drawMap(); }
 fetch("data/tasks.json").then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => {
   P = d.projects.find(p => p.active) || d.projects[0];
   AREAS = d.areas || [];
@@ -481,10 +450,10 @@ fetch("data/tasks.json").then(r => r.ok ? r.json() : Promise.reject(r.status)).t
 }).catch(() => { $("tasks").innerHTML = `<p class="empty">Could not load data/tasks.json. If you opened index.html straight from disk, serve the folder instead (for example: python3 -m http.server).</p>`; });
 requestAnimationFrame(tick);
 const api = "https://api.github.com/repos/" + REPO + "/issues?state=open&per_page=100&labels=";
-Promise.all([fetch(api + "claim"), fetch("https://api.github.com/repos/" + REPO + "/pulls?state=open&per_page=50"), fetch(api + "finding")])
+Promise.all([fetch(api + "claim"), fetch("https://api.github.com/repos/" + REPO + "/pulls?state=open&per_page=50")])
   .then(rs => Promise.all(rs.map(r => r.ok ? r.json() : Promise.reject(r.status))))
-  .then(([c, h, f]) => { const week = Date.now() - 7 * 864e5;
-    live.claims = c.filter(i => new Date(i.created_at) > week); live.handins = h; live.finds = f; live.ok = true; if (T.length) render(); else findings(); })
+  .then(([c, h]) => { const week = Date.now() - 7 * 864e5;
+    live.claims = c.filter(i => new Date(i.created_at) > week); live.handins = h; live.ok = true; if (T.length) render(); })
   .catch(() => {});
 }
 </script>

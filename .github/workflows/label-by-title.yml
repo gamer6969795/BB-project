@@ -20,8 +20,6 @@ jobs:
         run: |
           case "$TITLE" in
             "[claim]"*)   L=claim ;;
-            "[target]"*) L=target ;;
-            "[finding]"*) L=finding ;;
             *) exit 0 ;;
           esac
           gh issue edit "$N" --repo "$GITHUB_REPOSITORY" --add-label "$L"

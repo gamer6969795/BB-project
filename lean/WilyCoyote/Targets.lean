@@ -12,8 +12,9 @@ then marked checked on the board without waiting for a human.
 This file is hash-guarded (see `lean/guard.sha256`). Changing a target is a
 deliberate maintainer decision, never part of a proof.
 
-Every target here except the open goals was tested on the real machine at every
-step up to 3 × 10⁹ steps before being posted (`tools/check_targets.c`).
+Every target here except the final answers (Goal, CoyoteHalts, TwinGoal,
+Equivalence) was tested on the real machine at every step up to 3 × 10⁹ before
+being posted (`tools/check_targets.c`).
 -/
 namespace WilyCoyote
 open Sym St
@@ -57,6 +58,31 @@ def Goal : Prop := WilyCoyote.Goal
 
 /-- Task WC-070. The twin, holdout #532, never halts. -/
 def TwinGoal : Prop := WilyCoyote.TwinGoal
+
+/-- Task WC-071. The other possible answer: Wily Coyote does halt. Exactly one of
+`Goal` and `CoyoteHalts` is true, so whichever way the problem resolves, the proof is
+accepted automatically. -/
+def CoyoteHalts : Prop := Halts coyote
+
+/-- Task WC-072. In state B, the cell to the left of the head is a 1. -/
+def BLeftIsOne : Prop :=
+  ∀ c, Reachable c → c.state = B → c.leftSym = s1
+
+/-- Task WC-073. Only state A ever stands on the leftmost visited cell. So B and C
+never reach the left end, and the left end can never cause a halt. -/
+def OnlyAAtLeftEnd : Prop :=
+  ∀ c, Reachable c → c.left = [] → c.state = A
+
+/-- Task WC-074. The leftmost visited cell is never a 2 (it is the head's own cell
+when the head stands there). -/
+def LeftEndNeverTwo : Prop :=
+  ∀ c, Reachable c → c.left.getLast?.getD c.head ≠ s2
+
+/-- Task WC-075. Whenever state C reads a 1, the two cells to its left are a 2 (the
+nearer) and then a 1. A stronger form of `CRunsShort`, which may be easier to prove
+by induction. -/
+def CReadsOneContext : Prop :=
+  ∀ c, Reachable c → c.state = C → c.head = s1 → c.left.take 2 = [s2, s1]
 
 end Targets
 end WilyCoyote

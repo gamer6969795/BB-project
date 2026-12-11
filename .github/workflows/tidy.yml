@@ -1,0 +1,36 @@
+name: Tidy
+
+# Keeps the repository free of anything waiting on a human:
+# closes pull requests idle for 14 days and claims older than 7 days.
+on:
+  schedule:
+    - cron: "41 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  tidy:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess, datetime
+          repo = os.environ["REPO"]
+          now = datetime.datetime.now(datetime.timezone.utc)
+          def gh(*a): return subprocess.run(["gh", *a], capture_output=True, text=True, check=True).stdout
+          def age(ts): return (now - datetime.datetime.fromisoformat(ts.replace("Z", "+00:00"))).days
+          for pr in json.loads(gh("api", f"repos/{repo}/pulls?state=open&per_page=100")):
+              if age(pr["updated_at"]) >= 14:
+                  gh("pr", "close", str(pr["number"]), "--repo", repo, "--comment", "Closed automatically after 14 days without updates. Reopen or open a new pull request when the proof passes `python3 tools/next.py check`.")
+                  print("closed PR", pr["number"])
+          for i in json.loads(gh("api", f"repos/{repo}/issues?state=open&labels=claim&per_page=100")):
+              if age(i["created_at"]) >= 7:
+                  gh("issue", "close", str(i["number"]), "--repo", repo, "--comment", "Claim expired after 7 days; the target is free again. Open a new claim to continue.")
+                  print("closed claim", i["number"])
+          PY

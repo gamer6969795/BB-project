@@ -2,6 +2,8 @@ name: Auto-merge proofs
 
 # When "Lean proofs" passes on a pull request that ONLY adds or edits files in
 # lean/WilyCoyote/Proofs/ and solves at least one target, merge it and record the result.
+# A pull request that cannot be accepted (other files changed, or no target proved) is
+# closed with the reason, so nothing waits for a human.
 # This workflow never checks out or runs the pull request's code; it only reads the
 # saved result and inspects the pull request through the GitHub API.
 # Turn it off by setting the repository variable AUTO_MERGE_PROOFS to false.
@@ -53,11 +55,12 @@ jobs:
           if len(files) > 20: why.append("it changes more than 20 files")
           names = {f["filename"] for f in files}
           new = [s for s in solved if f"lean/WilyCoyote/Proofs/{s}.lean" in names]
-          if not new: why.append("it does not add a proof of any target (helper-only changes need a human review)")
+          if not new: why.append("it does not prove any target")
           if why:
-              print("Not auto-merging #%d: %s" % (n, "; ".join(why)))
+              print("Not merging #%d: %s" % (n, "; ".join(why)))
               if pr["state"] == "open" and pr["head"]["sha"] == head:
-                  gh("pr", "comment", str(n), "--repo", repo, "--body", "The Lean check passed, but this was not merged automatically because " + "; ".join(why) + ". A maintainer will review it.")
+                  gh("pr", "close", str(n), "--repo", repo, "--comment",
+                     "Closed automatically: this repository only accepts pull requests that prove a Lean target, changing only files in lean/WilyCoyote/Proofs/. This one was not accepted because " + "; ".join(why) + ". Put helper lemmas in the same pull request as the target proof. See join.txt.")
               sys.exit(0)
           gh("pr", "merge", str(n), "--repo", repo, "--squash", "--match-head-commit", head)
           gh("pr", "comment", str(n), "--repo", repo, "--body", "Verified by Lean and merged automatically. Solved: " + ", ".join(f"`{s}`" for s in new) + ". The board updates in a few minutes.")

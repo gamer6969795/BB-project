@@ -5,7 +5,7 @@ name: Update feed
 on:
   push:
     branches: [main]
-    paths: ["data/tasks.json", "data/findings.json", "tools/make_feed.py"]
+    paths: ["data/tasks.json", "tools/make_feed.py"]
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:

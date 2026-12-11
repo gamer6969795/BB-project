@@ -1,11 +1,11 @@
 name: Simulation results
 
-# Re-checks the reference run and verifies every results file against it.
+# Re-checks the reference run of the machine (used to test targets before they are posted).
 on:
   push:
-    paths: ["results/**", "tools/**", "data/reference/**", ".github/workflows/simulation.yml"]
+    paths: ["tools/**", "data/reference/**", ".github/workflows/simulation.yml"]
   pull_request:
-    paths: ["results/**", "tools/**", "data/reference/**", ".github/workflows/simulation.yml"]
+    paths: ["tools/**", "data/reference/**", ".github/workflows/simulation.yml"]
 
 jobs:
   verify:
@@ -23,13 +23,3 @@ jobs:
         run: |
           python3 tools/sim_check.py 1000000 > ref-py.txt
           head -6 data/reference/checkpoints.txt | diff - ref-py.txt
-
-      - name: Verify results files
-        run: |
-          shopt -s nullglob
-          files=(results/*.txt)
-          if [ ${#files[@]} -eq 0 ]; then echo "No results files."; exit 0; fi
-          python3 tools/verify_results.py "${files[@]}" | tee verify.log
-          {
-            echo "## Simulation results"; echo; echo '```'; cat verify.log; echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"

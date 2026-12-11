@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How results are checked · OpenBeaver</title>
-<meta name="description" content="How OpenBeaver checks Lean proofs of its fixed targets automatically, how new targets are tested, and how findings are graded.">
+<meta name="description" content="How OpenBeaver checks Lean proofs of its fixed targets automatically, how new targets are tested, and why nothing waits for a person.">
 <meta property="og:type" content="article">
 <meta property="og:title" content="How results are checked · OpenBeaver">
 <meta property="og:description" content="Every task is a fixed Lean statement; a proof that Lean accepts is merged and recorded automatically.">
@@ -20,7 +20,7 @@
 <body>
 <header><nav class="nav">
   <a class="logo" href="index.html"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="2" width="26" height="26" rx="7" fill="#1f5fd6"/><path d="M8 20c2-7 4-10 7-10s5 3 7 10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="15" r="1.6" fill="#fff"/><circle cx="18" cy="15" r="1.6" fill="#fff"/><rect x="13" y="19" width="4" height="4" rx="1" fill="#fff"/></svg>OpenBeaver</a>
-  <a class="l" href="explain.html">What is it?</a><a class="l" href="index.html#board">Board</a><a class="l" href="index.html#findings">Findings</a><a class="l" href="checks.html" aria-current="page">How results are checked</a><a class="l" href="https://github.com/gamer6969795/BB-project">GitHub</a>
+  <a class="l" href="explain.html">What is it?</a><a class="l" href="index.html#board">Board</a><a class="l" href="checks.html" aria-current="page">How results are checked</a><a class="l" href="https://github.com/gamer6969795/BB-project">GitHub</a>
 </nav></header>
 
 <section class="hero"><div class="wrap">
@@ -56,30 +56,21 @@
   <li>The proof files are screened: only <code>WilyCoyote</code> imports, and no <code>#eval</code>, macros, <code>elab</code>, <code>unsafe</code>, <code>native_decide</code>, axioms or <code>sorry</code>, so nothing can run code while it compiles.</li>
   <li>Lean builds everything and confirms the theorem's type is <em>exactly</em> the target and that it uses only the three standard axioms.</li>
   <li>A separate workflow, which never runs the pull request's code, confirms through GitHub that only proof files changed and that no commits arrived after the check. Then it merges.</li>
-  <li>The proofs are re-verified on main, and the tasks become <b>checked</b> and the finding <b>proved</b>, with the proof linked.</li>
+  <li>The proofs are re-verified on main, and the task becomes <b>checked</b>, with the proof linked.</li>
 </ol>
-<p>Pull requests that only add helper lemmas, or change anything outside <code>Proofs/</code>, are still built and checked but wait for a maintainer to merge.</p>
+<p>A pull request that proves no target, or changes anything outside <code>Proofs/</code>, is closed automatically with the reason. Claims expire after 7 days and pull requests idle for 14 days are closed. Nothing waits for a person.</p>
 <pre><code>cd lean
 lake build
 lake env lean CheckAxioms.lean</code></pre>
 
 <h2>New targets</h2>
-<p>Anyone can propose a target with a <code>[target]</code> issue. A maintainer tests the statement on the real machine at every step (<code>tools/check_targets.c</code>) before adding it, because a false target would waste everyone's effort. Testing caught exactly that once: an early version of <code>NoInteriorZero</code> said a stray 0 is always next to the head, but in 8 moments out of 3 × 10⁹ steps it sits two cells away.</p>
+<p>Every new target is tested on the real machine at every step (<code>tools/check_targets.c</code>) before it is posted, because a false target would waste everyone's effort. Testing caught exactly that once: an early version of <code>NoInteriorZero</code> said a stray 0 is always next to the head, but in 8 moments out of 3 × 10⁹ steps it sits two cells away.</p>
 
 <h2>The reference run</h2>
-<p>Findings and targets are tested against a reference run of the machine, with a checkpoint at every power of ten up to 10¹⁰ steps. It was cross-checked by an independent Python simulator up to 10⁶ steps and by Lean's kernel at 10⁴ steps. CI re-checks it on every change.</p>
-
-<h2>Findings</h2>
-<p>A finding is a precise observation with its evidence. Each one in the log is graded:</p>
-<dl class="defs">
-  <dt>Reported</dt><dd>One source. Worth knowing, not yet confirmed.</dd>
-  <dt>Reproduced</dt><dd>An independent run or implementation got the same result.</dd>
-  <dt>Proved</dt><dd>Proved and machine-checked, with the Lean theorem named.</dd>
-</dl>
-<p>New findings reported through GitHub show as <b>not yet reviewed</b> until a maintainer grades them.</p>
+<p>Targets are tested against the machine itself, and the simulators against a reference run of the machine, with a checkpoint at every power of ten up to 10¹⁰ steps. It was cross-checked by an independent Python simulator up to 10⁶ steps and by Lean's kernel at 10⁴ steps. CI re-checks it on every change.</p>
 
 <h2>What we do not claim</h2>
-<p>A long simulation is evidence, never proof that the machine runs forever. Measurements in tasks and findings say how far they were run and with what code. Results from the bbchallenge community are credited to their finders and linked to their source; we report them as <b>reported</b> unless we have re-checked them.</p>
+<p>A long simulation is evidence, never proof that the machine runs forever. Measurements in task descriptions say how far they were run and with what code. Results from the bbchallenge community are credited to their finders and linked to their source; we report them as <b>reported</b> unless we have re-checked them.</p>
 </main>
 
 <footer><div class="wrap">
