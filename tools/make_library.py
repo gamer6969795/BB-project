@@ -22,7 +22,7 @@ def decls(path):
         out[name] = (kind, " ".join(doc.split()), code)
     return out
 
-files = {f: decls(LEAN / f) for f in ["Machine.lean", "Statement.lean", "Targets.lean", "Basic.lean", "Compute.lean", "Lemmas.lean", "Proofs/BLeftIsOne.lean"]}
+files = {f: decls(LEAN / f) for f in ["Machine.lean", "Statement.lean", "Targets.lean", "Basic.lean", "Compute.lean", "Lemmas.lean"]}
 
 SECTIONS = [
   ("The machine", "Machine.lean", "How the machine and its tape are written in Lean. Everything else is built on these.",
@@ -33,12 +33,10 @@ SECTIONS = [
    ["Reachable", "stepP", "runP", "At", "Config.width", "Config.hiCell", "twoOne", "oneTwo"]),
   ("Proved: basics", "Basic.lean", "General facts about running the machine.",
    ["step_coyote_none_iff", "step_twin_none_iff", "run_add", "run_none_mono", "coyote_eq_twin_off_C1", "pre_halt"]),
-  ("Proved: small lemmas", "Lemmas.lean", "One-step facts and short consequences, ready to use in any proof: import WilyCoyote.Lemmas.",
-   ["enterC", "enterC_fromB", "cStep_fromOne", "walk_one_cycle", "sweep_one_cell", "cRunsShort_of_context", "twinGoal_of_goal_equiv"]),
+  ("Proved: small lemmas", "Lemmas.lean", "One-step facts, short consequences, and targets small enough to move here, ready to use in any proof: import WilyCoyote.Lemmas.",
+   ["bLeftIsOne", "step_into_B_leftSym", "run_succ_last", "enterC", "enterC_fromB", "cStep_fromOne", "walk_one_cycle", "sweep_one_cell", "cRunsShort_of_context", "twinGoal_of_goal_equiv"]),
   ("Proved: computations", "Compute.lean", "Checked by letting Lean's kernel run the machine.",
    ["coyote_runs_10000", "twin_runs_10000", "config10000", "coyote_config_10000"]),
-  ("Proved: from solved targets", "Proofs/BLeftIsOne.lean", "Helpers written for proofs of targets. Import the proof file to use them.",
-   ["Solved.step_into_B_leftSym", "Solved.run_succ_last"]),
 ]
 
 def find(fname, name):
@@ -56,8 +54,7 @@ for title, fname, intro, names in SECTIONS:
     rows = []
     for n in names:
         kind, doc, code = find(fname, n)
-        full = n if fname != "Proofs/BLeftIsOne.lean" else "WilyCoyote." + n
-        if fname != "Proofs/BLeftIsOne.lean": full = "WilyCoyote." + n
+        full = "WilyCoyote." + n
         rows.append(f'''  <article class="def" id="{html.escape(n)}">
     <div class="dh"><code class="nm">{html.escape(full)}</code><span class="kd">{"proved" if kind == "theorem" else "definition"}</span></div>
     <p>{html.escape(doc)}</p>

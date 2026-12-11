@@ -1,4 +1,5 @@
-// Checks the Lean targets CRunsShort, NoInteriorZero, HaltOnlyAtRightEnd, BLeftIsOne,
+// Checks the Lean targets CRunsShort, NoInteriorZero, HaltOnlyAtRightEnd, BLeftIsOne (now
+// the lemma bLeftIsOne),
 // OnlyAAtLeftEnd, LeftEndNeverTwo, CReadsOneContext, WidthLowerBound, WidthUpperBound,
 // RightEndLogUpper, RightEndLogLower, CNeverAtLeftEnd, BTwoRightNotZero and
 // NeverBTwoAtRightEnd at every step, and LeftRegionAlternates at every

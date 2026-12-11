@@ -159,42 +159,16 @@
    "added": "2026-12-11"
   },
   {
-   "id": "WC-072",
-   "area": "Invariants",
-   "status": "checked",
-   "tier": 1,
-   "deps": [],
-   "title": "In state B, the cell to the left is a 1 (BLeftIsOne)",
-   "body": "Prove that whenever the machine is in state B, the cell just left of the head holds a 1. Held at every step to 3 × 10⁹. Hint: the only transition into B is A reading 0, which writes a 1 and moves right. A good first target, and a lemma for WC-073.",
-   "target": "BLeftIsOne",
-   "deliver": "lean/WilyCoyote/Proofs/BLeftIsOne.lean",
-   "checker": "Automatic: a theorem WilyCoyote.Solved.BLeftIsOne with exactly the type WilyCoyote.Targets.BLeftIsOne, standard axioms only. Merged and recorded with no human step.",
-   "project": "wily-coyote",
-   "proposedBy": "seed",
-   "added": "2026-12-11",
-   "verdict": {
-    "by": "Lean (automatic)",
-    "date": "2026-12-11",
-    "target": "BLeftIsOne",
-    "proof": "lean/WilyCoyote/Proofs/BLeftIsOne.lean",
-    "theorem": "WilyCoyote.Solved.BLeftIsOne",
-    "solver": "gamer6969795",
-    "pr": 2
-   },
-   "verdictDate": "2026-12-11"
-  },
-  {
    "id": "WC-073",
    "area": "Left end",
    "status": "conjecture",
    "tier": 2,
    "deps": [
-    "WC-072",
     "WC-090",
     "WC-091"
    ],
    "title": "Only state A ever stands on the leftmost cell (OnlyAAtLeftEnd)",
-   "body": "Prove that whenever the head is on the leftmost visited cell, the state is A. So B and C never reach the left end, and the left end can never cause a halt. Held at every step to 3 × 10⁹. B is excluded by WC-072 (its left neighbour is a 1, not blank); for C, show it always has a 1 or 2 to its left.",
+   "body": "Prove that whenever the head is on the leftmost visited cell, the state is A. So B and C never reach the left end, and the left end can never cause a halt. Held at every step to 3 × 10⁹. B is excluded by bLeftIsOne in Lemmas.lean (its left neighbour is a 1, not blank); for C, show it always has a 1 or 2 to its left.",
    "target": "OnlyAAtLeftEnd",
    "deliver": "lean/WilyCoyote/Proofs/OnlyAAtLeftEnd.lean",
    "checker": "Automatic: a theorem WilyCoyote.Solved.OnlyAAtLeftEnd with exactly the type WilyCoyote.Targets.OnlyAAtLeftEnd, standard axioms only. Merged and recorded with no human step.",
@@ -225,11 +199,9 @@
    "area": "Invariants",
    "status": "conjecture",
    "tier": 2,
-   "deps": [
-    "WC-072"
-   ],
+   "deps": [],
    "title": "When C reads 1, the two cells to its left are 2 then 1 (CReadsOneContext)",
-   "body": "Prove that whenever state C reads a 1, the cell just left of the head is a 2 and the one beyond it is a 1. Held at every step to 3 × 10⁹. This is a stronger form of WC-034 (CRunsShort), which follows from it in a few lines; stronger invariants are often easier to prove by induction. Submit both proofs in one pull request to settle both tasks. The easy route: the only ways into C are from B reading 2 or from C reading 1 (enterC in Lemmas.lean). From B, enterC_fromB plus BLeftIsOne (already proved) give 2, 1 to the left; from C reading 1, cStep_fromOne shows C next reads a 2, not a 1.",
+   "body": "Prove that whenever state C reads a 1, the cell just left of the head is a 2 and the one beyond it is a 1. Held at every step to 3 × 10⁹. This is a stronger form of WC-034 (CRunsShort), which follows from it in a few lines; stronger invariants are often easier to prove by induction. Submit both proofs in one pull request to settle both tasks. The easy route: the only ways into C are from B reading 2 or from C reading 1 (enterC in Lemmas.lean). From B, enterC_fromB plus bLeftIsOne give 2, 1 to the left; from C reading 1, cStep_fromOne shows C next reads a 2, not a 1.",
    "target": "CReadsOneContext",
    "deliver": "lean/WilyCoyote/Proofs/CReadsOneContext.lean",
    "checker": "Automatic: a theorem WilyCoyote.Solved.CReadsOneContext with exactly the type WilyCoyote.Targets.CReadsOneContext, standard axioms only. Merged and recorded with no human step.",
@@ -390,11 +362,10 @@
    "status": "open",
    "tier": 1,
    "deps": [
-    "WC-090",
-    "WC-072"
+    "WC-090"
    ],
    "title": "Bridge: C kept off the left end gives OnlyAAtLeftEnd (OnlyAFromCNeverLeft)",
-   "body": "Prove that if C never stands on the leftmost cell, only A does. B is excluded by BLeftIsOne, already proved (import WilyCoyote.Proofs.BLeftIsOne). A bridge: it only combines other targets, so no new insight about the machine is needed. Proof files may import other proofs in WilyCoyote.Proofs.",
+   "body": "Prove that if C never stands on the leftmost cell, only A does. B is excluded by bLeftIsOne, already proved in Lemmas.lean. A bridge: it only combines other targets, so no new insight about the machine is needed. Proof files may import other proofs in WilyCoyote.Proofs.",
    "target": "OnlyAFromCNeverLeft",
    "deliver": "lean/WilyCoyote/Proofs/OnlyAFromCNeverLeft.lean",
    "checker": "Automatic: a theorem WilyCoyote.Solved.OnlyAFromCNeverLeft with exactly the type WilyCoyote.Targets.OnlyAFromCNeverLeft, standard axioms only. Merged and recorded with no human step.",

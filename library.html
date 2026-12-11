@@ -34,7 +34,7 @@
 <section class="hero"><div class="wrap">
   <h1>Definitions</h1>
   <p>The Lean words every target is written in, and every lemma already proved. Use them freely in your proofs. This page is generated from the Lean files, so it always matches them.</p>
-  <nav class="toc"><a href="#the-machine">The machine</a> <a href="#the-questions">The questions</a> <a href="#words-used-by-the-targets">Words used by the targets</a> <a href="#proved-basics">Proved: basics</a> <a href="#proved-small-lemmas">Proved: small lemmas</a> <a href="#proved-computations">Proved: computations</a> <a href="#proved-from-solved-targets">Proved: from solved targets</a></nav>
+  <nav class="toc"><a href="#the-machine">The machine</a> <a href="#the-questions">The questions</a> <a href="#words-used-by-the-targets">Words used by the targets</a> <a href="#proved-basics">Proved: basics</a> <a href="#proved-small-lemmas">Proved: small lemmas</a> <a href="#proved-computations">Proved: computations</a></nav>
 </div></section>
 
 <main class="page">
@@ -256,7 +256,24 @@
 </section>
 <section id="proved-small-lemmas">
   <h2>Proved: small lemmas</h2>
-  <p class="cap">One-step facts and short consequences, ready to use in any proof: import WilyCoyote.Lemmas. Source: <a href="https://github.com/gamer6969795/BB-project/blob/main/lean/WilyCoyote/Lemmas.lean"><code>Lemmas.lean</code></a></p>
+  <p class="cap">One-step facts, short consequences, and targets small enough to move here, ready to use in any proof: import WilyCoyote.Lemmas. Source: <a href="https://github.com/gamer6969795/BB-project/blob/main/lean/WilyCoyote/Lemmas.lean"><code>Lemmas.lean</code></a></p>
+  <article class="def" id="bLeftIsOne">
+    <div class="dh"><code class="nm">WilyCoyote.bLeftIsOne</code><span class="kd">proved</span></div>
+    <p>In state B, the cell to the left of the head is always a 1: the only way into B is A reading 0, which writes a 1 and moves right.</p>
+    <pre><code>theorem bLeftIsOne (c : Config) (hc : Reachable c) (hB : c.state = B) : c.leftSym = s1</code></pre>
+  </article>
+  <article class="def" id="step_into_B_leftSym">
+    <div class="dh"><code class="nm">WilyCoyote.step_into_B_leftSym</code><span class="kd">proved</span></div>
+    <p>Any step that lands in state B leaves a 1 just left of the head.</p>
+    <pre><code>theorem step_into_B_leftSym (c c&#x27; : Config) (h : step coyote c = some c&#x27;)
+    (hB : c&#x27;.state = B) : c&#x27;.leftSym = s1</code></pre>
+  </article>
+  <article class="def" id="run_succ_last">
+    <div class="dh"><code class="nm">WilyCoyote.run_succ_last</code><span class="kd">proved</span></div>
+    <p>Running `n + 1` steps is running `n` steps and then one more.</p>
+    <pre><code>theorem run_succ_last (n : Nat) (c : Config) :
+    run coyote (n + 1) c = (run coyote n c).bind (step coyote)</code></pre>
+  </article>
   <article class="def" id="enterC">
     <div class="dh"><code class="nm">WilyCoyote.enterC</code><span class="kd">proved</span></div>
     <p>The only ways into state C: from B reading 2, or from C reading 1.</p>
@@ -326,22 +343,6 @@
     <div class="dh"><code class="nm">WilyCoyote.coyote_config_10000</code><span class="kd">proved</span></div>
     <p>After 10,000 steps the machine is exactly in `config10000`.</p>
     <pre><code>theorem coyote_config_10000 : run coyote 10000 init = some config10000</code></pre>
-  </article>
-</section>
-<section id="proved-from-solved-targets">
-  <h2>Proved: from solved targets</h2>
-  <p class="cap">Helpers written for proofs of targets. Import the proof file to use them. Source: <a href="https://github.com/gamer6969795/BB-project/blob/main/lean/WilyCoyote/Proofs/BLeftIsOne.lean"><code>Proofs/BLeftIsOne.lean</code></a></p>
-  <article class="def" id="Solved.step_into_B_leftSym">
-    <div class="dh"><code class="nm">WilyCoyote.Solved.step_into_B_leftSym</code><span class="kd">proved</span></div>
-    <p>Any step that lands in state B leaves a 1 just left of the head.</p>
-    <pre><code>theorem step_into_B_leftSym (c c&#x27; : Config) (h : step coyote c = some c&#x27;)
-    (hB : c&#x27;.state = B) : c&#x27;.leftSym = s1</code></pre>
-  </article>
-  <article class="def" id="Solved.run_succ_last">
-    <div class="dh"><code class="nm">WilyCoyote.Solved.run_succ_last</code><span class="kd">proved</span></div>
-    <p>Running `n + 1` steps is running `n` steps and then one more.</p>
-    <pre><code>theorem run_succ_last (n : Nat) (c : Config) :
-    run coyote (n + 1) c = (run coyote n c).bind (step coyote)</code></pre>
   </article>
 </section>
 </main>

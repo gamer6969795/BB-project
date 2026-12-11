@@ -43,12 +43,6 @@
    ],
    "tier": 4
   },
-  "BLeftIsOne": {
-   "tasks": [
-    "WC-072"
-   ],
-   "tier": 1
-  },
   "OnlyAAtLeftEnd": {
    "tasks": [
     "WC-073"

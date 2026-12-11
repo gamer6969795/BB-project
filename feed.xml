@@ -5,15 +5,8 @@
   <link href="https://gamer6969795.github.io/BB-project/"/>
   <link rel="self" href="https://gamer6969795.github.io/BB-project/feed.xml"/>
   <id>https://gamer6969795.github.io/BB-project/feed.xml</id>
-  <updated>2026-12-11T12:00:00Z</updated>
+  <updated>2026-12-11T09:00:00Z</updated>
   <author><name>OpenBeaver</name></author>
-  <entry>
-    <title>Checked: WC-072 In state B, the cell to the left is a 1 (BLeftIsOne) by gamer6969795</title>
-    <link href="https://gamer6969795.github.io/BB-project/#WC-072"/>
-    <id>tag:gamer6969795.github.io,2026:verdict/WC-072/checked</id>
-    <updated>2026-12-11T12:00:00Z</updated>
-    <summary>Prove that whenever the machine is in state B, the cell just left of the head holds a 1. Held at every step to 3 × 10⁹. Hint: the only transition into B is A reading 0, which writes a 1 and moves right. A good first target, and a lemma for WC-073.</summary>
-  </entry>
   <entry>
     <title>The board opens with 7 Lean targets on Wily Coyote</title>
     <link href="https://gamer6969795.github.io/BB-project/"/>

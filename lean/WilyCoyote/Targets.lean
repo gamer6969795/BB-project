@@ -94,9 +94,6 @@ def TwinGoal : Prop := WilyCoyote.TwinGoal
 accepted automatically. -/
 def CoyoteHalts : Prop := Halts coyote
 
-/-- Task WC-072. In state B, the cell to the left of the head is a 1. -/
-def BLeftIsOne : Prop :=
-  ∀ c, Reachable c → c.state = B → c.leftSym = s1
 
 /-- Task WC-073. Only state A ever stands on the leftmost visited cell. So B and C
 never reach the left end, and the left end can never cause a halt. -/
@@ -176,8 +173,8 @@ import other proofs from `WilyCoyote.Proofs`. -/
 def CNeverAtLeftEnd : Prop :=
   ∀ c, Reachable c → c.state = C → c.left ≠ []
 
-/-- Task WC-091. Bridge: with C kept off the left end (and `BLeftIsOne`, already
-proved), only A reaches the left end. -/
+/-- Task WC-091. Bridge: with C kept off the left end (and `bLeftIsOne` in
+Lemmas.lean), only A reaches the left end. -/
 def OnlyAFromCNeverLeft : Prop := CNeverAtLeftEnd → OnlyAAtLeftEnd
 
 /-- Task WC-092. Bridge: if only A visits the left end, the leftmost cell is never 2. -/
