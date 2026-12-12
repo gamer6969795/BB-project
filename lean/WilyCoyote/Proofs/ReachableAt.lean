@@ -306,4 +306,25 @@ theorem post_last_pos : ∀ (n : Nat) (c : Config) (p : Int),
     have hgt : m < t' := by omega
     have hle := hmax t' g' h' ht'n' ht'0 ht'1
     omega
+
+theorem runP_of_at_add : ∀ (a k : Nat) (e c : Config) (q p : Int),
+    At a e q → At (a + k) c p → runP k (e, q) = some (c, p) := by
+  intro a k
+  induction k with
+  | zero =>
+      intro e c q p he hc
+      unfold At at he hc
+      simp at hc
+      rw [he] at hc
+      injection hc with h
+      cases h
+      rfl
+  | succ k ih =>
+      intro e c q p he hc
+      have hc' : At (a + k + 1) c p := by
+        simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using hc
+      rcases at_predecessor (a + k) c p hc' with ⟨d, r, hd, hstep⟩
+      have hrun : runP k (e, q) = some (d, r) := ih e d q r he hd
+      rw [runP_succ_last, hrun]
+      simp [hstep]
 end WilyCoyote.Solved
