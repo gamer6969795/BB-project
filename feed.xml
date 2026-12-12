@@ -29,6 +29,13 @@
     <summary>Prove the halting characterization from its two parts. Start from pre_halt in Basic.lean, which says the step before a halt is B reading 2 with a 0 to its right, or C reading 1 with a 0 to its left. A bridge: it only combines other targets, so no new insight about the machine is needed. Proof files may import other proofs in WilyCoyote.Proofs.</summary>
   </entry>
   <entry>
+    <title>Checked: WC-093 When B reads 2 inside the tape, the next cell is not 0 (BTwoRightNotZero) by opfromthestart</title>
+    <link href="https://gamer6969795.github.io/BB-project/#WC-093"/>
+    <id>tag:gamer6969795.github.io,2026:verdict/WC-093/checked</id>
+    <updated>2026-12-12T12:00:00Z</updated>
+    <summary>Prove that whenever B reads a 2 and is not on the rightmost cell, the cell to its right is not a 0. Held at every step to 3 × 10⁹ (tools/check_targets.c). With WC-094 this settles the halting characterization.</summary>
+  </entry>
+  <entry>
     <title>Checked: WC-092 Bridge: only A at the left end keeps the leftmost cell off 2 (LeftEndFromOnlyA) by opfromthestart</title>
     <link href="https://gamer6969795.github.io/BB-project/#WC-092"/>
     <id>tag:gamer6969795.github.io,2026:verdict/WC-092/checked</id>

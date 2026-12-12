@@ -483,7 +483,7 @@
   {
    "id": "WC-093",
    "area": "Invariants",
-   "status": "conjecture",
+   "status": "checked",
    "tier": 2,
    "deps": [],
    "title": "When B reads 2 inside the tape, the next cell is not 0 (BTwoRightNotZero)",
@@ -494,7 +494,17 @@
    "project": "wily-coyote",
    "proposedBy": "seed",
    "added": "2026-12-11",
-   "critical": true
+   "critical": true,
+   "verdict": {
+    "by": "Lean (automatic)",
+    "date": "2026-12-12",
+    "target": "BTwoRightNotZero",
+    "proof": "lean/WilyCoyote/Proofs/BTwoRightNotZero.lean",
+    "theorem": "WilyCoyote.Solved.BTwoRightNotZero",
+    "solver": "opfromthestart",
+    "pr": 15
+   },
+   "verdictDate": "2026-12-12"
   },
   {
    "id": "WC-094",
