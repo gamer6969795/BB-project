@@ -467,6 +467,29 @@ theorem step_to_C_left (d e : Config)
       rw [← hcfg]
       rfl
 
+theorem c_visit_three_from_entry : ∀ (n : Nat) (d e : Config) (b : Sym) (r : List Sym),
+    At n d 0 → At (n + 1) e 1 → e.state = C → e.head = s2 → e.right = b :: r → b ≠ s0 →
+    ∃ f q, runP 3 (e, 1) = some (f, q) ∧ f.state = A := by
+  intro n d e b r hd he hC hhead hright hb
+  rcases at_predecessor n e 1 he with ⟨d', q, hd', hstep⟩
+  unfold At at hd hd'
+  rw [hd] at hd'
+  injection hd' with hp
+  cases hp
+  have hpred := step_to_C_at_one d e 0 hstep hC rfl
+  have hleft : e.left = s2 :: d.left := step_to_C_left d e hstep hpred.1 hpred.2.1
+  have heq : e = ⟨C, s2 :: d.left, s2, b :: r⟩ := by
+    rcases e with ⟨es, el, ex, er⟩
+    simp at hC hhead hright hleft
+    subst es
+    subst el
+    subst ex
+    subst er
+    rfl
+  subst e
+  refine ⟨⟨A, d.left, s2, s1 :: (if b = s1 then s2 else s1) :: r⟩, 0, ?_, rfl⟩
+  simpa using runP_three_cVisit s2 d.left r b hb 1
+
 theorem last_crossing_safe : ∀ (n : Nat) (c : Config) (p : Int),
     At n c p → 1 ≤ p →
     ∃ m d e, m < n ∧ At m d 0 ∧ At (m + 1) e 1 ∧
