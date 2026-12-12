@@ -44,4 +44,13 @@ theorem not_dangerous_counter_start : ¬ Dangerous [s1, s2, s2] := by
   unfold Dangerous dangerRun
   simp [dangerStep]
 
+
+theorem dangerRun_cons_s1 (w : List Sym) :
+    dangerRun (s1 :: w) = List.foldl dangerStep 1 w := by
+  rfl
+
+theorem dangerRun_cons_s2 (w : List Sym) :
+    dangerRun (s2 :: w) = List.foldl dangerStep 2 w := by
+  rfl
+
 end WilyCoyote.Solved
