@@ -15,6 +15,13 @@
     <summary>Prove that if Wily Coyote never halts and the right end is at least log₂ n − 1 after n steps, then the right end grows without bound. The non-halting hypothesis guarantees a configuration exists at every step.</summary>
   </entry>
   <entry>
+    <title>Checked: WC-099 If #532 halts, so does #531 (EquivalenceBackward) by opfromthestart</title>
+    <link href="https://gamer6969795.github.io/BB-project/#WC-099"/>
+    <id>tag:gamer6969795.github.io,2026:verdict/WC-099/checked</id>
+    <updated>2026-12-12T12:00:00Z</updated>
+    <summary>Prove the other direction of the equivalence. Together with WC-098 this settles WC-006.</summary>
+  </entry>
+  <entry>
     <title>Checked: WC-096 Bridge: the halting characterization plus the heart of the problem give the goal (GoalFromParts) by opfromthestart</title>
     <link href="https://gamer6969795.github.io/BB-project/#WC-096"/>
     <id>tag:gamer6969795.github.io,2026:verdict/WC-096/checked</id>

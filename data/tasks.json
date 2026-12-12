@@ -618,7 +618,7 @@
   {
    "id": "WC-099",
    "area": "Twin machine",
-   "status": "open",
+   "status": "checked",
    "tier": 2,
    "deps": [],
    "title": "If #532 halts, so does #531 (EquivalenceBackward)",
@@ -628,7 +628,17 @@
    "checker": "Automatic: a theorem WilyCoyote.Solved.EquivalenceBackward with exactly the type WilyCoyote.Targets.EquivalenceBackward, standard axioms only. Merged and recorded with no human step.",
    "project": "wily-coyote",
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "verdict": {
+    "by": "Lean (automatic)",
+    "date": "2026-12-12",
+    "target": "EquivalenceBackward",
+    "proof": "lean/WilyCoyote/Proofs/EquivalenceBackward.lean",
+    "theorem": "WilyCoyote.Solved.EquivalenceBackward",
+    "solver": "opfromthestart",
+    "pr": 18
+   },
+   "verdictDate": "2026-12-12"
   },
   {
    "id": "WC-100",
