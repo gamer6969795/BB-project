@@ -177,4 +177,42 @@ theorem exists_zero_to_one : ∀ (n : Nat) (c : Config) (p : Int),
       · have hq1 : 1 ≤ q := by omega
         rcases ih d q hd hq1 with ⟨m, e, f, hm, he, hef⟩
         exact ⟨m, e, f, by omega, he, hef⟩
+
+theorem exists_max_crossing : ∀ N,
+    (∃ m d e, m < N ∧ At m d 0 ∧ At (m + 1) e 1) →
+    ∃ m d e, m < N ∧ At m d 0 ∧ At (m + 1) e 1 ∧
+      ∀ m' d' e', m' < N → At m' d' 0 → At (m' + 1) e' 1 → m' ≤ m := by
+  intro N
+  induction N with
+  | zero =>
+      intro h
+      rcases h with ⟨m, d, e, hm, hd, he⟩
+      omega
+  | succ N ih =>
+      intro h
+      by_cases hlast : ∃ d e, At N d 0 ∧ At (N + 1) e 1
+      · rcases hlast with ⟨d, e, hd, he⟩
+        refine ⟨N, d, e, by omega, hd, he, ?_⟩
+        intro m' d' e' hm' hd' he'
+        omega
+      · have hsmall : ∃ m d e, m < N ∧ At m d 0 ∧ At (m + 1) e 1 := by
+          rcases h with ⟨m, d, e, hm, hd, he⟩
+          refine ⟨m, d, e, ?_, hd, he⟩
+          by_cases hmN : m < N
+          · exact hmN
+          · exfalso
+            have hmEq : m = N := by omega
+            subst m
+            exact hlast ⟨d, e, hd, he⟩
+        rcases ih hsmall with ⟨m, d, e, hm, hd, he, hmax⟩
+        refine ⟨m, d, e, by omega, hd, he, ?_⟩
+        intro m' d' e' hm' hd' he'
+        have hm'N : m' < N := by
+          by_cases hm'N : m' < N
+          · exact hm'N
+          · exfalso
+            have hm'eq : m' = N := by omega
+            subst m'
+            exact hlast ⟨d', e', hd', he'⟩
+        exact hmax m' d' e' hm'N hd' he'
 end WilyCoyote.Solved
