@@ -118,4 +118,20 @@ theorem runP_frame_aux_pub :
               exact ⟨c, p, hall, rfl, rfl⟩
 
 
+theorem stepP_frame_skeleton (c c' : Config) (p p' : Int) (l : List Sym)
+    (h : stepP (c, p) = some (c', p')) :
+    ∃ l' x', stepP (⟨c.state, l, c.head, c.right⟩, p) =
+      some (⟨c'.state, l', x', c'.right⟩, p') := by
+  rcases c with ⟨s, l0, x, r⟩
+  rcases c' with ⟨s', l1, x', r'⟩
+  cases s <;> cases x <;> cases l0 <;> cases r <;>
+    simp [stepP, coyote, move] at h ⊢
+  all_goals
+    rcases h with ⟨h1, hp'eq⟩
+    rcases h1 with ⟨hs, hl, hx, hr⟩
+    subst s'
+    subst r'
+    subst p'
+    cases l <;> simp [stepP, coyote, move]
+
 end WilyCoyote.Solved
