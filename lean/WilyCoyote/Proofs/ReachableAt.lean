@@ -689,6 +689,12 @@ theorem at_twelve_init : At 12 ⟨A, [], s0, [s2, s1, s1, s2, s2]⟩ (-2) := by
     simp [stepP, coyote, move]
   simpa using at_step_forward 11 ⟨A, [], s1, [s1, s1, s2, s2]⟩ (-1) ⟨A, [], s0, [s2, s1, s1, s2, s2]⟩ (-2) h11 hs
 
+theorem at_thirteen_init : At 13 ⟨B, [s1], s2, [s1, s1, s2, s2]⟩ (-1) := by
+  have h12 := at_twelve_init
+  have hs : stepP (⟨A, [], s0, [s2, s1, s1, s2, s2]⟩, -2) = some (⟨B, [s1], s2, [s1, s1, s2, s2]⟩, -1) := by
+    simp [stepP, coyote, move]
+  simpa using at_step_forward 12 ⟨A, [], s0, [s2, s1, s1, s2, s2]⟩ (-2) ⟨B, [s1], s2, [s1, s1, s2, s2]⟩ (-1) h12 hs
+
 theorem last_crossing_safe : ∀ (n : Nat) (c : Config) (p : Int),
     At n c p → 1 ≤ p →
     ∃ m d e, m < n ∧ At m d 0 ∧ At (m + 1) e 1 ∧
