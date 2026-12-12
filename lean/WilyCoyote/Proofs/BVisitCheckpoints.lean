@@ -81,4 +81,31 @@ theorem dangerous_21_transfer (u : List Sym) (hu : u ≠ []) :
       | s0 => simp [dangerStep]
       | s1 => simp [dangerStep]
       | s2 => simp [dangerStep]
+theorem no_target_b11_short (u : List Sym) (p0 : Int) : ∀ k c p,
+    k < 3 → runP k (⟨B, [], s1, s1 :: u⟩, p0) = some (c, p) →
+    ¬ (c.state = B ∧ c.right = [] ∧ c.head = s2) := by
+  intro k c p hk h ht
+  have hk' : k = 0 ∨ k = 1 ∨ k = 2 := by omega
+  rcases hk' with rfl | rfl | rfl <;>
+    simp [runP, stepP, coyote, move] at h <;>
+    rcases h with ⟨rfl, rfl⟩ <;> simp at ht
+
+theorem no_target_b12_short (u : List Sym) (p0 : Int) : ∀ k c p,
+    k < 3 → runP k (⟨B, [], s1, s2 :: u⟩, p0) = some (c, p) →
+    ¬ (c.state = B ∧ c.right = [] ∧ c.head = s2) := by
+  intro k c p hk h ht
+  have hk' : k = 0 ∨ k = 1 ∨ k = 2 := by omega
+  rcases hk' with rfl | rfl | rfl <;>
+    simp [runP, stepP, coyote, move] at h <;>
+    rcases h with ⟨rfl, rfl⟩ <;> simp at ht
+
+theorem no_target_b21_short (u : List Sym) (p0 : Int) : ∀ k c p,
+    k < 4 → runP k (⟨B, [], s2, s1 :: u⟩, p0) = some (c, p) →
+    ¬ (c.state = B ∧ c.right = [] ∧ c.head = s2) := by
+  intro k c p hk h ht
+  have hk' : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 := by omega
+  rcases hk' with rfl | rfl | rfl | rfl <;>
+    simp [runP, stepP, coyote, move] at h <;>
+    rcases h with ⟨rfl, rfl⟩ <;> simp at ht
+
 end WilyCoyote.Solved
