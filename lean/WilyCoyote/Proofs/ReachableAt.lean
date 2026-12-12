@@ -494,6 +494,10 @@ theorem not_dangerous_s1s2s2 : ¬ Dangerous [s1, s2, s2] := by
   unfold Dangerous dangerRun
   simp [dangerStep]
 
+theorem rightSym_cons (s : St) (l : List Sym) (x b : Sym) (t : List Sym) :
+    (⟨s, l, x, b :: t⟩ : Config).rightSym = b := by
+  rfl
+
 theorem last_crossing_safe : ∀ (n : Nat) (c : Config) (p : Int),
     At n c p → 1 ≤ p →
     ∃ m d e, m < n ∧ At m d 0 ∧ At (m + 1) e 1 ∧
