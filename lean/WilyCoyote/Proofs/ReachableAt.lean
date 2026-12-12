@@ -558,6 +558,10 @@ theorem c_entry_left_take2 (n : Nat) (d e : Config)
       subst b
       simp
 
+theorem rightSym_nil (s : St) (l : List Sym) (x : Sym) :
+    (⟨s, l, x, []⟩ : Config).rightSym = s0 := by
+  rfl
+
 theorem last_crossing_safe : ∀ (n : Nat) (c : Config) (p : Int),
     At n c p → 1 ≤ p →
     ∃ m d e, m < n ∧ At m d 0 ∧ At (m + 1) e 1 ∧
