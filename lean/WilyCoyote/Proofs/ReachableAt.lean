@@ -335,4 +335,30 @@ theorem at_unique : ∀ n c p c' p', At n c p → At n c' p' → c = c' ∧ p = 
   injection h' with hp
   cases hp
   exact ⟨rfl, rfl⟩
+
+theorem at_add : ∀ (a k : Nat) (c d : Config) (q p : Int),
+    At a c q → runP k (c, q) = some (d, p) → At (a + k) d p := by
+  intro a k
+  induction k with
+  | zero =>
+      intro c d q p hc hrun
+      simp [runP] at hrun
+      rcases hrun with ⟨rfl, rfl⟩
+      simpa using hc
+  | succ k ih =>
+      intro c d q p hc hrun
+      rw [runP_succ_last] at hrun
+      cases hmid : runP k (c, q) with
+      | none => simp [hmid] at hrun
+      | some b =>
+          rcases b with ⟨e, r⟩
+          simp only [hmid, Option.bind_some] at hrun
+          cases hstep : stepP (e, r) with
+          | none => simp [hstep] at hrun
+          | some b =>
+              rcases b with ⟨d', p'⟩
+              rw [hstep] at hrun
+              injection hrun with hp
+              cases hp
+              exact at_step_forward (a + k) e r d p (ih c e q r hc hmid) hstep
 end WilyCoyote.Solved
