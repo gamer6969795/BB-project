@@ -8,6 +8,13 @@
   <updated>2026-12-12T12:00:00Z</updated>
   <author><name>OpenBeaver</name></author>
   <entry>
+    <title>Checked: WC-100 Bridge: never halting plus the log lower bound give endless growth (GrowsFromParts) by opfromthestart</title>
+    <link href="https://gamer6969795.github.io/BB-project/#WC-100"/>
+    <id>tag:gamer6969795.github.io,2026:verdict/WC-100/checked</id>
+    <updated>2026-12-12T12:00:00Z</updated>
+    <summary>Prove that if Wily Coyote never halts and the right end is at least log₂ n − 1 after n steps, then the right end grows without bound. The non-halting hypothesis guarantees a configuration exists at every step.</summary>
+  </entry>
+  <entry>
     <title>Checked: WC-096 Bridge: the halting characterization plus the heart of the problem give the goal (GoalFromParts) by opfromthestart</title>
     <link href="https://gamer6969795.github.io/BB-project/#WC-096"/>
     <id>tag:gamer6969795.github.io,2026:verdict/WC-096/checked</id>
@@ -22,11 +29,25 @@
     <summary>Prove the halting characterization from its two parts. Start from pre_halt in Basic.lean, which says the step before a halt is B reading 2 with a 0 to its right, or C reading 1 with a 0 to its left. A bridge: it only combines other targets, so no new insight about the machine is needed. Proof files may import other proofs in WilyCoyote.Proofs.</summary>
   </entry>
   <entry>
+    <title>Checked: WC-092 Bridge: only A at the left end keeps the leftmost cell off 2 (LeftEndFromOnlyA) by opfromthestart</title>
+    <link href="https://gamer6969795.github.io/BB-project/#WC-092"/>
+    <id>tag:gamer6969795.github.io,2026:verdict/WC-092/checked</id>
+    <updated>2026-12-12T12:00:00Z</updated>
+    <summary>Prove that if only A ever stands on the leftmost cell, the leftmost cell is never 2. Induction on the run: the leftmost cell changes only when the head is on it, and A on 1 writes 2 but then steps left onto a fresh cell.</summary>
+  </entry>
+  <entry>
     <title>Checked: WC-091 Bridge: C kept off the left end gives OnlyAAtLeftEnd (OnlyAFromCNeverLeft) by opfromthestart</title>
     <link href="https://gamer6969795.github.io/BB-project/#WC-091"/>
     <id>tag:gamer6969795.github.io,2026:verdict/WC-091/checked</id>
     <updated>2026-12-12T12:00:00Z</updated>
     <summary>Prove that if C never stands on the leftmost cell, only A does. B is excluded by bLeftIsOne, already proved in Lemmas.lean. A bridge: it only combines other targets, so no new insight about the machine is needed. Proof files may import other proofs in WilyCoyote.Proofs.</summary>
+  </entry>
+  <entry>
+    <title>Checked: WC-090 State C never stands on the leftmost cell (CNeverAtLeftEnd) by opfromthestart</title>
+    <link href="https://gamer6969795.github.io/BB-project/#WC-090"/>
+    <id>tag:gamer6969795.github.io,2026:verdict/WC-090/checked</id>
+    <updated>2026-12-12T12:00:00Z</updated>
+    <summary>Prove that in state C the head always has a visited cell to its left. Held at every step to 3 × 10⁹ (tools/check_targets.c). With WC-091 this settles WC-073.</summary>
   </entry>
   <entry>
     <title>Checked: WC-078 Sweeping left across (2 1)ᵏ or (1 2)ᵏ takes 2k steps (ShiftSweepLeft) by opfromthestart</title>
@@ -48,6 +69,13 @@
     <id>tag:gamer6969795.github.io,2026:verdict/WC-075/checked</id>
     <updated>2026-12-12T12:00:00Z</updated>
     <summary>Prove that whenever state C reads a 1, the cell just left of the head is a 2 and the one beyond it is a 1. Held at every step to 3 × 10⁹. This is a stronger form of WC-034 (CRunsShort), which follows from it in a few lines; stronger invariants are often easier to prove by induction. Submit both proofs in one pull request to settle both tasks. The easy route: the only ways into C are from B reading 2 or from C reading 1 (enterC in Lemmas.lean). From B, enterC_fromB plus bLeftIsOne give 2, 1 to the left; from C reading 1, cStep_fromOne shows C next reads a 2, not a 1.</summary>
+  </entry>
+  <entry>
+    <title>Checked: WC-074 The leftmost cell is never a 2 (LeftEndNeverTwo) by opfromthestart</title>
+    <link href="https://gamer6969795.github.io/BB-project/#WC-074"/>
+    <id>tag:gamer6969795.github.io,2026:verdict/WC-074/checked</id>
+    <updated>2026-12-12T12:00:00Z</updated>
+    <summary>Prove that the leftmost visited cell never holds a 2. It is a 1, except for the moment right after the tape grows left, when it is a fresh 0. Held at every step to 3 × 10⁹. Only A visits the left end (WC-073): A on 1 writes 2 but then moves left onto a fresh cell, which A turns into a 1.</summary>
   </entry>
   <entry>
     <title>Checked: WC-073 Only state A ever stands on the leftmost cell (OnlyAAtLeftEnd) by opfromthestart</title>

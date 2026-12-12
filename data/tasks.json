@@ -199,7 +199,7 @@
   {
    "id": "WC-074",
    "area": "Left end",
-   "status": "conjecture",
+   "status": "checked",
    "tier": 2,
    "deps": [
     "WC-073",
@@ -212,7 +212,17 @@
    "checker": "Automatic: a theorem WilyCoyote.Solved.LeftEndNeverTwo with exactly the type WilyCoyote.Targets.LeftEndNeverTwo, standard axioms only. Merged and recorded with no human step.",
    "project": "wily-coyote",
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "verdict": {
+    "by": "Lean (automatic)",
+    "date": "2026-12-12",
+    "target": "LeftEndNeverTwo",
+    "proof": "lean/WilyCoyote/Proofs/LeftEndNeverTwo.lean",
+    "theorem": "WilyCoyote.Solved.LeftEndNeverTwo",
+    "solver": "opfromthestart",
+    "pr": 11
+   },
+   "verdictDate": "2026-12-12"
   },
   {
    "id": "WC-075",
@@ -394,7 +404,7 @@
   {
    "id": "WC-090",
    "area": "Left end",
-   "status": "conjecture",
+   "status": "checked",
    "tier": 2,
    "deps": [],
    "title": "State C never stands on the leftmost cell (CNeverAtLeftEnd)",
@@ -404,7 +414,17 @@
    "checker": "Automatic: a theorem WilyCoyote.Solved.CNeverAtLeftEnd with exactly the type WilyCoyote.Targets.CNeverAtLeftEnd, standard axioms only. Merged and recorded with no human step.",
    "project": "wily-coyote",
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "verdict": {
+    "by": "Lean (automatic)",
+    "date": "2026-12-12",
+    "target": "CNeverAtLeftEnd",
+    "proof": "lean/WilyCoyote/Proofs/CNeverAtLeftEnd.lean",
+    "theorem": "WilyCoyote.Solved.CNeverAtLeftEnd",
+    "solver": "opfromthestart",
+    "pr": 12
+   },
+   "verdictDate": "2026-12-12"
   },
   {
    "id": "WC-091",
@@ -436,7 +456,7 @@
   {
    "id": "WC-092",
    "area": "Bridges",
-   "status": "open",
+   "status": "checked",
    "tier": 2,
    "deps": [
     "WC-073"
@@ -448,7 +468,17 @@
    "checker": "Automatic: a theorem WilyCoyote.Solved.LeftEndFromOnlyA with exactly the type WilyCoyote.Targets.LeftEndFromOnlyA, standard axioms only. Merged and recorded with no human step.",
    "project": "wily-coyote",
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "verdict": {
+    "by": "Lean (automatic)",
+    "date": "2026-12-12",
+    "target": "LeftEndFromOnlyA",
+    "proof": "lean/WilyCoyote/Proofs/LeftEndFromOnlyA.lean",
+    "theorem": "WilyCoyote.Solved.LeftEndFromOnlyA",
+    "solver": "opfromthestart",
+    "pr": 14
+   },
+   "verdictDate": "2026-12-12"
   },
   {
    "id": "WC-093",
@@ -573,7 +603,7 @@
   {
    "id": "WC-100",
    "area": "Bridges",
-   "status": "open",
+   "status": "checked",
    "tier": 2,
    "deps": [
     "WC-069",
@@ -586,7 +616,17 @@
    "checker": "Automatic: a theorem WilyCoyote.Solved.GrowsFromParts with exactly the type WilyCoyote.Targets.GrowsFromParts, standard axioms only. Merged and recorded with no human step.",
    "project": "wily-coyote",
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "verdict": {
+    "by": "Lean (automatic)",
+    "date": "2026-12-12",
+    "target": "GrowsFromParts",
+    "proof": "lean/WilyCoyote/Proofs/GrowsFromParts.lean",
+    "theorem": "WilyCoyote.Solved.GrowsFromParts",
+    "solver": "opfromthestart",
+    "pr": 13
+   },
+   "verdictDate": "2026-12-12"
   }
  ]
 }
