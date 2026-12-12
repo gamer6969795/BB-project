@@ -181,3 +181,38 @@ theorem rightZero_reachable (hshort : Targets.CRunsShort) :
           simp only [hk, Option.bind_some] at h
           exact rightZero_step hshort d c k hk h (ih d hk)
 
+theorem runP_reachable : ∀ n (c d : Config) (p p' : Int),
+    runP n (c, p) = some (d, p') → run coyote n c = some d := by
+  intro n
+  induction n with
+  | zero =>
+      intro c d p p' h
+      simp [runP] at h
+      rcases h with ⟨h1, h2⟩
+      subst d
+      rfl
+  | succ k ih =>
+      intro c d p p' h
+      rw [runP_succ_last] at h
+      rw [run_succ_last]
+      cases hk : runP k (c, p) with
+      | none => simp [hk] at h
+      | some b =>
+          rcases b with ⟨e, pe⟩
+          simp only [hk, Option.bind_some] at h
+          have hrun := ih c e p pe hk
+          simp [hrun]
+          have hs : step coyote e = some d := by
+            cases hs : step coyote e with
+            | none =>
+                  simp [stepP, hs] at h
+                  rcases h with ⟨a, ha, hm, hd⟩
+                  rw [step, ha] at hs
+                  cases hs
+            | some r =>
+                simp [stepP, hs] at h
+                rcases h with ⟨a, ha, hm, hd⟩
+                rw [step, ha] at hs
+                injection hs with hsr
+                exact congrArg some (hsr.symm.trans hm)
+          rw [hs]
