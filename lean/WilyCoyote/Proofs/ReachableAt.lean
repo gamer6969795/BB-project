@@ -327,4 +327,12 @@ theorem runP_of_at_add : ∀ (a k : Nat) (e c : Config) (q p : Int),
       have hrun : runP k (e, q) = some (d, r) := ih e d q r he hd
       rw [runP_succ_last, hrun]
       simp [hstep]
+
+theorem at_unique : ∀ n c p c' p', At n c p → At n c' p' → c = c' ∧ p = p' := by
+  intro n c p c' p' h h'
+  unfold At at h h'
+  rw [h] at h'
+  injection h' with hp
+  cases hp
+  exact ⟨rfl, rfl⟩
 end WilyCoyote.Solved
