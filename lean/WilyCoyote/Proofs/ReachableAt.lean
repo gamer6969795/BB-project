@@ -743,6 +743,65 @@ theorem c_visit_no_B_at_one : ∀ (n : Nat) (d e : Config) (b : Sym) (r : List S
     | s1 => simp [runP, stepP, coyote, move] at hrun
     | s2 => simp [runP, stepP, coyote, move] at hrun
 
+theorem c_visit_three_zero : ∀ (n : Nat) (d e : Config) (b : Sym) (r : List Sym),
+    At n d 0 → At (n + 1) e 1 → e.state = C → e.head = s2 → e.right = b :: r → b ≠ s0 →
+    ∃ f, runP 3 (e, 1) = some (f, 0) ∧ f.state = A := by
+  intro n d e b r hd he hC hhead hright hb
+  rcases c_visit_three_from_entry n d e b r hd he hC hhead hright hb with ⟨f, q, hrun, hf⟩
+  have hrun' : runP 3 (e, 1) = some (f, 0) := by
+    rcases at_predecessor n e 1 he with ⟨d', q0, hd', hstep⟩
+    unfold At at hd hd'
+    rw [hd] at hd'
+    injection hd' with hp
+    cases hp
+    have hpred := step_to_C_at_one d e 0 hstep hC rfl
+    have hleft : e.left = s2 :: d.left := step_to_C_left d e hstep hpred.1 hpred.2.1
+    have heq : e = ⟨C, s2 :: d.left, s2, b :: r⟩ := by
+      rcases e with ⟨es, el, ex, er⟩
+      simp at hC hhead hright hleft
+      subst es
+      subst el
+      subst ex
+      subst er
+      rfl
+    subst e
+    rw [hrun]
+    have hexp := runP_three_cVisit s2 d.left r b hb 1
+    rw [hexp] at hrun
+    injection hrun with hq
+    cases hq
+    rfl
+  exact ⟨f, hrun', hf⟩
+
+theorem c_entry_nonzero_right_late : ∀ (n : Nat) (d e : Config),
+    At n d 0 → At (n + 1) e 1 → e.state = C → e.right ≠ [] → 6 ≤ n + 1 := by
+  intro n d e hd he hC hne
+  by_cases h6 : 6 ≤ n + 1
+  · exact h6
+  · exfalso
+    have hn : n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 := by omega
+    rcases hn with rfl | rfl | rfl | rfl | rfl
+    · have hu := at_unique 1 e 1 ⟨B, [s1], s0, []⟩ 1 he at_one_init
+      rcases hu with ⟨heq, hpq⟩
+      cases heq
+      simp at hC
+    · have hu := at_unique 2 e 1 ⟨A, [], s1, [s2]⟩ 0 he at_two_init
+      rcases hu with ⟨heq, hpq⟩
+      cases heq
+      simp at hC
+    · have hu := at_unique 3 e 1 ⟨A, [], s0, [s2, s2]⟩ (-1) he at_three_init
+      rcases hu with ⟨heq, hpq⟩
+      cases heq
+      simp at hC
+    · have hu := at_unique 4 e 1 ⟨B, [s1], s2, [s2]⟩ 0 he at_four_init
+      rcases hu with ⟨heq, hpq⟩
+      cases heq
+      simp at hC
+    · have hu := at_unique 5 e 1 ⟨C, [s2, s1], s2, []⟩ 1 he at_five_init
+      rcases hu with ⟨heq, hpq⟩
+      cases heq
+      simp at hne
+
 theorem last_crossing_safe : ∀ (n : Nat) (c : Config) (p : Int),
     At n c p → 1 ≤ p →
     ∃ m d e, m < n ∧ At m d 0 ∧ At (m + 1) e 1 ∧
