@@ -92,6 +92,13 @@
     <summary>Prove that whenever the head is on the leftmost visited cell, the state is A. So B and C never reach the left end, and the left end can never cause a halt. Held at every step to 3 × 10⁹. B is excluded by bLeftIsOne in Lemmas.lean (its left neighbour is a 1, not blank); for C, show it always has a 1 or 2 to its left.</summary>
   </entry>
   <entry>
+    <title>Checked: WC-063 Halting can only happen via B reading 2 at the right end (HaltOnlyAtRightEnd) by opfromthestart</title>
+    <link href="https://gamer6969795.github.io/BB-project/#WC-063"/>
+    <id>tag:gamer6969795.github.io,2026:verdict/WC-063/checked</id>
+    <updated>2026-12-12T12:00:00Z</updated>
+    <summary>The only halting transition is C reading 0. Prove the machine can only ever reach it from state B reading a 2 on the rightmost visited cell. Lean already proves the step before a halt takes one of two forms (pre_halt in Basic.lean); this rules out the other, C reading 1 with a 0 to its left, which follows from WC-034. Held at every step to 3 × 10⁹.</summary>
+  </entry>
+  <entry>
     <title>Checked: WC-034 State C never lasts more than 2 steps (CRunsShort) by opfromthestart</title>
     <link href="https://gamer6969795.github.io/BB-project/#WC-034"/>
     <id>tag:gamer6969795.github.io,2026:verdict/WC-034/checked</id>

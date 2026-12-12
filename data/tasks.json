@@ -74,7 +74,7 @@
   {
    "id": "WC-063",
    "area": "Halting",
-   "status": "conjecture",
+   "status": "checked",
    "tier": 2,
    "critical": true,
    "deps": [
@@ -92,7 +92,17 @@
    "checker": "Automatic: a theorem WilyCoyote.Solved.HaltOnlyAtRightEnd with exactly the type WilyCoyote.Targets.HaltOnlyAtRightEnd, standard axioms only. Merged and recorded with no human step.",
    "project": "wily-coyote",
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "verdict": {
+    "by": "Lean (automatic)",
+    "date": "2026-12-12",
+    "target": "HaltOnlyAtRightEnd",
+    "proof": "lean/WilyCoyote/Proofs/HaltOnlyAtRightEnd.lean",
+    "theorem": "WilyCoyote.Solved.HaltOnlyAtRightEnd",
+    "solver": "opfromthestart",
+    "pr": 16
+   },
+   "verdictDate": "2026-12-12"
   },
   {
    "id": "WC-069",
