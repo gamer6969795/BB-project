@@ -255,7 +255,7 @@
   {
    "id": "WC-078",
    "area": "Shift rules",
-   "status": "open",
+   "status": "checked",
    "tier": 1,
    "deps": [],
    "title": "Sweeping left across (2 1)ᵏ or (1 2)ᵏ takes 2k steps (ShiftSweepLeft)",
@@ -265,7 +265,17 @@
    "checker": "Automatic: a theorem WilyCoyote.Solved.ShiftSweepLeft with exactly the type WilyCoyote.Targets.ShiftSweepLeft, standard axioms only. Merged and recorded with no human step.",
    "project": "wily-coyote",
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "verdict": {
+    "by": "Lean (automatic)",
+    "date": "2026-12-12",
+    "target": "ShiftSweepLeft",
+    "proof": "lean/WilyCoyote/Proofs/ShiftSweepLeft.lean",
+    "theorem": "WilyCoyote.Solved.ShiftSweepLeft",
+    "solver": "opfromthestart",
+    "pr": 4
+   },
+   "verdictDate": "2026-12-12"
   },
   {
    "id": "WC-079",

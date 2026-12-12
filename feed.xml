@@ -8,6 +8,13 @@
   <updated>2026-12-12T12:00:00Z</updated>
   <author><name>OpenBeaver</name></author>
   <entry>
+    <title>Checked: WC-078 Sweeping left across (2 1)ᵏ or (1 2)ᵏ takes 2k steps (ShiftSweepLeft) by opfromthestart</title>
+    <link href="https://gamer6969795.github.io/BB-project/#WC-078"/>
+    <id>tag:gamer6969795.github.io,2026:verdict/WC-078/checked</id>
+    <updated>2026-12-12T12:00:00Z</updated>
+    <summary>Prove the shift rule: state A reading 1 with (2 1)ᵏ to its left reaches the far side in exactly 2k steps, swapping every 1 and 2 it passes, and the same from A reading 2 with (1 2)ᵏ to its left. True for any surrounding tape. Induction on k. The k = 1 case is already proved (sweep_one_cell in Lemmas.lean).</summary>
+  </entry>
+  <entry>
     <title>Checked: WC-077 Walking right across (2 1)ᵏ takes exactly 4k steps (ShiftWalkRight) by opfromthestart</title>
     <link href="https://gamer6969795.github.io/BB-project/#WC-077"/>
     <id>tag:gamer6969795.github.io,2026:verdict/WC-077/checked</id>
