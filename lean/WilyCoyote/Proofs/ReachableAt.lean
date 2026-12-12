@@ -892,6 +892,28 @@ theorem target_pos_of_at : ∀ n c p, At n c p → 1 ≤ n → c.right = [] → 
   simp at hi
   exact hi
 
+theorem runP_add : ∀ (a k : Nat) (s0 : Config × Int) (e : Config) (q : Int) (c : Config) (p : Int),
+    runP a s0 = some (e, q) → runP k (e, q) = some (c, p) → runP (a + k) s0 = some (c, p) := by
+  intro a k
+  induction k with
+  | zero =>
+      intro s0 e q c p h0 hk
+      simp [runP] at hk
+      rcases hk with ⟨rfl, rfl⟩
+      simpa using h0
+  | succ k ih =>
+      intro s0 e q c p h0 hk
+      rw [runP_succ_last] at hk
+      cases hprev : runP k (e, q) with
+      | none => simp [hprev] at hk
+      | some b =>
+          rcases b with ⟨d, r⟩
+          simp only [hprev, Option.bind_some] at hk
+          have hpre := ih s0 e q d r h0 hprev
+          rw [Nat.add_succ]
+          rw [runP_succ_last, hpre]
+          simp [hk]
+
 theorem last_crossing_safe : ∀ (n : Nat) (c : Config) (p : Int),
     At n c p → 1 ≤ p →
     ∃ m d e, m < n ∧ At m d 0 ∧ At (m + 1) e 1 ∧
