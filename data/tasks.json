@@ -828,10 +828,11 @@
    "tier": 4,
    "deps": [
     "WC-114",
-    "WC-115"
+    "WC-115",
+    "WC-118"
    ],
    "title": "The core, about words only: no word of the counter is dangerous (CounterSafe)",
-   "body": "Prove that no word in Counter is accepted by the 4-state danger automaton. This is the whole open problem with the machine stripped away: only words, the Tick step and a small automaton. Held for the first 22,359 counter words (to 3 × 10⁹ machine steps). Useful facts: the automaton reads the same backwards, so a word ending in 2 2 or 2 1 1 is never dangerous, and 87% of counter words end that way; a tick only rewrites the cells its B-visit reaches, and only 29 of 44,718 visits came within 2 cells of the right end.",
+   "body": "Prove that no word in Counter is accepted by the 4-state danger automaton. This is the whole open problem with the machine stripped away: only words, the Tick step and a small automaton. Held for the first 22,359 counter words (to 3 × 10⁹ machine steps). Useful facts: the automaton reads the same backwards, so a word ending in 2 2 or 2 1 1 is never dangerous, and 87% of counter words end that way; a tick only rewrites the cells its B-visit reaches, and only 29 of 44,718 visits came within 2 cells of the right end. Reduced: CounterSafe follows from DeepTicksSafe (WC-118) by counterSafe_of_deep in Lemmas.lean, so WC-118 is now the core.",
    "target": "CounterSafe",
    "deliver": "lean/WilyCoyote/Proofs/CounterSafe.lean",
    "checker": "Automatic: a theorem WilyCoyote.Solved.CounterSafe with exactly the type WilyCoyote.Targets.CounterSafe, standard axioms only. Merged and recorded with no human step.",
@@ -890,6 +891,54 @@
    "project": "wily-coyote",
    "proposedBy": "seed",
    "added": "2026-12-12"
+  },
+  {
+   "id": "WC-116",
+   "area": "Counter",
+   "status": "open",
+   "tier": 2,
+   "deps": [],
+   "title": "The danger automaton reads the same backwards (DangerReverse)",
+   "body": "Prove that a word is dangerous exactly when its reverse is. This is why the right end of a word settles it: the endings 2 2 and 2 1 1 kill danger (killingTails in Lemmas.lean). Checked for all 265,720 words over 0, 1, 2 up to length 11.",
+   "target": "DangerReverse",
+   "deliver": "lean/WilyCoyote/Proofs/DangerReverse.lean",
+   "checker": "Automatic: a theorem WilyCoyote.Solved.DangerReverse with exactly the type WilyCoyote.Targets.DangerReverse, standard axioms only. Merged and recorded with no human step.",
+   "project": "wily-coyote",
+   "proposedBy": "seed",
+   "added": "2026-12-12",
+   "critical": false
+  },
+  {
+   "id": "WC-117",
+   "area": "Counter",
+   "status": "open",
+   "tier": 2,
+   "deps": [],
+   "title": "Frame lemma on the right: a run that never reaches the last cell ignores what follows (RunFrameRight)",
+   "body": "Prove that if a run started at cell 1 on the word x :: r never stands on the word's last cell, then the same run on x :: (r ++ t) ends in the same state with t appended to the right. The mirror of RunFrame (WC-105). It says a tick leaves the far end of the word alone. Checked by 210,419 random step comparisons in the exact Lean model.",
+   "target": "RunFrameRight",
+   "deliver": "lean/WilyCoyote/Proofs/RunFrameRight.lean",
+   "checker": "Automatic: a theorem WilyCoyote.Solved.RunFrameRight with exactly the type WilyCoyote.Targets.RunFrameRight, standard axioms only. Merged and recorded with no human step.",
+   "project": "wily-coyote",
+   "proposedBy": "seed",
+   "added": "2026-12-12",
+   "critical": false
+  },
+  {
+   "id": "WC-118",
+   "area": "Counter",
+   "status": "open",
+   "tier": 4,
+   "deps": [],
+   "title": "Deep ticks stay safe (DeepTicksSafe)",
+   "body": "Prove that when a tick of the counter rewrites every killing tail of its word, the new word is still not dangerous. Every other tick keeps a killing tail and is safe for free, so this is all CounterSafe needs (counterSafe_of_deep in Lemmas.lean). Deep ticks are rare: 22 of the first 22,357 ticks to 3 × 10⁹ steps, the last at step 244,500,243. A tick never rewrote more than 16 cells from the right end. Good routes: show deep ticks only happen to words of a special shape, then check the new word directly.",
+   "target": "DeepTicksSafe",
+   "deliver": "lean/WilyCoyote/Proofs/DeepTicksSafe.lean",
+   "checker": "Automatic: a theorem WilyCoyote.Solved.DeepTicksSafe with exactly the type WilyCoyote.Targets.DeepTicksSafe, standard axioms only. Merged and recorded with no human step.",
+   "project": "wily-coyote",
+   "proposedBy": "seed",
+   "added": "2026-12-12",
+   "critical": true
   }
  ]
 }

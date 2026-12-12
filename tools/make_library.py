@@ -30,11 +30,11 @@ SECTIONS = [
   ("The questions", "Statement.lean", "The statements the whole project is about. They are fixed: CI refuses any change.",
    ["Goal", "TwinGoal", "Equivalence"]),
   ("Words used by the targets", "Targets.lean", "Definitions the target statements use: reaching a configuration, tracking the head's cell number, the repeating blocks of the Coyote side, and the Roadrunner counter (its danger automaton, its visits and its tick).",
-   ["Reachable", "stepP", "runP", "At", "Config.width", "Config.hiCell", "twoOne", "oneTwo", "dangerStep", "dangerRun", "Dangerous", "flipSym", "BVisit", "cStep", "Tick", "Counter"]),
+   ["Reachable", "stepP", "runP", "At", "Config.width", "Config.hiCell", "twoOne", "oneTwo", "dangerStep", "dangerRun", "Dangerous", "flipSym", "BVisit", "cStep", "Tick", "Counter", "Kills"]),
   ("Proved: basics", "Basic.lean", "General facts about running the machine.",
    ["step_coyote_none_iff", "step_twin_none_iff", "run_add", "run_none_mono", "coyote_eq_twin_off_C1", "pre_halt"]),
   ("Proved: small lemmas", "Lemmas.lean", "One-step facts, short consequences, and targets small enough to move here, ready to use in any proof: import WilyCoyote.Lemmas.",
-   ["bLeftIsOne", "step_into_B_leftSym", "run_succ_last", "enterC", "enterC_fromB", "cStep_fromOne", "walk_one_cycle", "sweep_one_cell", "cRunsShort_of_context", "twinGoal_of_goal_equiv", "cVisit"]),
+   ["bLeftIsOne", "step_into_B_leftSym", "run_succ_last", "enterC", "enterC_fromB", "cStep_fromOne", "walk_one_cycle", "sweep_one_cell", "cRunsShort_of_context", "twinGoal_of_goal_equiv", "cVisit", "killingTails", "counterSafe_of_deep"]),
   ("Proved: computations", "Compute.lean", "Checked by letting Lean's kernel run the machine.",
    ["coyote_runs_10000", "twin_runs_10000", "config10000", "coyote_config_10000"]),
 ]

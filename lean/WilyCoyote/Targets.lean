@@ -94,6 +94,9 @@ def cStep : List Sym → List Sym
   | _ :: b :: r => s1 :: flipSym b :: r
   | w => w
 
+/-- `s` is a killing tail: no word ending in `s` is dangerous, whatever comes before. -/
+def Kills (s : List Sym) : Prop := ∀ u, ¬ Dangerous (u ++ s)
+
 /-- One tick of the Roadrunner counter: a B-visit, then the C-visit. -/
 def Tick (w w' : List Sym) : Prop := ∃ v, BVisit w v ∧ w' = cStep v
 
@@ -330,6 +333,35 @@ def BVisitDeterministic : Prop := ∀ w v v', BVisit w v → BVisit w v' → v =
 
 /-- Task WC-115. The counter's words never contain a 0. -/
 def CounterZeroFree : Prop := ∀ w, Counter w → ∀ y ∈ w, y ≠ s0
+
+/-! ## Most ticks are safe automatically
+
+The danger automaton reads the same backwards, so a word is settled by its right
+end: words ending in 2 2 or 2 1 1 are never dangerous (`killingTails` in
+Lemmas.lean). A tick only rewrites the
+cells its B-visit reaches, so it usually keeps the word's killing tail. Only the
+rare "deep" ticks, which rewrite every killing tail, need an argument: 22 of the
+first 22,357 ticks. `counterSafe_of_deep` in Lemmas.lean reduces `CounterSafe`
+to `DeepTicksSafe`. -/
+
+/-- Task WC-116. The danger automaton reads the same backwards. -/
+def DangerReverse : Prop := ∀ w, Dangerous w ↔ Dangerous w.reverse
+
+
+/-- Task WC-117. Frame lemma on the right: a run that never stands on the last cell of
+its word behaves the same whatever cells follow. -/
+def RunFrameRight : Prop :=
+  ∀ (k : Nat) (q : St) (x : Sym) (r t : List Sym) (c : Config) (p : Int),
+    runP k (⟨q, [], x, r⟩, 1) = some (c, p) →
+    (∀ j ≤ k, ∀ d e, runP j (⟨q, [], x, r⟩, 1) = some (d, e) → e ≤ r.length) →
+    runP k (⟨q, [], x, r ++ t⟩, 1) = some (⟨c.state, c.left, c.head, c.right ++ t⟩, p)
+
+/-- Task WC-118. Deep ticks stay safe: if a tick of the counter keeps none of the
+word's killing tails, the new word is still not dangerous. -/
+def DeepTicksSafe : Prop :=
+  ∀ w w', Counter w → Tick w w' →
+    (∀ s u, Kills s → w = u ++ s → ∀ u', w' ≠ u' ++ s) → ¬ Dangerous w'
+
 
 end Targets
 end WilyCoyote

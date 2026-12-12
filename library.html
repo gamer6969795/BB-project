@@ -268,6 +268,11 @@
   | start : Counter [s1, s2, s2]
   | tick {w w&#x27; : List Sym} : Counter w → Tick w w&#x27; → Counter w&#x27;</code></pre>
   </article>
+  <article class="def" id="Kills">
+    <div class="dh"><code class="nm">WilyCoyote.Kills</code><span class="kd">definition</span></div>
+    <p>`s` is a killing tail: no word ending in `s` is dangerous, whatever comes before.</p>
+    <pre><code>def Kills (s : List Sym) : Prop := ∀ u, ¬ Dangerous (u ++ s)</code></pre>
+  </article>
 </section>
 <section id="proved-basics">
   <h2>Proved: basics</h2>
@@ -380,6 +385,16 @@
     <pre><code>theorem cVisit (x : Sym) (l : List Sym) (b : Sym) (r : List Sym) (hb : b ≠ s0) :
     run coyote 3 ⟨C, x :: l, s2, b :: r⟩ =
       some ⟨A, l, x, s1 :: (if b = s1 then s2 else s1) :: r⟩</code></pre>
+  </article>
+  <article class="def" id="killingTails">
+    <div class="dh"><code class="nm">WilyCoyote.killingTails</code><span class="kd">proved</span></div>
+    <p>Two killing tails: no word ending in 2 2 or in 2 1 1 is dangerous.</p>
+    <pre><code>theorem killingTails : Kills [s2, s2] ∧ Kills [s2, s1, s1]</code></pre>
+  </article>
+  <article class="def" id="counterSafe_of_deep">
+    <div class="dh"><code class="nm">WilyCoyote.counterSafe_of_deep</code><span class="kd">proved</span></div>
+    <p>Deep ticks staying safe gives `CounterSafe`: the start word 1 2 2 is not dangerous, and every other tick keeps a killing tail.</p>
+    <pre><code>theorem counterSafe_of_deep (h : Targets.DeepTicksSafe) : Targets.CounterSafe</code></pre>
   </article>
 </section>
 <section id="proved-computations">

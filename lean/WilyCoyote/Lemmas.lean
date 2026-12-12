@@ -102,4 +102,21 @@ theorem cVisit (x : Sym) (l : List Sym) (b : Sym) (r : List Sym) (hb : b ≠ s0)
   · rfl
   · rfl
 
+/-- Two killing tails: no word ending in 2 2 or in 2 1 1 is dangerous. -/
+theorem killingTails : Kills [s2, s2] ∧ Kills [s2, s1, s1] := by
+  constructor <;> intro u <;> unfold Dangerous dangerRun <;> rw [List.foldl_append] <;>
+    generalize List.foldl dangerStep 0 u = n <;> rcases n with _ | _ | _ | n <;> simp [dangerStep]
+
+/-- Deep ticks staying safe gives `CounterSafe`: the start word 1 2 2 is not dangerous,
+and every other tick keeps a killing tail. -/
+theorem counterSafe_of_deep (h : Targets.DeepTicksSafe) : Targets.CounterSafe := by
+  intro w hw
+  cases hw with
+  | start => unfold Dangerous; decide
+  | tick hcw htick =>
+    rename_i w0
+    by_cases hd : ∀ s u, Kills s → w0 = u ++ s → ∀ u', w ≠ u' ++ s
+    · exact h w0 w hcw htick hd
+    · exact fun hdang => hd (fun s u hk _ u' hw' => by subst hw'; exact hk u' hdang)
+
 end WilyCoyote

@@ -1,239 +1,257 @@
 {
- "note": "Maps each Lean target in WilyCoyote/Targets.lean to the board task it settles. A theorem WilyCoyote.Solved.<target> of exactly type WilyCoyote.Targets.<target> settles it automatically.",
- "targets": {
-  "CRunsShort": {
-   "tasks": [
-    "WC-034"
-   ],
-   "tier": 2
-  },
-  "NoInteriorZero": {
-   "tasks": [
-    "WC-040"
-   ],
-   "tier": 2
-  },
-  "HaltOnlyAtRightEnd": {
-   "tasks": [
-    "WC-063"
-   ],
-   "tier": 2
-  },
-  "Equivalence": {
-   "tasks": [
-    "WC-006"
-   ],
-   "tier": 2
-  },
-  "Goal": {
-   "tasks": [
-    "WC-069"
-   ],
-   "tier": 4
-  },
-  "TwinGoal": {
-   "tasks": [
-    "WC-070"
-   ],
-   "tier": 4
-  },
-  "CoyoteHalts": {
-   "tasks": [
-    "WC-071"
-   ],
-   "tier": 4
-  },
-  "OnlyAAtLeftEnd": {
-   "tasks": [
-    "WC-073"
-   ],
-   "tier": 2
-  },
-  "LeftEndNeverTwo": {
-   "tasks": [
-    "WC-074"
-   ],
-   "tier": 2
-  },
-  "CReadsOneContext": {
-   "tasks": [
-    "WC-075"
-   ],
-   "tier": 2
-  },
-  "LeftRegionAlternates": {
-   "tasks": [
-    "WC-076"
-   ],
-   "tier": 3
-  },
-  "ShiftWalkRight": {
-   "tasks": [
-    "WC-077"
-   ],
-   "tier": 1
-  },
-  "ShiftSweepLeft": {
-   "tasks": [
-    "WC-078"
-   ],
-   "tier": 1
-  },
-  "WidthLowerBound": {
-   "tasks": [
-    "WC-079"
-   ],
-   "tier": 3
-  },
-  "WidthUpperBound": {
-   "tasks": [
-    "WC-080"
-   ],
-   "tier": 3
-  },
-  "RightEndLogUpper": {
-   "tasks": [
-    "WC-081"
-   ],
-   "tier": 4
-  },
-  "RightEndLogLower": {
-   "tasks": [
-    "WC-082"
-   ],
-   "tier": 4
-  },
-  "RightEndGrowsForever": {
-   "tasks": [
-    "WC-083"
-   ],
-   "tier": 4
-  },
-  "CNeverAtLeftEnd": {
-   "tasks": [
-    "WC-090"
-   ],
-   "tier": 2
-  },
-  "OnlyAFromCNeverLeft": {
-   "tasks": [
-    "WC-091"
-   ],
-   "tier": 1
-  },
-  "LeftEndFromOnlyA": {
-   "tasks": [
-    "WC-092"
-   ],
-   "tier": 2
-  },
-  "BTwoRightNotZero": {
-   "tasks": [
-    "WC-093"
-   ],
-   "tier": 2
-  },
-  "HaltFromParts": {
-   "tasks": [
-    "WC-094"
-   ],
-   "tier": 1
-  },
-  "NeverBTwoAtRightEnd": {
-   "tasks": [
-    "WC-095"
-   ],
-   "tier": 4
-  },
-  "GoalFromParts": {
-   "tasks": [
-    "WC-096"
-   ],
-   "tier": 1
-  },
-  "EquivalenceForward": {
-   "tasks": [
-    "WC-098"
-   ],
-   "tier": 2
-  },
-  "EquivalenceBackward": {
-   "tasks": [
-    "WC-099"
-   ],
-   "tier": 2
-  },
-  "GrowsFromParts": {
-   "tasks": [
-    "WC-100"
-   ],
-   "tier": 2
-  },
-  "RunFrame": {
-   "tasks": [
-    "WC-105"
-   ],
-   "tier": 2
-  },
-  "BVisitDanger": {
-   "tasks": [
-    "WC-106"
-   ],
-   "tier": 3
-  },
-  "EntryWordsZeroFree": {
-   "tasks": [
-    "WC-107"
-   ],
-   "tier": 3
-  },
-  "EntryShape": {
-   "tasks": [
-    "WC-108"
-   ],
-   "tier": 3
-  },
-  "OrbitAvoidsDanger": {
-   "tasks": [
-    "WC-109"
-   ],
-   "tier": 4
-  },
-  "NeverBTwoFromVisits": {
-   "tasks": [
-    "WC-110"
-   ],
-   "tier": 3
-  },
-  "MachineFollowsTick": {
-   "tasks": [
-    "WC-111"
-   ],
-   "tier": 3
-  },
-  "CounterSafe": {
-   "tasks": [
-    "WC-112"
-   ],
-   "tier": 4
-  },
-  "OrbitFromCounter": {
-   "tasks": [
-    "WC-113"
-   ],
-   "tier": 2
-  },
-  "BVisitDeterministic": {
-   "tasks": [
-    "WC-114"
-   ],
-   "tier": 2
-  },
-  "CounterZeroFree": {
-   "tasks": [
-    "WC-115"
-   ],
-   "tier": 3
+  "note": "Maps each Lean target in WilyCoyote/Targets.lean to the board task it settles. A theorem WilyCoyote.Solved.<target> of exactly type WilyCoyote.Targets.<target> settles it automatically.",
+  "targets": {
+    "CRunsShort": {
+      "tasks": [
+        "WC-034"
+      ],
+      "tier": 2
+    },
+    "NoInteriorZero": {
+      "tasks": [
+        "WC-040"
+      ],
+      "tier": 2
+    },
+    "HaltOnlyAtRightEnd": {
+      "tasks": [
+        "WC-063"
+      ],
+      "tier": 2
+    },
+    "Equivalence": {
+      "tasks": [
+        "WC-006"
+      ],
+      "tier": 2
+    },
+    "Goal": {
+      "tasks": [
+        "WC-069"
+      ],
+      "tier": 4
+    },
+    "TwinGoal": {
+      "tasks": [
+        "WC-070"
+      ],
+      "tier": 4
+    },
+    "CoyoteHalts": {
+      "tasks": [
+        "WC-071"
+      ],
+      "tier": 4
+    },
+    "OnlyAAtLeftEnd": {
+      "tasks": [
+        "WC-073"
+      ],
+      "tier": 2
+    },
+    "LeftEndNeverTwo": {
+      "tasks": [
+        "WC-074"
+      ],
+      "tier": 2
+    },
+    "CReadsOneContext": {
+      "tasks": [
+        "WC-075"
+      ],
+      "tier": 2
+    },
+    "LeftRegionAlternates": {
+      "tasks": [
+        "WC-076"
+      ],
+      "tier": 3
+    },
+    "ShiftWalkRight": {
+      "tasks": [
+        "WC-077"
+      ],
+      "tier": 1
+    },
+    "ShiftSweepLeft": {
+      "tasks": [
+        "WC-078"
+      ],
+      "tier": 1
+    },
+    "WidthLowerBound": {
+      "tasks": [
+        "WC-079"
+      ],
+      "tier": 3
+    },
+    "WidthUpperBound": {
+      "tasks": [
+        "WC-080"
+      ],
+      "tier": 3
+    },
+    "RightEndLogUpper": {
+      "tasks": [
+        "WC-081"
+      ],
+      "tier": 4
+    },
+    "RightEndLogLower": {
+      "tasks": [
+        "WC-082"
+      ],
+      "tier": 4
+    },
+    "RightEndGrowsForever": {
+      "tasks": [
+        "WC-083"
+      ],
+      "tier": 4
+    },
+    "CNeverAtLeftEnd": {
+      "tasks": [
+        "WC-090"
+      ],
+      "tier": 2
+    },
+    "OnlyAFromCNeverLeft": {
+      "tasks": [
+        "WC-091"
+      ],
+      "tier": 1
+    },
+    "LeftEndFromOnlyA": {
+      "tasks": [
+        "WC-092"
+      ],
+      "tier": 2
+    },
+    "BTwoRightNotZero": {
+      "tasks": [
+        "WC-093"
+      ],
+      "tier": 2
+    },
+    "HaltFromParts": {
+      "tasks": [
+        "WC-094"
+      ],
+      "tier": 1
+    },
+    "NeverBTwoAtRightEnd": {
+      "tasks": [
+        "WC-095"
+      ],
+      "tier": 4
+    },
+    "GoalFromParts": {
+      "tasks": [
+        "WC-096"
+      ],
+      "tier": 1
+    },
+    "EquivalenceForward": {
+      "tasks": [
+        "WC-098"
+      ],
+      "tier": 2
+    },
+    "EquivalenceBackward": {
+      "tasks": [
+        "WC-099"
+      ],
+      "tier": 2
+    },
+    "GrowsFromParts": {
+      "tasks": [
+        "WC-100"
+      ],
+      "tier": 2
+    },
+    "RunFrame": {
+      "tasks": [
+        "WC-105"
+      ],
+      "tier": 2
+    },
+    "BVisitDanger": {
+      "tasks": [
+        "WC-106"
+      ],
+      "tier": 3
+    },
+    "EntryWordsZeroFree": {
+      "tasks": [
+        "WC-107"
+      ],
+      "tier": 3
+    },
+    "EntryShape": {
+      "tasks": [
+        "WC-108"
+      ],
+      "tier": 3
+    },
+    "OrbitAvoidsDanger": {
+      "tasks": [
+        "WC-109"
+      ],
+      "tier": 4
+    },
+    "NeverBTwoFromVisits": {
+      "tasks": [
+        "WC-110"
+      ],
+      "tier": 3
+    },
+    "MachineFollowsTick": {
+      "tasks": [
+        "WC-111"
+      ],
+      "tier": 3
+    },
+    "CounterSafe": {
+      "tasks": [
+        "WC-112"
+      ],
+      "tier": 4
+    },
+    "OrbitFromCounter": {
+      "tasks": [
+        "WC-113"
+      ],
+      "tier": 2
+    },
+    "BVisitDeterministic": {
+      "tasks": [
+        "WC-114"
+      ],
+      "tier": 2
+    },
+    "CounterZeroFree": {
+      "tasks": [
+        "WC-115"
+      ],
+      "tier": 3
+    },
+    "DangerReverse": {
+      "tasks": [
+        "WC-116"
+      ],
+      "tier": 2
+    },
+    "RunFrameRight": {
+      "tasks": [
+        "WC-117"
+      ],
+      "tier": 2
+    },
+    "DeepTicksSafe": {
+      "tasks": [
+        "WC-118"
+      ],
+      "tier": 4
+    }
   }
- }
 }
