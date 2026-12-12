@@ -59,4 +59,23 @@ theorem reachable_at : ∀ n c, run coyote n init = some c → ∃ p, At n c p :
                 injection he with hEq
                 exact hEq.symm
               exact ⟨q, by simpa [hstep, heq]⟩
+
+theorem at_predecessor : ∀ (n : Nat) (c : Config) (p : Int),
+    At (n + 1) c p → ∃ d q, At n d q ∧ stepP (d, q) = some (c, p) := by
+  intro n c p h
+  unfold At at h
+  rw [runP_succ_last] at h
+  cases hprev : runP n (init, 0) with
+  | none => simp [hprev] at h
+  | some b =>
+      rcases b with ⟨d, q⟩
+      simp only [hprev, Option.bind_some] at h
+      cases hstep : stepP (d, q) with
+      | none => simp [hstep] at h
+      | some b =>
+          rcases b with ⟨e, r⟩
+          rw [hstep] at h
+          injection h with hpair
+          cases hpair
+          exact ⟨d, q, hprev, hstep⟩
 end WilyCoyote.Solved
