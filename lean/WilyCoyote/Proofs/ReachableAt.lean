@@ -629,6 +629,12 @@ theorem at_two_init : At 2 ⟨A, [], s1, [s2]⟩ 0 := by
     simp [stepP, coyote, move]
   simpa using at_step_forward 1 ⟨B, [s1], s0, []⟩ 1 ⟨A, [], s1, [s2]⟩ 0 h1 hs
 
+theorem at_three_init : At 3 ⟨A, [], s0, [s2, s2]⟩ (-1) := by
+  have h2 := at_two_init
+  have hs : stepP (⟨A, [], s1, [s2]⟩, 0) = some (⟨A, [], s0, [s2, s2]⟩, -1) := by
+    simp [stepP, coyote, move]
+  simpa using at_step_forward 2 ⟨A, [], s1, [s2]⟩ 0 ⟨A, [], s0, [s2, s2]⟩ (-1) h2 hs
+
 theorem last_crossing_safe : ∀ (n : Nat) (c : Config) (p : Int),
     At n c p → 1 ≤ p →
     ∃ m d e, m < n ∧ At m d 0 ∧ At (m + 1) e 1 ∧
