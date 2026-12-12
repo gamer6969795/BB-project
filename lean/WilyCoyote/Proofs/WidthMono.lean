@@ -52,4 +52,12 @@ theorem width_run_le : ∀ n c p, At n c p → c.width ≤ n + 1 := by
           have hb := ih c' p' hk
           have hs := width_step_le_one c' c p' p h
           omega
+
+private def lo' (c : Config) (p : Int) : Int := p - (c.left.length : Int)
+
+theorem width_eq_span (c : Config) (p : Int) :
+    (c.width : Int) = c.hiCell p - lo' c p + 1 := by
+  simp [Config.width, Config.hiCell, lo']
+  omega
+
 end WilyCoyote.Solved
