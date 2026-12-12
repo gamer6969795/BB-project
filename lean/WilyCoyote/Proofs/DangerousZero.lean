@@ -39,4 +39,9 @@ theorem dangerRun_append (w u : List Sym) :
     dangerRun (w ++ u) = List.foldl dangerStep (dangerRun w) u := by
   simp [dangerRun]
 
+
+theorem not_dangerous_counter_start : ¬ Dangerous [s1, s2, s2] := by
+  unfold Dangerous dangerRun
+  simp [dangerStep]
+
 end WilyCoyote.Solved
