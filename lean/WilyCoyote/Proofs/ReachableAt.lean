@@ -515,6 +515,17 @@ theorem b_entry_word_eq_pred_right : ∀ (n : Nat) (d e : Config),
       subst er
       simp
 
+theorem b_entry_pred_right_zero_free (hEWZF : _root_.WilyCoyote.Targets.EntryWordsZeroFree) :
+    ∀ n d e, At n d 0 → At (n + 1) e 1 → e.state = B → 2 ≤ n + 1 →
+      ∀ y ∈ d.right, y ≠ s0 := by
+  intro n d e hd he hB hn y hy
+  by_cases hnil : d.right = []
+  · simp [hnil] at hy
+  · have hz := hEWZF n e d hd he hB hn
+    have hw := b_entry_word_eq_pred_right n d e hd he hB hnil
+    have hy' : y ∈ e.head :: e.right := by simpa [hw] using hy
+    exact hz y hy'
+
 theorem last_crossing_safe : ∀ (n : Nat) (c : Config) (p : Int),
     At n c p → 1 ≤ p →
     ∃ m d e, m < n ∧ At m d 0 ∧ At (m + 1) e 1 ∧
