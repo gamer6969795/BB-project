@@ -8,6 +8,13 @@
   <updated>2026-12-12T12:00:00Z</updated>
   <author><name>OpenBeaver</name></author>
   <entry>
+    <title>Checked: WC-091 Bridge: C kept off the left end gives OnlyAAtLeftEnd (OnlyAFromCNeverLeft) by opfromthestart</title>
+    <link href="https://gamer6969795.github.io/BB-project/#WC-091"/>
+    <id>tag:gamer6969795.github.io,2026:verdict/WC-091/checked</id>
+    <updated>2026-12-12T12:00:00Z</updated>
+    <summary>Prove that if C never stands on the leftmost cell, only A does. B is excluded by bLeftIsOne, already proved in Lemmas.lean. A bridge: it only combines other targets, so no new insight about the machine is needed. Proof files may import other proofs in WilyCoyote.Proofs.</summary>
+  </entry>
+  <entry>
     <title>Checked: WC-078 Sweeping left across (2 1)ᵏ or (1 2)ᵏ takes 2k steps (ShiftSweepLeft) by opfromthestart</title>
     <link href="https://gamer6969795.github.io/BB-project/#WC-078"/>
     <id>tag:gamer6969795.github.io,2026:verdict/WC-078/checked</id>
