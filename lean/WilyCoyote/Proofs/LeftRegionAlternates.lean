@@ -61,7 +61,7 @@ def Inv (c : Config) (p : Int) : Prop :=
   Alt c p ∧ ParOK c p ∧ RHeadOK c p ∧ RTailOK c p ∧ EmptyOK c p ∧
     HiOK c p ∧ BLeftNE c
 
-private theorem runP_succ_last (n : Nat) (x : Config × Int) :
+theorem runP_succ_last (n : Nat) (x : Config × Int) :
     runP (n + 1) x = (runP n x).bind stepP := by
   induction n generalizing x with
   | zero => simp [runP]
