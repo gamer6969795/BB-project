@@ -451,6 +451,22 @@ theorem entry_shape_apply (hES : _root_.WilyCoyote.Targets.EntryShape) :
   intro n c d
   exact hES n c d
 
+theorem step_to_C_left (d e : Config)
+    (h : stepP (d, 0) = some (e, 1)) (hd : d.state = B) (hx : d.head = s2) :
+    e.left = s2 :: d.left := by
+  rcases d with ⟨ds, dl, dx, dr⟩
+  cases ds <;> cases dx <;> cases dl <;> cases dr <;>
+    simp [stepP, coyote, move] at h ⊢
+  all_goals
+    simp at hd hx
+    try
+      cases h
+      rfl
+    try
+      rcases h with ⟨hcfg, hp⟩
+      rw [← hcfg]
+      rfl
+
 theorem last_crossing_safe : ∀ (n : Nat) (c : Config) (p : Int),
     At n c p → 1 ≤ p →
     ∃ m d e, m < n ∧ At m d 0 ∧ At (m + 1) e 1 ∧
