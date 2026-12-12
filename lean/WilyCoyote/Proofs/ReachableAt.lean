@@ -153,4 +153,28 @@ theorem at_predecessor_pos : ∀ (n : Nat) (c : Config) (p : Int),
   rcases stepP_pos d c q p hstep with hp | hp
   · exact ⟨d, q, hd, Or.inl hp⟩
   · exact ⟨d, q, hd, Or.inr hp⟩
+
+theorem exists_zero_to_one : ∀ (n : Nat) (c : Config) (p : Int),
+    At n c p → 1 ≤ p → ∃ m d e, m < n ∧ At m d 0 ∧ At (m + 1) e 1 := by
+  intro n
+  induction n with
+  | zero =>
+      intro c p h hp
+      unfold At at h
+      simp [runP] at h
+      rcases h with ⟨rfl, rfl⟩
+      omega
+  | succ n ih =>
+      intro c p h hp
+      rcases at_predecessor n c p h with ⟨d, q, hd, hstep⟩
+      rcases stepP_pos d c q p hstep with hpos | hpos
+      · by_cases hq : q = 0
+        · subst q
+          exact ⟨n, d, c, by omega, hd, by simpa [hpos] using h⟩
+        · have hq1 : 1 ≤ q := by omega
+          rcases ih d q hd hq1 with ⟨m, e, f, hm, he, hef⟩
+          exact ⟨m, e, f, by omega, he, hef⟩
+      · have hq1 : 1 ≤ q := by omega
+        rcases ih d q hd hq1 with ⟨m, e, f, hm, he, hef⟩
+        exact ⟨m, e, f, by omega, he, hef⟩
 end WilyCoyote.Solved
