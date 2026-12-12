@@ -391,4 +391,12 @@ theorem runP_split : ∀ (a k : Nat) (s0 : Config × Int) (c : Config) (p : Int)
               refine ⟨e, q, hrun, ?_⟩
               rw [runP_succ_last, hrest]
               simpa [hstep]
+
+theorem last_crossing_safe : ∀ (n : Nat) (c : Config) (p : Int),
+    At n c p → 1 ≤ p →
+    ∃ m d e, m < n ∧ At m d 0 ∧ At (m + 1) e 1 ∧
+      ∀ j f q, m + 1 ≤ j → j < n → At j f q → 1 ≤ q := by
+  intro n c p h hp
+  rcases exists_last_zero_to_one n c p h hp with ⟨m, d, e, hm, hd, he, hmax⟩
+  exact ⟨m, d, e, hm, hd, he, post_last_pos n c p h hp m d e hm hd he hmax⟩
 end WilyCoyote.Solved
