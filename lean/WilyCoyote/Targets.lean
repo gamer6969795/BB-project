@@ -56,6 +56,53 @@ def oneTwo : Nat → List Sym
   | 0 => []
   | k + 1 => s1 :: s2 :: oneTwo k
 
+/-- The danger automaton, read left to right over a word of the right region.
+States 0, 1, 2; every other value is a dead state. A B-visit can only end with B
+reading 2 on the last cell when the automaton ends in state 2 (see `BVisitDanger`). -/
+def dangerStep : Nat → Sym → Nat
+  | 0, .s1 => 1
+  | 0, .s2 => 2
+  | 1, .s1 => 2
+  | 1, .s2 => 1
+  | 2, .s1 => 0
+  | _, _ => 3
+
+/-- The danger automaton's final state on a word. -/
+def dangerRun (w : List Sym) : Nat := w.foldl dangerStep 0
+
+/-- `w` is accepted by the danger automaton. -/
+def Dangerous (w : List Sym) : Prop := dangerRun w = 2
+
+/-- Swap 1 and 2 (0 stays 0). -/
+def flipSym : Sym → Sym
+  | .s1 => .s2
+  | .s2 => .s1
+  | .s0 => .s0
+
+/-- A B-visit run on its own. Start in state B on cell 1, the first cell of `w`, with
+nothing to the left and blank cells to the right, and run until the head first steps
+onto cell 0. `BVisit w w'` says this happens, leaving the word `w'` on cells 1, 2, … -/
+def BVisit (w w' : List Sym) : Prop :=
+  ∃ (k : Nat) (c : Config),
+    runP k (⟨B, [], w.headD s0, w.tail⟩, 1) = some (c, 0) ∧
+    (∀ j < k, ∀ d e, runP j (⟨B, [], w.headD s0, w.tail⟩, 1) = some (d, e) → 1 ≤ e) ∧
+    c.right = w'
+
+/-- The three-step C-visit as a function on words: cell 1 becomes 1, cell 2 is swapped.
+(On the counter's words cell 1 is always a 2 here, see `cVisit` in Lemmas.lean.) -/
+def cStep : List Sym → List Sym
+  | _ :: b :: r => s1 :: flipSym b :: r
+  | w => w
+
+/-- One tick of the Roadrunner counter: a B-visit, then the C-visit. -/
+def Tick (w w' : List Sym) : Prop := ∃ v, BVisit w v ∧ w' = cStep v
+
+/-- The words the counter passes through: start from 1 2 2 (the word at the B-visit
+at step 17) and tick. -/
+inductive Counter : List Sym → Prop
+  | start : Counter [s1, s2, s2]
+  | tick {w w' : List Sym} : Counter w → Tick w w' → Counter w'
+
 namespace Targets
 
 /-- Task WC-034. Whenever state C reads a 1, the cell to its left is a 2.
@@ -210,6 +257,79 @@ def GrowsFromParts : Prop := Goal → RightEndLogLower → RightEndGrowsForever
 
 
 
+
+/-! ## The heart of the problem, split up
+
+The cells right of the start cell hold the "Roadrunner" counter. The head visits
+them in strict alternation: a B-visit (enter in state B), then a C-visit (enter
+in state C, three steps, swap the first two cells), and so on. Only a B-visit can
+put B on a 2 at the right end, and run on its own a B-visit does that exactly for
+the words a 4-state automaton accepts (`Dangerous`). So `NeverBTwoAtRightEnd`
+splits into: the frame lemma, the automaton fact, two shape facts about entries,
+the core (`OrbitAvoidsDanger`), and a bridge. An entry is a step from cell 0 to
+cell 1. -/
+
+/-- Task WC-105. Frame lemma: a run that never moves left of its starting cell
+behaves the same whatever lies to its left. -/
+def RunFrame : Prop :=
+  ∀ (k : Nat) (q : St) (x : Sym) (r l : List Sym) (c : Config) (p : Int),
+    runP k (⟨q, [], x, r⟩, 1) = some (c, p) →
+    (∀ j ≤ k, ∀ d e, runP j (⟨q, [], x, r⟩, 1) = some (d, e) → 1 ≤ e) →
+    runP k (⟨q, l, x, r⟩, 1) = some (⟨c.state, c.left ++ l, c.head, c.right⟩, p)
+
+/-- Task WC-106. Run on its own, a B-visit to a word without 0s can only put B on
+a 2 at the right end (before leaving to the left) if the word is `Dangerous`. -/
+def BVisitDanger : Prop :=
+  ∀ (x : Sym) (r : List Sym), (∀ y ∈ x :: r, y ≠ s0) →
+    ∀ (k : Nat) (c : Config) (p : Int),
+      runP k (⟨B, [], x, r⟩, 1) = some (c, p) →
+      (∀ j ≤ k, ∀ d e, runP j (⟨B, [], x, r⟩, 1) = some (d, e) → 1 ≤ e) →
+      c.state = B → c.right = [] → c.head = s2 → Dangerous (x :: r)
+
+/-- Task WC-107. After the first step, every B-visit starts on a word with no 0s. -/
+def EntryWordsZeroFree : Prop :=
+  ∀ n c d, At n d 0 → At (n + 1) c 1 → c.state = B → 2 ≤ n + 1 →
+    ∀ y ∈ c.head :: c.right, y ≠ s0
+
+/-- Task WC-108. From step 6 on, every visit starts either in B, or in C reading a 2
+with a nonzero cell after it (the harmless three-step C-visit, `cVisit` in Lemmas.lean). -/
+def EntryShape : Prop :=
+  ∀ n c d, At n d 0 → At (n + 1) c 1 → 6 ≤ n + 1 →
+    c.state = B ∨ (c.state = C ∧ c.head = s2 ∧ c.right ≠ [] ∧ c.rightSym ≠ s0)
+
+/-- Task WC-109. The core: the counter never hands a B-visit a dangerous word. -/
+def OrbitAvoidsDanger : Prop :=
+  ∀ n c d, At n d 0 → At (n + 1) c 1 → c.state = B → ¬ Dangerous (c.head :: c.right)
+
+/-- Task WC-110. Bridge: the five pieces give `NeverBTwoAtRightEnd`. -/
+def NeverBTwoFromVisits : Prop :=
+  RunFrame → BVisitDanger → EntryWordsZeroFree → EntryShape → OrbitAvoidsDanger →
+    NeverBTwoAtRightEnd
+
+/-! ## The counter, named
+
+`Tick` and `Counter` (above) describe the right region on its own: words, no tape
+positions, no time. These targets connect them to the machine and isolate the core
+as a statement purely about words. -/
+
+/-- Task WC-111. The machine follows the tick: from step 17 on, every B-visit starts
+on a word of the counter. -/
+def MachineFollowsTick : Prop :=
+  ∀ n c d, At n d 0 → At (n + 1) c 1 → c.state = B → 17 ≤ n + 1 →
+    Counter (c.head :: c.right)
+
+/-- Task WC-112. The core, about words only: no word of the counter is dangerous. -/
+def CounterSafe : Prop := ∀ w, Counter w → ¬ Dangerous w
+
+/-- Task WC-113. Bridge: following the tick plus a safe counter give `OrbitAvoidsDanger`
+(the only earlier B-visit, at step 1, is checked directly). -/
+def OrbitFromCounter : Prop := MachineFollowsTick → CounterSafe → OrbitAvoidsDanger
+
+/-- Task WC-114. A B-visit has only one possible result. -/
+def BVisitDeterministic : Prop := ∀ w v v', BVisit w v → BVisit w v' → v = v'
+
+/-- Task WC-115. The counter's words never contain a 0. -/
+def CounterZeroFree : Prop := ∀ w, Counter w → ∀ y ∈ w, y ≠ s0
 
 end Targets
 end WilyCoyote

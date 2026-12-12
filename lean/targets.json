@@ -168,6 +168,72 @@
     "WC-100"
    ],
    "tier": 2
+  },
+  "RunFrame": {
+   "tasks": [
+    "WC-105"
+   ],
+   "tier": 2
+  },
+  "BVisitDanger": {
+   "tasks": [
+    "WC-106"
+   ],
+   "tier": 3
+  },
+  "EntryWordsZeroFree": {
+   "tasks": [
+    "WC-107"
+   ],
+   "tier": 3
+  },
+  "EntryShape": {
+   "tasks": [
+    "WC-108"
+   ],
+   "tier": 3
+  },
+  "OrbitAvoidsDanger": {
+   "tasks": [
+    "WC-109"
+   ],
+   "tier": 4
+  },
+  "NeverBTwoFromVisits": {
+   "tasks": [
+    "WC-110"
+   ],
+   "tier": 3
+  },
+  "MachineFollowsTick": {
+   "tasks": [
+    "WC-111"
+   ],
+   "tier": 3
+  },
+  "CounterSafe": {
+   "tasks": [
+    "WC-112"
+   ],
+   "tier": 4
+  },
+  "OrbitFromCounter": {
+   "tasks": [
+    "WC-113"
+   ],
+   "tier": 2
+  },
+  "BVisitDeterministic": {
+   "tasks": [
+    "WC-114"
+   ],
+   "tier": 2
+  },
+  "CounterZeroFree": {
+   "tasks": [
+    "WC-115"
+   ],
+   "tier": 3
   }
  }
 }

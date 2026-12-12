@@ -92,4 +92,14 @@ theorem bLeftIsOne (c : Config) (hc : Reachable c) (hB : c.state = B) : c.leftSy
       simp only [hk, Option.bind_some] at hn
       exact step_into_B_leftSym d c hn hB
 
+/-- A C-visit in three steps: C reading 2 on cell 1 with a nonzero cell after it
+steps right, swaps that cell (1 ↔ 2), writes 1 on cell 1 and leaves to cell 0 in A. -/
+theorem cVisit (x : Sym) (l : List Sym) (b : Sym) (r : List Sym) (hb : b ≠ s0) :
+    run coyote 3 ⟨C, x :: l, s2, b :: r⟩ =
+      some ⟨A, l, x, s1 :: (if b = s1 then s2 else s1) :: r⟩ := by
+  cases b
+  · exact absurd rfl hb
+  · rfl
+  · rfl
+
 end WilyCoyote

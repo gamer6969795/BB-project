@@ -162,7 +162,7 @@
 </section>
 <section id="words-used-by-the-targets">
   <h2>Words used by the targets</h2>
-  <p class="cap">Definitions the target statements use: reaching a configuration, tracking the head&#x27;s cell number, and the repeating blocks of the Coyote side. Source: <a href="https://github.com/gamer6969795/BB-project/blob/main/lean/WilyCoyote/Targets.lean"><code>Targets.lean</code></a></p>
+  <p class="cap">Definitions the target statements use: reaching a configuration, tracking the head&#x27;s cell number, the repeating blocks of the Coyote side, and the Roadrunner counter (its danger automaton, its visits and its tick). Source: <a href="https://github.com/gamer6969795/BB-project/blob/main/lean/WilyCoyote/Targets.lean"><code>Targets.lean</code></a></p>
   <article class="def" id="Reachable">
     <div class="dh"><code class="nm">WilyCoyote.Reachable</code><span class="kd">definition</span></div>
     <p>`c` is reached from the blank tape.</p>
@@ -210,6 +210,63 @@
     <pre><code>def oneTwo : Nat → List Sym
   | 0 =&gt; []
   | k + 1 =&gt; s1 :: s2 :: oneTwo k</code></pre>
+  </article>
+  <article class="def" id="dangerStep">
+    <div class="dh"><code class="nm">WilyCoyote.dangerStep</code><span class="kd">definition</span></div>
+    <p>The danger automaton, read left to right over a word of the right region. States 0, 1, 2; every other value is a dead state. A B-visit can only end with B reading 2 on the last cell when the automaton ends in state 2 (see `BVisitDanger`).</p>
+    <pre><code>def dangerStep : Nat → Sym → Nat
+  | 0, .s1 =&gt; 1
+  | 0, .s2 =&gt; 2
+  | 1, .s1 =&gt; 2
+  | 1, .s2 =&gt; 1
+  | 2, .s1 =&gt; 0
+  | _, _ =&gt; 3</code></pre>
+  </article>
+  <article class="def" id="dangerRun">
+    <div class="dh"><code class="nm">WilyCoyote.dangerRun</code><span class="kd">definition</span></div>
+    <p>The danger automaton&#x27;s final state on a word.</p>
+    <pre><code>def dangerRun (w : List Sym) : Nat := w.foldl dangerStep 0</code></pre>
+  </article>
+  <article class="def" id="Dangerous">
+    <div class="dh"><code class="nm">WilyCoyote.Dangerous</code><span class="kd">definition</span></div>
+    <p>`w` is accepted by the danger automaton.</p>
+    <pre><code>def Dangerous (w : List Sym) : Prop := dangerRun w = 2</code></pre>
+  </article>
+  <article class="def" id="flipSym">
+    <div class="dh"><code class="nm">WilyCoyote.flipSym</code><span class="kd">definition</span></div>
+    <p>Swap 1 and 2 (0 stays 0).</p>
+    <pre><code>def flipSym : Sym → Sym
+  | .s1 =&gt; .s2
+  | .s2 =&gt; .s1
+  | .s0 =&gt; .s0</code></pre>
+  </article>
+  <article class="def" id="BVisit">
+    <div class="dh"><code class="nm">WilyCoyote.BVisit</code><span class="kd">definition</span></div>
+    <p>A B-visit run on its own. Start in state B on cell 1, the first cell of `w`, with nothing to the left and blank cells to the right, and run until the head first steps onto cell 0. `BVisit w w&#x27;` says this happens, leaving the word `w&#x27;` on cells 1, 2, …</p>
+    <pre><code>def BVisit (w w&#x27; : List Sym) : Prop :=
+  ∃ (k : Nat) (c : Config),
+    runP k (⟨B, [], w.headD s0, w.tail⟩, 1) = some (c, 0) ∧
+    (∀ j &lt; k, ∀ d e, runP j (⟨B, [], w.headD s0, w.tail⟩, 1) = some (d, e) → 1 ≤ e) ∧
+    c.right = w&#x27;</code></pre>
+  </article>
+  <article class="def" id="cStep">
+    <div class="dh"><code class="nm">WilyCoyote.cStep</code><span class="kd">definition</span></div>
+    <p>The three-step C-visit as a function on words: cell 1 becomes 1, cell 2 is swapped. (On the counter&#x27;s words cell 1 is always a 2 here, see `cVisit` in Lemmas.lean.)</p>
+    <pre><code>def cStep : List Sym → List Sym
+  | _ :: b :: r =&gt; s1 :: flipSym b :: r
+  | w =&gt; w</code></pre>
+  </article>
+  <article class="def" id="Tick">
+    <div class="dh"><code class="nm">WilyCoyote.Tick</code><span class="kd">definition</span></div>
+    <p>One tick of the Roadrunner counter: a B-visit, then the C-visit.</p>
+    <pre><code>def Tick (w w&#x27; : List Sym) : Prop := ∃ v, BVisit w v ∧ w&#x27; = cStep v</code></pre>
+  </article>
+  <article class="def" id="Counter">
+    <div class="dh"><code class="nm">WilyCoyote.Counter</code><span class="kd">definition</span></div>
+    <p>The words the counter passes through: start from 1 2 2 (the word at the B-visit at step 17) and tick.</p>
+    <pre><code>inductive Counter : List Sym → Prop
+  | start : Counter [s1, s2, s2]
+  | tick {w w&#x27; : List Sym} : Counter w → Tick w w&#x27; → Counter w&#x27;</code></pre>
   </article>
 </section>
 <section id="proved-basics">
@@ -316,6 +373,13 @@
     <div class="dh"><code class="nm">WilyCoyote.twinGoal_of_goal_equiv</code><span class="kd">proved</span></div>
     <p>The main goal and the equivalence settle the twin, holdout #532.</p>
     <pre><code>theorem twinGoal_of_goal_equiv (g : Goal) (e : Equivalence) : TwinGoal</code></pre>
+  </article>
+  <article class="def" id="cVisit">
+    <div class="dh"><code class="nm">WilyCoyote.cVisit</code><span class="kd">proved</span></div>
+    <p>A C-visit in three steps: C reading 2 on cell 1 with a nonzero cell after it steps right, swaps that cell (1 ↔ 2), writes 1 on cell 1 and leaves to cell 0 in A.</p>
+    <pre><code>theorem cVisit (x : Sym) (l : List Sym) (b : Sym) (r : List Sym) (hb : b ≠ s0) :
+    run coyote 3 ⟨C, x :: l, s2, b :: r⟩ =
+      some ⟨A, l, x, s1 :: (if b = s1 then s2 else s1) :: r⟩</code></pre>
   </article>
 </section>
 <section id="proved-computations">

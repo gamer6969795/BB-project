@@ -23,6 +23,7 @@
   "Shift rules",
   "Growth",
   "Right end",
+  "Counter",
   "Halting",
   "Twin machine"
  ],
@@ -570,9 +571,16 @@
    "area": "Halting",
    "status": "conjecture",
    "tier": 4,
-   "deps": [],
+   "deps": [
+    "WC-110",
+    "WC-105",
+    "WC-106",
+    "WC-107",
+    "WC-108",
+    "WC-109"
+   ],
    "title": "The heart of the problem: B never reads 2 on the rightmost cell (NeverBTwoAtRightEnd)",
-   "body": "Prove that B never reads a 2 while standing on the rightmost visited cell. Held at every step to 3 × 10⁹ (tools/check_targets.c). By WC-096 this is the only remaining obstacle to the main goal once the halting characterization is proved. It needs a description of the Roadrunner counter at the right end; the logarithmic bounds WC-081 and WC-082 say how fast that counter grows.",
+   "body": "Prove that B never reads a 2 while standing on the rightmost visited cell. Held at every step to 3 × 10⁹. By WC-096 (proved) this is now the only obstacle to the main goal. It is split up: the head visits the cells right of the start in strict alternation, B-visit then a 3-step C-visit; only a B-visit can put B on a 2 at the end, and on its own it does so only for words a 4-state automaton accepts (Dangerous). WC-110 assembles the pieces WC-105 to WC-109, and the core is WC-112 (CounterSafe), a statement about words only.",
    "target": "NeverBTwoAtRightEnd",
    "deliver": "lean/WilyCoyote/Proofs/NeverBTwoAtRightEnd.lean",
    "checker": "Automatic: a theorem WilyCoyote.Solved.NeverBTwoAtRightEnd with exactly the type WilyCoyote.Targets.NeverBTwoAtRightEnd, standard axioms only. Merged and recorded with no human step.",
@@ -687,6 +695,201 @@
     "pr": 13
    },
    "verdictDate": "2026-12-12"
+  },
+  {
+   "id": "WC-105",
+   "area": "Counter",
+   "status": "open",
+   "tier": 2,
+   "deps": [],
+   "title": "Frame lemma: a run that stays right of its start ignores what lies to its left (RunFrame)",
+   "body": "Prove that if the machine, started on cell 1 with nothing to its left, never moves left of cell 1, then the same run with any cells to its left behaves identically (the left cells are just carried along). Random-tested in 88,033 step comparisons (tools/check_danger.py). Induction on the number of steps.",
+   "target": "RunFrame",
+   "deliver": "lean/WilyCoyote/Proofs/RunFrame.lean",
+   "checker": "Automatic: a theorem WilyCoyote.Solved.RunFrame with exactly the type WilyCoyote.Targets.RunFrame, standard axioms only. Merged and recorded with no human step.",
+   "project": "wily-coyote",
+   "proposedBy": "seed",
+   "added": "2026-12-12",
+   "critical": true
+  },
+  {
+   "id": "WC-106",
+   "area": "Counter",
+   "status": "conjecture",
+   "tier": 3,
+   "deps": [],
+   "title": "A B-visit can only put B on a 2 at the end if its word is Dangerous (BVisitDanger)",
+   "body": "Run on its own (nothing to the left, blanks to the right), a B-visit to a word without 0s can put B on a 2 at the right end only if the 4-state danger automaton accepts the word. Checked on all 32,766 such words up to length 14, and the automaton matches brute force on all 131,070 words up to length 16 (tools/check_danger.py). The automaton reads the same backwards; induction along the word.",
+   "target": "BVisitDanger",
+   "deliver": "lean/WilyCoyote/Proofs/BVisitDanger.lean",
+   "checker": "Automatic: a theorem WilyCoyote.Solved.BVisitDanger with exactly the type WilyCoyote.Targets.BVisitDanger, standard axioms only. Merged and recorded with no human step.",
+   "project": "wily-coyote",
+   "proposedBy": "seed",
+   "added": "2026-12-12",
+   "critical": true
+  },
+  {
+   "id": "WC-107",
+   "area": "Counter",
+   "status": "conjecture",
+   "tier": 3,
+   "deps": [],
+   "title": "After the first step, every B-visit starts on a word without 0s (EntryWordsZeroFree)",
+   "body": "Prove that whenever the head steps from cell 0 onto cell 1 in state B, from step 2 on, the cells from 1 to the right end contain no 0. Held for every visit up to 3 × 10⁹ steps (tools/check_counter_entries.c).",
+   "target": "EntryWordsZeroFree",
+   "deliver": "lean/WilyCoyote/Proofs/EntryWordsZeroFree.lean",
+   "checker": "Automatic: a theorem WilyCoyote.Solved.EntryWordsZeroFree with exactly the type WilyCoyote.Targets.EntryWordsZeroFree, standard axioms only. Merged and recorded with no human step.",
+   "project": "wily-coyote",
+   "proposedBy": "seed",
+   "added": "2026-12-12",
+   "critical": true
+  },
+  {
+   "id": "WC-108",
+   "area": "Counter",
+   "status": "conjecture",
+   "tier": 3,
+   "deps": [],
+   "title": "Every visit starts in B or as the harmless 3-step C-visit (EntryShape)",
+   "body": "Prove that from step 6 on, whenever the head steps from cell 0 onto cell 1, the state is B, or it is C reading a 2 with a nonzero cell after it. The C case then lasts exactly 3 steps (cVisit in Lemmas.lean). Held for every visit up to 3 × 10⁹ steps; the only exception is the C-visit at step 5.",
+   "target": "EntryShape",
+   "deliver": "lean/WilyCoyote/Proofs/EntryShape.lean",
+   "checker": "Automatic: a theorem WilyCoyote.Solved.EntryShape with exactly the type WilyCoyote.Targets.EntryShape, standard axioms only. Merged and recorded with no human step.",
+   "project": "wily-coyote",
+   "proposedBy": "seed",
+   "added": "2026-12-12",
+   "critical": true
+  },
+  {
+   "id": "WC-109",
+   "area": "Counter",
+   "status": "conjecture",
+   "tier": 4,
+   "deps": [
+    "WC-113",
+    "WC-111",
+    "WC-112"
+   ],
+   "title": "The counter never hands a B-visit a dangerous word (OrbitAvoidsDanger)",
+   "body": "Prove that no B-visit of the machine starts on a word the danger automaton accepts. Held for every visit up to 3 × 10⁹ steps (22,359 B-visits). WC-113 reduces it to the word-only statement WC-112 plus WC-111.",
+   "target": "OrbitAvoidsDanger",
+   "deliver": "lean/WilyCoyote/Proofs/OrbitAvoidsDanger.lean",
+   "checker": "Automatic: a theorem WilyCoyote.Solved.OrbitAvoidsDanger with exactly the type WilyCoyote.Targets.OrbitAvoidsDanger, standard axioms only. Merged and recorded with no human step.",
+   "project": "wily-coyote",
+   "proposedBy": "seed",
+   "added": "2026-12-12",
+   "critical": true
+  },
+  {
+   "id": "WC-110",
+   "area": "Bridges",
+   "status": "open",
+   "tier": 3,
+   "deps": [
+    "WC-105",
+    "WC-106",
+    "WC-107",
+    "WC-108",
+    "WC-109"
+   ],
+   "title": "Bridge: the visit pieces give NeverBTwoAtRightEnd (NeverBTwoFromVisits)",
+   "body": "Prove that WC-105 to WC-109 together give WC-095. Take a moment when B reads 2 on the last cell; go back to the last time the head stepped from cell 0 onto cell 1. If that visit started in C, cVisit (Lemmas.lean) shows it ends in 3 steps without B. If it started in B, the frame lemma turns the real run into the isolated one, so BVisitDanger says the starting word was dangerous, contradicting OrbitAvoidsDanger. The first few steps can be checked by computation. Long, but no new insight about the machine.",
+   "target": "NeverBTwoFromVisits",
+   "deliver": "lean/WilyCoyote/Proofs/NeverBTwoFromVisits.lean",
+   "checker": "Automatic: a theorem WilyCoyote.Solved.NeverBTwoFromVisits with exactly the type WilyCoyote.Targets.NeverBTwoFromVisits, standard axioms only. Merged and recorded with no human step.",
+   "project": "wily-coyote",
+   "proposedBy": "seed",
+   "added": "2026-12-12",
+   "critical": true
+  },
+  {
+   "id": "WC-111",
+   "area": "Counter",
+   "status": "conjecture",
+   "tier": 3,
+   "deps": [
+    "WC-105",
+    "WC-108"
+   ],
+   "title": "The machine follows the counter's tick (MachineFollowsTick)",
+   "body": "Prove that from step 17 on, every B-visit of the machine starts on a word of Counter: the words obtained from 1 2 2 by repeatedly applying Tick (an isolated B-visit, then the 3-step C-step). Held for every visit up to 3 × 10⁹ steps: all 22,357 ticks match (tools/check_counter_tick.c). The frame lemma (WC-105) turns each real B-visit into the isolated one; EntryShape (WC-108) makes each C-visit the C-step.",
+   "target": "MachineFollowsTick",
+   "deliver": "lean/WilyCoyote/Proofs/MachineFollowsTick.lean",
+   "checker": "Automatic: a theorem WilyCoyote.Solved.MachineFollowsTick with exactly the type WilyCoyote.Targets.MachineFollowsTick, standard axioms only. Merged and recorded with no human step.",
+   "project": "wily-coyote",
+   "proposedBy": "seed",
+   "added": "2026-12-12",
+   "critical": true
+  },
+  {
+   "id": "WC-112",
+   "area": "Counter",
+   "status": "conjecture",
+   "tier": 4,
+   "deps": [
+    "WC-114",
+    "WC-115"
+   ],
+   "title": "The core, about words only: no word of the counter is dangerous (CounterSafe)",
+   "body": "Prove that no word in Counter is accepted by the 4-state danger automaton. This is the whole open problem with the machine stripped away: only words, the Tick step and a small automaton. Held for the first 22,359 counter words (to 3 × 10⁹ machine steps). Useful facts: the automaton reads the same backwards, so a word ending in 2 2 or 2 1 1 is never dangerous, and 87% of counter words end that way; a tick only rewrites the cells its B-visit reaches, and only 29 of 44,718 visits came within 2 cells of the right end.",
+   "target": "CounterSafe",
+   "deliver": "lean/WilyCoyote/Proofs/CounterSafe.lean",
+   "checker": "Automatic: a theorem WilyCoyote.Solved.CounterSafe with exactly the type WilyCoyote.Targets.CounterSafe, standard axioms only. Merged and recorded with no human step.",
+   "project": "wily-coyote",
+   "proposedBy": "seed",
+   "added": "2026-12-12",
+   "critical": true
+  },
+  {
+   "id": "WC-113",
+   "area": "Bridges",
+   "status": "open",
+   "tier": 2,
+   "deps": [
+    "WC-111",
+    "WC-112"
+   ],
+   "title": "Bridge: following the tick plus a safe counter give OrbitAvoidsDanger (OrbitFromCounter)",
+   "body": "Prove that MachineFollowsTick and CounterSafe imply OrbitAvoidsDanger. The only B-visit before step 17 is at step 1, on the word 0, which is not dangerous; check it by computation.",
+   "target": "OrbitFromCounter",
+   "deliver": "lean/WilyCoyote/Proofs/OrbitFromCounter.lean",
+   "checker": "Automatic: a theorem WilyCoyote.Solved.OrbitFromCounter with exactly the type WilyCoyote.Targets.OrbitFromCounter, standard axioms only. Merged and recorded with no human step.",
+   "project": "wily-coyote",
+   "proposedBy": "seed",
+   "added": "2026-12-12",
+   "critical": true
+  },
+  {
+   "id": "WC-114",
+   "area": "Counter",
+   "status": "open",
+   "tier": 2,
+   "deps": [],
+   "title": "A B-visit has only one possible result (BVisitDeterministic)",
+   "body": "Prove that if a word's isolated B-visit can end with word v and with word v', then v = v'. The machine is deterministic and BVisit takes the first time the head reaches cell 0. Handy for reasoning about Counter.",
+   "target": "BVisitDeterministic",
+   "deliver": "lean/WilyCoyote/Proofs/BVisitDeterministic.lean",
+   "checker": "Automatic: a theorem WilyCoyote.Solved.BVisitDeterministic with exactly the type WilyCoyote.Targets.BVisitDeterministic, standard axioms only. Merged and recorded with no human step.",
+   "project": "wily-coyote",
+   "proposedBy": "seed",
+   "added": "2026-12-12"
+  },
+  {
+   "id": "WC-115",
+   "area": "Counter",
+   "status": "conjecture",
+   "tier": 3,
+   "deps": [
+    "WC-114"
+   ],
+   "title": "The counter's words never contain a 0 (CounterZeroFree)",
+   "body": "Prove that no word in Counter contains a 0. Held for the first 22,359 counter words. Needed to apply WC-106 to counter words.",
+   "target": "CounterZeroFree",
+   "deliver": "lean/WilyCoyote/Proofs/CounterZeroFree.lean",
+   "checker": "Automatic: a theorem WilyCoyote.Solved.CounterZeroFree with exactly the type WilyCoyote.Targets.CounterZeroFree, standard axioms only. Merged and recorded with no human step.",
+   "project": "wily-coyote",
+   "proposedBy": "seed",
+   "added": "2026-12-12"
   }
  ]
 }
