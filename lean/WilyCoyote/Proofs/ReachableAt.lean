@@ -145,4 +145,12 @@ theorem stepP_pos (d c : Config) (p p' : Int)
   cases ds <;> cases dx <;> cases dl <;> cases dr <;>
     simp [stepP, coyote, move] at h ⊢
   all_goals omega
+
+theorem at_predecessor_pos : ∀ (n : Nat) (c : Config) (p : Int),
+    At (n + 1) c p → ∃ d q, At n d q ∧ (p = q + 1 ∨ p = q - 1) := by
+  intro n c p h
+  rcases at_predecessor n c p h with ⟨d, q, hd, hstep⟩
+  rcases stepP_pos d c q p hstep with hp | hp
+  · exact ⟨d, q, hd, Or.inl hp⟩
+  · exact ⟨d, q, hd, Or.inr hp⟩
 end WilyCoyote.Solved
