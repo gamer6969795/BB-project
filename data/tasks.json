@@ -197,7 +197,7 @@
   {
    "id": "WC-075",
    "area": "Invariants",
-   "status": "conjecture",
+   "status": "checked",
    "tier": 2,
    "deps": [],
    "title": "When C reads 1, the two cells to its left are 2 then 1 (CReadsOneContext)",
@@ -207,7 +207,17 @@
    "checker": "Automatic: a theorem WilyCoyote.Solved.CReadsOneContext with exactly the type WilyCoyote.Targets.CReadsOneContext, standard axioms only. Merged and recorded with no human step.",
    "project": "wily-coyote",
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "verdict": {
+    "by": "Lean (automatic)",
+    "date": "2026-12-12",
+    "target": "CReadsOneContext",
+    "proof": "lean/WilyCoyote/Proofs/CReadsOneContext.lean",
+    "theorem": "WilyCoyote.Solved.CReadsOneContext",
+    "solver": "opfromthestart",
+    "pr": 8
+   },
+   "verdictDate": "2026-12-12"
   },
   {
    "id": "WC-076",

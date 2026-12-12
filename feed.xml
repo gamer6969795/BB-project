@@ -43,6 +43,13 @@
     <summary>Prove the shift rule: from state C reading 1 with 2, 1 to its left and (2 1)ᵏ to its right, after exactly 4k steps the machine is again in C reading 1, 2k cells further right, with the tape unchanged. True for any surrounding tape (checked on concrete tapes for small k). Induction on k. A building block for a fast verified simulator. The k = 1 case is already proved (walk_one_cycle in Lemmas.lean).</summary>
   </entry>
   <entry>
+    <title>Checked: WC-075 When C reads 1, the two cells to its left are 2 then 1 (CReadsOneContext) by opfromthestart</title>
+    <link href="https://gamer6969795.github.io/BB-project/#WC-075"/>
+    <id>tag:gamer6969795.github.io,2026:verdict/WC-075/checked</id>
+    <updated>2026-12-12T12:00:00Z</updated>
+    <summary>Prove that whenever state C reads a 1, the cell just left of the head is a 2 and the one beyond it is a 1. Held at every step to 3 × 10⁹. This is a stronger form of WC-034 (CRunsShort), which follows from it in a few lines; stronger invariants are often easier to prove by induction. Submit both proofs in one pull request to settle both tasks. The easy route: the only ways into C are from B reading 2 or from C reading 1 (enterC in Lemmas.lean). From B, enterC_fromB plus bLeftIsOne give 2, 1 to the left; from C reading 1, cStep_fromOne shows C next reads a 2, not a 1.</summary>
+  </entry>
+  <entry>
     <title>The board opens with 7 Lean targets on Wily Coyote</title>
     <link href="https://gamer6969795.github.io/BB-project/"/>
     <id>tag:gamer6969795.github.io,2026:board/opened</id>
