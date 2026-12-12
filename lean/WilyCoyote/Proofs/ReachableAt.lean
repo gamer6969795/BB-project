@@ -105,4 +105,17 @@ theorem step_to_B_at_one (d c : Config) (p : Int)
     cases hcfg
     simp at hc ⊢
     try rfl
+
+theorem step_to_C_at_one (d c : Config) (p : Int)
+    (h : stepP (d, p) = some (c, 1)) (hc : c.state = C) (hp : p = 0) :
+    d.state = B ∧ d.head = s2 ∧ c.head = d.rightSym ∧ c.right = d.right.tail := by
+  rcases d with ⟨ds, dl, dx, dr⟩
+  cases ds <;> cases dx <;> cases dl <;> cases dr <;>
+    simp [stepP, step, coyote, move] at h ⊢
+  all_goals
+    rcases h with ⟨hcfg, hpos⟩
+    cases hcfg
+    simp at hc ⊢
+    try { omega }
+    try rfl
 end WilyCoyote.Solved
