@@ -361,4 +361,34 @@ theorem at_add : ∀ (a k : Nat) (c d : Config) (q p : Int),
               injection hrun with hp
               cases hp
               exact at_step_forward (a + k) e r d p (ih c e q r hc hmid) hstep
+
+theorem runP_split : ∀ (a k : Nat) (s0 : Config × Int) (c : Config) (p : Int),
+    runP (a + k) s0 = some (c, p) →
+    ∃ e q, runP a s0 = some (e, q) ∧ runP k (e, q) = some (c, p) := by
+  intro a k
+  induction k with
+  | zero =>
+      intro s0 c p h
+      refine ⟨c, p, ?_, rfl⟩
+      simpa using h
+  | succ k ih =>
+      intro s0 c p h
+      have h' : runP (a + k + 1) s0 = some (c, p) := by simpa [Nat.add_assoc] using h
+      rw [runP_succ_last] at h'
+      cases hmid : runP (a + k) s0 with
+      | none => simp [hmid] at h'
+      | some b =>
+          rcases b with ⟨f, r⟩
+          simp only [hmid, Option.bind_some] at h'
+          cases hstep : stepP (f, r) with
+          | none => simp [hstep] at h'
+          | some b =>
+              rcases b with ⟨c', p'⟩
+              rw [hstep] at h'
+              injection h' with hp
+              cases hp
+              rcases ih s0 f r hmid with ⟨e, q, hrun, hrest⟩
+              refine ⟨e, q, hrun, ?_⟩
+              rw [runP_succ_last, hrest]
+              simpa [hstep]
 end WilyCoyote.Solved
