@@ -526,6 +526,10 @@ theorem b_entry_pred_right_zero_free (hEWZF : _root_.WilyCoyote.Targets.EntryWor
     have hy' : y ∈ e.head :: e.right := by simpa [hw] using hy
     exact hz y hy'
 
+theorem leftSym_cons (s : St) (b : Sym) (t : List Sym) (x : Sym) (r : List Sym) :
+    (⟨s, b :: t, x, r⟩ : Config).leftSym = b := by
+  rfl
+
 theorem last_crossing_safe : ∀ (n : Nat) (c : Config) (p : Int),
     At n c p → 1 ≤ p →
     ∃ m d e, m < n ∧ At m d 0 ∧ At (m + 1) e 1 ∧
