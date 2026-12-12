@@ -562,6 +562,16 @@ theorem rightSym_nil (s : St) (l : List Sym) (x : Sym) :
     (⟨s, l, x, []⟩ : Config).rightSym = s0 := by
   rfl
 
+theorem b_entry_right_nil_head : ∀ (n : Nat) (d e : Config),
+    At n d 0 → At (n + 1) e 1 → e.state = B → d.right = [] → e.head = s0 := by
+  intro n d e hd he hB hnil
+  rcases b_entry_pred n d e hd he hB with ⟨hds, hdx, hhead, hright⟩
+  rcases d with ⟨ds, dl, dx, dr⟩
+  simp at hnil
+  subst dr
+  rw [rightSym_nil ds dl dx] at hhead
+  exact hhead
+
 theorem last_crossing_safe : ∀ (n : Nat) (c : Config) (p : Int),
     At n c p → 1 ≤ p →
     ∃ m d e, m < n ∧ At m d 0 ∧ At (m + 1) e 1 ∧
