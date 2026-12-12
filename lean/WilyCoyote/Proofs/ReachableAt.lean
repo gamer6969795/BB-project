@@ -281,4 +281,29 @@ theorem exists_zero_to_one_between : ∀ (k : Nat) (a : Nat) (c d : Config) (q :
       · have hq' : 1 ≤ q' := by omega
         rcases ih a c d' q' hstart hd' hq' with ⟨t, e, f, hta, htk, he, hef⟩
         exact ⟨t, e, f, hta, by omega, he, hef⟩
+
+theorem post_last_pos : ∀ (n : Nat) (c : Config) (p : Int),
+    At n c p → 1 ≤ p →
+    ∀ m d e, m < n → At m d 0 → At (m + 1) e 1 →
+      (∀ m' d' e', m' < n → At m' d' 0 → At (m' + 1) e' 1 → m' ≤ m) →
+      ∀ j f q, m + 1 ≤ j → j < n → At j f q → 1 ≤ q := by
+  intro n c p hc hp m d e hm hd he hmax j f q hjlo hjhi hf
+  by_cases hq : 1 ≤ q
+  · exact hq
+  · exfalso
+    have hqle : q ≤ 0 := by omega
+    have hadd1 : (m + 1) + (j - (m + 1)) = j := Nat.add_sub_of_le hjlo
+    have hstart : At (m + 1) e 1 := he
+    have htarget : At ((m + 1) + (j - (m + 1))) f q := by simpa [hadd1] using hf
+    rcases exists_one_to_zero (j - (m + 1)) (m + 1) e f q hstart htarget hqle with
+      ⟨t, g, h, htg, htj, htg1, hth0⟩
+    have ht1n : t + 1 ≤ n := by omega
+    have hn_eq : (t + 1) + (n - (t + 1)) = n := Nat.add_sub_of_le ht1n
+    have htarget2 : At ((t + 1) + (n - (t + 1))) c p := by simpa [hn_eq] using hc
+    rcases exists_zero_to_one_between (n - (t + 1)) (t + 1) h c p hth0 htarget2 hp with
+      ⟨t', g', h', ht't, ht'n, ht'0, ht'1⟩
+    have ht'n' : t' < n := by omega
+    have hgt : m < t' := by omega
+    have hle := hmax t' g' h' ht'n' ht'0 ht'1
+    omega
 end WilyCoyote.Solved
