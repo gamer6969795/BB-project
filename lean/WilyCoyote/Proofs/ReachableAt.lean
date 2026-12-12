@@ -404,6 +404,33 @@ theorem not_dangerous_s2s1 : ¬ Dangerous [s2, s1] := by
   unfold Dangerous dangerRun
   simp [dangerStep]
 
+theorem run_of_runP : ∀ (n : Nat) (c : Config) (p : Int),
+    runP n (init, 0) = some (c, p) → run coyote n init = some c := by
+  intro n
+  induction n with
+  | zero =>
+      intro c p h
+      simp [runP, run] at h ⊢
+      exact h.1
+  | succ n ih =>
+      intro c p h
+      rw [runP_succ_last] at h
+      cases hmid : runP n (init, 0) with
+      | none => simp [hmid] at h
+      | some b =>
+          rcases b with ⟨d, q⟩
+          simp only [hmid, Option.bind_some] at h
+          cases hstep : stepP (d, q) with
+          | none => simp [hstep] at h
+          | some b =>
+              rcases b with ⟨c', p'⟩
+              rw [hstep] at h
+              injection h with hp
+              cases hp
+              rw [run_succ_last]
+              rw [ih d q hmid]
+              simpa using stepP_fst d c q p hstep
+
 theorem last_crossing_safe : ∀ (n : Nat) (c : Config) (p : Int),
     At n c p → 1 ≤ p →
     ∃ m d e, m < n ∧ At m d 0 ∧ At (m + 1) e 1 ∧
