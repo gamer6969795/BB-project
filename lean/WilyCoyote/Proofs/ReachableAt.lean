@@ -78,4 +78,11 @@ theorem at_predecessor : ∀ (n : Nat) (c : Config) (p : Int),
           injection h with hpair
           cases hpair
           exact ⟨d, q, hprev, hstep⟩
+
+theorem at_step_forward : ∀ (n : Nat) (c : Config) (p : Int) (c' : Config) (p' : Int),
+    At n c p → stepP (c, p) = some (c', p') → At (n + 1) c' p' := by
+  intro n c p c' p' h hstep
+  unfold At at h ⊢
+  rw [runP_succ_last, h]
+  simp [hstep]
 end WilyCoyote.Solved
