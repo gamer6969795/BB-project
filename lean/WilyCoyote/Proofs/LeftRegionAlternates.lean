@@ -20,21 +20,21 @@ Based on the Wily Coyote holdout description at https://wiki.bbchallenge.org/wik
 namespace WilyCoyote.Solved
 open Sym St
 
-private def nxt : Sym → Sym
+def nxt : Sym → Sym
   | s0 => s2 | s1 => s2 | s2 => s1
 
-private def phase (q : St) (x : Sym) : Sym :=
+def phase (q : St) (x : Sym) : Sym :=
   match q, x with
   | A, s0 => s2 | A, s1 => s1 | A, s2 => s2
   | B, s2 => s1
   | C, s1 => s2 | C, s2 => s0
   | _, _ => s0
 
-private def Alt (c : Config) (p : Int) : Prop :=
+def Alt (c : Config) (p : Int) : Prop :=
   ∀ i, i < c.left.length → p - 1 - (i : Int) ≤ 0 →
     c.left.getD i s0 = if (c.left.length - 1 - i) % 2 = 0 then s1 else s2
 
-private def ParOK (c : Config) (p : Int) : Prop :=
+def ParOK (c : Config) (p : Int) : Prop :=
   p ≤ 0 →
     ((c.state = A → c.head = s0 → c.left.length % 2 = 0) ∧
      (c.state = A → c.head = s1 → c.left.length % 2 = 0) ∧
@@ -44,20 +44,20 @@ private def ParOK (c : Config) (p : Int) : Prop :=
      (c.state = C → c.head = s2 → c.left.length % 2 = 1) ∧
      (c.state = B → c.head = s2))
 
-private def RHeadOK (c : Config) (p : Int) : Prop :=
+def RHeadOK (c : Config) (p : Int) : Prop :=
   p ≤ -1 → c.rightSym = phase c.state c.head
 
-private def RTailOK (c : Config) (p : Int) : Prop :=
+def RTailOK (c : Config) (p : Int) : Prop :=
   ∀ j, 1 ≤ j → j < c.right.length → p + (j : Int) ≤ -1 →
     c.right.getD j s0 = nxt (c.right.getD (j - 1) s0)
 
-private def EmptyOK (c : Config) (p : Int) : Prop :=
+def EmptyOK (c : Config) (p : Int) : Prop :=
   c.left = [] → c.right = [] → p = 0
 
-private def HiOK (c : Config) (p : Int) : Prop := 0 ≤ p + (c.right.length : Int)
-private def BLeftNE (c : Config) : Prop := c.state = B → c.left ≠ []
+def HiOK (c : Config) (p : Int) : Prop := 0 ≤ p + (c.right.length : Int)
+def BLeftNE (c : Config) : Prop := c.state = B → c.left ≠ []
 
-private def Inv (c : Config) (p : Int) : Prop :=
+def Inv (c : Config) (p : Int) : Prop :=
   Alt c p ∧ ParOK c p ∧ RHeadOK c p ∧ RTailOK c p ∧ EmptyOK c p ∧
     HiOK c p ∧ BLeftNE c
 
@@ -314,46 +314,71 @@ private theorem rhead_shift (a : Sym) (t : List Sym) (q : Int) (ph : Sym) (targe
       rw [ha] at h1
       simpa [hlink] using h1
 
-theorem LeftRegionAlternates : Targets.LeftRegionAlternates := by
-  have H : ∀ n c p, At n c p → Inv c p := by
-    intro n
-    induction n with
-    | zero =>
-        intro c p hat
-        unfold At at hat
-        simp only [runP, Option.some.injEq] at hat
-        rcases hat with ⟨rfl, rfl⟩
-        simp [Inv, Alt, ParOK, RHeadOK, RTailOK, EmptyOK, HiOK, BLeftNE, phase, init]
-    | succ k ih =>
-        intro c p hat
-        unfold At at hat
-        rw [runP_succ_last] at hat
-        cases hk : runP k (init, 0) with
-        | none => simp [hk] at hat
-        | some bq =>
-            simp only [hk, Option.bind_some] at hat
-            rcases bq with ⟨b, q⟩
-            have halt := ih b q hk
-            have hAlt := halt.1
-            have hPar := halt.2.1
-            have hRH := halt.2.2.1
-            have hRT := halt.2.2.2.1
-            have hEmpty := halt.2.2.2.2.1
-            have hHi := halt.2.2.2.2.2.1
-            have hBL := halt.2.2.2.2.2.2
-            rcases b with ⟨st, l, x, r⟩
-            cases st <;> cases x <;> cases l <;> cases r <;>
-              simp [stepP, step, coyote, move] at hat hAlt hPar hRH hRT hEmpty hHi hBL ⊢
-            all_goals
-              try contradiction
-              rcases hat with ⟨rfl, rfl⟩
-              simp [Inv, Alt, ParOK, RHeadOK, RTailOK, EmptyOK, HiOK, BLeftNE, phase, nxt, Config.rightSym] at hAlt hPar hRH hRT hEmpty hHi hBL ⊢
-            case some.A.s0.nil.nil =>
-              constructor <;> omega
-            case some.A.s0.nil.cons =>
-              rename_i aR tR
-              constructor
-              · intro hc; exact hRH (by omega)
+theorem LeftRegionInvariant : ∀ n c p, At n c p → Inv c p := by
+  intro n
+  induction n with
+  | zero =>
+      intro c p hat
+      unfold At at hat
+      simp only [runP, Option.some.injEq] at hat
+      rcases hat with ⟨rfl, rfl⟩
+      simp [Inv, Alt, ParOK, RHeadOK, RTailOK, EmptyOK, HiOK, BLeftNE, phase, init]
+  | succ k ih =>
+      intro c p hat
+      unfold At at hat
+      rw [runP_succ_last] at hat
+      cases hk : runP k (init, 0) with
+      | none => simp [hk] at hat
+      | some bq =>
+          simp only [hk, Option.bind_some] at hat
+          rcases bq with ⟨b, q⟩
+          have halt := ih b q hk
+          have hAlt := halt.1
+          have hPar := halt.2.1
+          have hRH := halt.2.2.1
+          have hRT := halt.2.2.2.1
+          have hEmpty := halt.2.2.2.2.1
+          have hHi := halt.2.2.2.2.2.1
+          have hBL := halt.2.2.2.2.2.2
+          rcases b with ⟨st, l, x, r⟩
+          cases st <;> cases x <;> cases l <;> cases r <;>
+            simp [stepP, step, coyote, move] at hat hAlt hPar hRH hRT hEmpty hHi hBL ⊢
+          all_goals
+            try contradiction
+            rcases hat with ⟨rfl, rfl⟩
+            simp [Inv, Alt, ParOK, RHeadOK, RTailOK, EmptyOK, HiOK, BLeftNE, phase, nxt, Config.rightSym] at hAlt hPar hRH hRT hEmpty hHi hBL ⊢
+          case some.A.s0.nil.nil =>
+            constructor <;> omega
+          case some.A.s0.nil.cons =>
+            rename_i aR tR
+            constructor
+            · intro hc; exact hRH (by omega)
+            · constructor
+              · intro hc
+                have hq : q ≤ -1 := by omega
+                have hh := hRH hq
+                have hs := rhead_shift aR tR q s2 s1 hRH hRT hHi rfl hc
+                simpa [hh] using hs
+              · constructor
+                · exact rtail_shift (aR :: tR) q hRT
+                · omega
+          case some.A.s0.cons.nil =>
+            rename_i aL tL
+            constructor
+            · apply alt_prepend s1 aL tL q hAlt
+              intro hq
+              have hp := hPar hq
+              simp [hp]
+            · constructor <;> omega
+          case some.A.s0.cons.cons =>
+            rename_i aL tL aR tR
+            constructor
+            · apply alt_prepend s1 aL tL q hAlt
+              intro hq
+              have hp := hPar hq
+              simp [hp]
+            · constructor
+              · exact par_shift_B tL q aR hPar hRH
               · constructor
                 · intro hc
                   have hq : q ≤ -1 := by omega
@@ -363,304 +388,281 @@ theorem LeftRegionAlternates : Targets.LeftRegionAlternates := by
                 · constructor
                   · exact rtail_shift (aR :: tR) q hRT
                   · omega
-            case some.A.s0.cons.nil =>
-              rename_i aL tL
-              constructor
-              · apply alt_prepend s1 aL tL q hAlt
-                intro hq
-                have hp := hPar hq
-                simp [hp]
+          case some.A.s1.nil.nil =>
+            constructor
+            · intro j hj hj0; omega
+            · omega
+          case some.A.s1.nil.cons =>
+            rename_i aR tR
+            constructor
+            · have hHead : q ≤ -1 → aR = nxt s2 := by
+                  intro hq
+                  have h := hRH hq
+                  simpa [nxt] using h
+              exact rtail_prepend s2 (aR :: tR) q hHead hRT
+            · omega
+          case some.A.s1.cons.nil =>
+            rename_i aL tL
+            constructor
+            · exact alt_drop aL tL q hAlt
+            · constructor
+              · intro hc
+                exact par_drop aL tL q hAlt hc
+              · constructor
+                · intro hc
+                  have hq : q ≤ 0 := by omega
+                  have hp := hPar hq
+                  have ha := hAlt 0 (by simp) (by omega)
+                  have ht : tL.length % 2 = 1 := by omega
+                  simp [ht] at ha
+                  simp [ha]
+                · constructor
+                  · intro j hj hjlen; omega
+                  · omega
+          case some.A.s1.cons.cons =>
+            rename_i aL tL aR tR
+            constructor
+            · exact alt_drop aL tL q hAlt
+            · constructor
+              · intro hc
+                exact par_drop aL tL q hAlt hc
+              · constructor
+                · intro hc
+                  have hq : q ≤ 0 := by omega
+                  have hp := hPar hq
+                  have ha := hAlt 0 (by simp) (by omega)
+                  have ht : tL.length % 2 = 1 := by omega
+                  simp [ht] at ha
+                  simp [ha]
+                · constructor
+                  · have hHead : q ≤ -1 → aR = nxt s2 := by
+                      intro hq
+                      have h := hRH hq
+                      simpa [nxt] using h
+                    exact rtail_prepend s2 (aR :: tR) q hHead hRT
+                  · omega
+          case some.A.s2.nil.nil =>
+            exfalso; omega
+          case some.A.s2.nil.cons =>
+            rename_i aR tR
+            constructor
+            · omega
+            · constructor
+              · have hHead : q ≤ -1 → aR = nxt s1 := by
+                  intro hq
+                  have h := hRH hq
+                  simpa [nxt] using h
+                exact rtail_prepend s1 (aR :: tR) q hHead hRT
+              · omega
+          case some.A.s2.cons.nil =>
+            rename_i aL tL
+            constructor
+            · exact alt_drop aL tL q hAlt
+            · constructor
+              · intro hc
+                exact par_drop aL tL q hAlt hc
+              · constructor
+                · intro hc
+                  have hq : q ≤ 0 := by omega
+                  have hp := hPar hq
+                  have ha := hAlt 0 (by simp) (by omega)
+                  have ht : tL.length % 2 = 0 := by omega
+                  simp [ht] at ha
+                  simp [ha]
+                · constructor
+                  · intro j hj hjlen; omega
+                  · omega
+          case some.A.s2.cons.cons =>
+            rename_i aL tL aR tR
+            constructor
+            · exact alt_drop aL tL q hAlt
+            · constructor
+              · intro hc
+                exact par_drop aL tL q hAlt hc
+              · constructor
+                · intro hc
+                  have hq : q ≤ 0 := by omega
+                  have hp := hPar hq
+                  have ha := hAlt 0 (by simp) (by omega)
+                  have ht : tL.length % 2 = 0 := by omega
+                  simp [ht] at ha
+                  simp [ha]
+                · constructor
+                  · have hHead : q ≤ -1 → aR = nxt s1 := by
+                      intro hq
+                      have h := hRH hq
+                      simpa [nxt] using h
+                    exact rtail_prepend s1 (aR :: tR) q hHead hRT
+                  · omega
+          case some.B.s0.cons.nil =>
+            rename_i aL tL
+            constructor
+            · exact alt_drop aL tL q hAlt
+            · constructor
+              · intro hc
+                exact par_drop aL tL q hAlt hc
+              · constructor
+                · intro hc; omega
+                · constructor
+                  · intro j hj hjlen; omega
+                  · omega
+          case some.B.s0.cons.cons =>
+            rename_i aL tL aR tR
+            constructor
+            · exact alt_drop aL tL q hAlt
+            · constructor
+              · intro hc
+                exact par_drop aL tL q hAlt hc
+              · constructor
+                · intro hc; omega
+                · constructor
+                  · intro j hj hjlen hc; omega
+                  · omega
+          case some.B.s1.cons.nil =>
+            rename_i aL tL
+            constructor
+            · apply alt_prepend s0 aL tL q hAlt
+              intro hq; omega
+            · constructor
+              · intro hc; omega
               · constructor <;> omega
-            case some.A.s0.cons.cons =>
-              rename_i aL tL aR tR
-              constructor
-              · apply alt_prepend s1 aL tL q hAlt
-                intro hq
-                have hp := hPar hq
-                simp [hp]
-              · constructor
-                · exact par_shift_B tL q aR hPar hRH
-                · constructor
-                  · intro hc
-                    have hq : q ≤ -1 := by omega
-                    have hh := hRH hq
-                    have hs := rhead_shift aR tR q s2 s1 hRH hRT hHi rfl hc
-                    simpa [hh] using hs
-                  · constructor
-                    · exact rtail_shift (aR :: tR) q hRT
-                    · omega
-            case some.A.s1.nil.nil =>
-              constructor
-              · intro j hj hj0; omega
-              · omega
-            case some.A.s1.nil.cons =>
-              rename_i aR tR
-              constructor
-              · have hHead : q ≤ -1 → aR = nxt s2 := by
-                    intro hq
-                    have h := hRH hq
-                    simpa [nxt] using h
-                exact rtail_prepend s2 (aR :: tR) q hHead hRT
-              · omega
-            case some.A.s1.cons.nil =>
-              rename_i aL tL
-              constructor
-              · exact alt_drop aL tL q hAlt
-              · constructor
-                · intro hc
-                  exact par_drop aL tL q hAlt hc
-                · constructor
-                  · intro hc
-                    have hq : q ≤ 0 := by omega
-                    have hp := hPar hq
-                    have ha := hAlt 0 (by simp) (by omega)
-                    have ht : tL.length % 2 = 1 := by omega
-                    simp [ht] at ha
-                    simp [ha]
-                  · constructor
-                    · intro j hj hjlen; omega
-                    · omega
-            case some.A.s1.cons.cons =>
-              rename_i aL tL aR tR
-              constructor
-              · exact alt_drop aL tL q hAlt
-              · constructor
-                · intro hc
-                  exact par_drop aL tL q hAlt hc
-                · constructor
-                  · intro hc
-                    have hq : q ≤ 0 := by omega
-                    have hp := hPar hq
-                    have ha := hAlt 0 (by simp) (by omega)
-                    have ht : tL.length % 2 = 1 := by omega
-                    simp [ht] at ha
-                    simp [ha]
-                  · constructor
-                    · have hHead : q ≤ -1 → aR = nxt s2 := by
-                        intro hq
-                        have h := hRH hq
-                        simpa [nxt] using h
-                      exact rtail_prepend s2 (aR :: tR) q hHead hRT
-                    · omega
-            case some.A.s2.nil.nil =>
-              exfalso; omega
-            case some.A.s2.nil.cons =>
-              rename_i aR tR
-              constructor
-              · omega
-              · constructor
-                · have hHead : q ≤ -1 → aR = nxt s1 := by
-                    intro hq
-                    have h := hRH hq
-                    simpa [nxt] using h
-                  exact rtail_prepend s1 (aR :: tR) q hHead hRT
-                · omega
-            case some.A.s2.cons.nil =>
-              rename_i aL tL
-              constructor
-              · exact alt_drop aL tL q hAlt
-              · constructor
-                · intro hc
-                  exact par_drop aL tL q hAlt hc
-                · constructor
-                  · intro hc
-                    have hq : q ≤ 0 := by omega
-                    have hp := hPar hq
-                    have ha := hAlt 0 (by simp) (by omega)
-                    have ht : tL.length % 2 = 0 := by omega
-                    simp [ht] at ha
-                    simp [ha]
-                  · constructor
-                    · intro j hj hjlen; omega
-                    · omega
-            case some.A.s2.cons.cons =>
-              rename_i aL tL aR tR
-              constructor
-              · exact alt_drop aL tL q hAlt
-              · constructor
-                · intro hc
-                  exact par_drop aL tL q hAlt hc
-                · constructor
-                  · intro hc
-                    have hq : q ≤ 0 := by omega
-                    have hp := hPar hq
-                    have ha := hAlt 0 (by simp) (by omega)
-                    have ht : tL.length % 2 = 0 := by omega
-                    simp [ht] at ha
-                    simp [ha]
-                  · constructor
-                    · have hHead : q ≤ -1 → aR = nxt s1 := by
-                        intro hq
-                        have h := hRH hq
-                        simpa [nxt] using h
-                      exact rtail_prepend s1 (aR :: tR) q hHead hRT
-                    · omega
-            case some.B.s0.cons.nil =>
-              rename_i aL tL
-              constructor
-              · exact alt_drop aL tL q hAlt
-              · constructor
-                · intro hc
-                  exact par_drop aL tL q hAlt hc
-                · constructor
-                  · intro hc; omega
-                  · constructor
-                    · intro j hj hjlen; omega
-                    · omega
-            case some.B.s0.cons.cons =>
-              rename_i aL tL aR tR
-              constructor
-              · exact alt_drop aL tL q hAlt
-              · constructor
-                · intro hc
-                  exact par_drop aL tL q hAlt hc
-                · constructor
-                  · intro hc; omega
-                  · constructor
-                    · intro j hj hjlen hc; omega
-                    · omega
-            case some.B.s1.cons.nil =>
-              rename_i aL tL
-              constructor
-              · apply alt_prepend s0 aL tL q hAlt
-                intro hq; omega
-              · constructor
-                · intro hc; omega
-                · constructor <;> omega
-            case some.B.s1.cons.cons =>
-              rename_i aL tL aR tR
-              constructor
-              · apply alt_prepend s0 aL tL q hAlt
-                intro hq; omega
+          case some.B.s1.cons.cons =>
+            rename_i aL tL aR tR
+            constructor
+            · apply alt_prepend s0 aL tL q hAlt
+              intro hq; omega
+            · constructor
+              · intro hc; omega
               · constructor
                 · intro hc; omega
                 · constructor
-                  · intro hc; omega
-                  · constructor
-                    · exact rtail_shift (aR :: tR) q hRT
-                    · omega
-            case some.B.s2.cons.nil =>
-              rename_i aL tL
-              constructor
-              · apply alt_prepend s2 aL tL q hAlt
-                intro hq
-                have hp := hPar hq
-                simp [hp]
-              · omega
-            case some.B.s2.cons.cons =>
-              rename_i aL tL aR tR
-              constructor
-              · apply alt_prepend s2 aL tL q hAlt
-                intro hq
-                have hp := hPar hq
-                simp [hp]
-              · constructor
-                · exact par_shift_C tL q aR hPar hRH
-                · constructor
-                  · intro hc
-                    have hq : q ≤ -1 := by omega
-                    have hh := hRH hq
-                    have hs := rhead_shift aR tR q s1 s2 hRH hRT hHi rfl hc
-                    simpa [hh] using hs
-                  · constructor
-                    · exact rtail_shift (aR :: tR) q hRT
-                    · omega
-            case some.C.s1.nil.nil =>
-              constructor
-              · intro j hj hj0; omega
-              · omega
-            case some.C.s1.nil.cons =>
-              rename_i aR tR
-              constructor
-              · have hHead : q ≤ -1 → aR = nxt s0 := by
-                    intro hq
-                    have h := hRH hq
-                    simpa [nxt] using h
-                exact rtail_prepend s0 (aR :: tR) q hHead hRT
-              · omega
-            case some.C.s1.cons.nil =>
-              rename_i aL tL
-              constructor
-              · exact alt_drop aL tL q hAlt
+                  · exact rtail_shift (aR :: tR) q hRT
+                  · omega
+          case some.B.s2.cons.nil =>
+            rename_i aL tL
+            constructor
+            · apply alt_prepend s2 aL tL q hAlt
+              intro hq
+              have hp := hPar hq
+              simp [hp]
+            · omega
+          case some.B.s2.cons.cons =>
+            rename_i aL tL aR tR
+            constructor
+            · apply alt_prepend s2 aL tL q hAlt
+              intro hq
+              have hp := hPar hq
+              simp [hp]
+            · constructor
+              · exact par_shift_C tL q aR hPar hRH
               · constructor
                 · intro hc
-                  exact (par_drop aL tL q hAlt hc).2
+                  have hq : q ≤ -1 := by omega
+                  have hh := hRH hq
+                  have hs := rhead_shift aR tR q s1 s2 hRH hRT hHi rfl hc
+                  simpa [hh] using hs
                 · constructor
-                  · intro hc
-                    have hq : q ≤ 0 := by omega
-                    have hp := hPar hq
-                    have ha := hAlt 0 (by simp) (by omega)
-                    have ht : tL.length % 2 = 1 := by omega
-                    simp [ht] at ha
-                    simp [ha]
-                  · constructor
-                    · intro j hj hjlen; omega
-                    · omega
-            case some.C.s1.cons.cons =>
-              rename_i aL tL aR tR
-              constructor
-              · exact alt_drop aL tL q hAlt
+                  · exact rtail_shift (aR :: tR) q hRT
+                  · omega
+          case some.C.s1.nil.nil =>
+            constructor
+            · intro j hj hj0; omega
+            · omega
+          case some.C.s1.nil.cons =>
+            rename_i aR tR
+            constructor
+            · have hHead : q ≤ -1 → aR = nxt s0 := by
+                  intro hq
+                  have h := hRH hq
+                  simpa [nxt] using h
+              exact rtail_prepend s0 (aR :: tR) q hHead hRT
+            · omega
+          case some.C.s1.cons.nil =>
+            rename_i aL tL
+            constructor
+            · exact alt_drop aL tL q hAlt
+            · constructor
+              · intro hc
+                exact (par_drop aL tL q hAlt hc).2
               · constructor
                 · intro hc
-                  exact (par_drop aL tL q hAlt hc).2
+                  have hq : q ≤ 0 := by omega
+                  have hp := hPar hq
+                  have ha := hAlt 0 (by simp) (by omega)
+                  have ht : tL.length % 2 = 1 := by omega
+                  simp [ht] at ha
+                  simp [ha]
                 · constructor
-                  · intro hc
-                    have hq : q ≤ 0 := by omega
-                    have hp := hPar hq
-                    have ha := hAlt 0 (by simp) (by omega)
-                    have ht : tL.length % 2 = 1 := by omega
-                    simp [ht] at ha
-                    simp [ha]
-                  · constructor
-                    · have hHead : q ≤ -1 → aR = nxt s0 := by
-                        intro hq
-                        have h := hRH hq
-                        simpa [nxt] using h
-                      exact rtail_prepend s0 (aR :: tR) q hHead hRT
-                    · omega
-            case some.C.s2.nil.nil =>
-              exfalso; omega
-            case some.C.s2.nil.cons =>
-              rename_i aR tR
-              constructor
-              · exact hPar
+                  · intro j hj hjlen; omega
+                  · omega
+          case some.C.s1.cons.cons =>
+            rename_i aL tL aR tR
+            constructor
+            · exact alt_drop aL tL q hAlt
+            · constructor
+              · intro hc
+                exact (par_drop aL tL q hAlt hc).2
+              · constructor
+                · intro hc
+                  have hq : q ≤ 0 := by omega
+                  have hp := hPar hq
+                  have ha := hAlt 0 (by simp) (by omega)
+                  have ht : tL.length % 2 = 1 := by omega
+                  simp [ht] at ha
+                  simp [ha]
+                · constructor
+                  · have hHead : q ≤ -1 → aR = nxt s0 := by
+                      intro hq
+                      have h := hRH hq
+                      simpa [nxt] using h
+                    exact rtail_prepend s0 (aR :: tR) q hHead hRT
+                  · omega
+          case some.C.s2.nil.nil =>
+            exfalso; omega
+          case some.C.s2.nil.cons =>
+            rename_i aR tR
+            constructor
+            · exact hPar
+            · constructor
+              · intro hc; omega
               · constructor
                 · intro hc; omega
                 · constructor
-                  · intro hc; omega
-                  · constructor
-                    · exact rtail_shift (aR :: tR) q hRT
-                    · omega
-            case some.C.s2.cons.nil =>
-              rename_i aL tL
-              constructor
-              · apply alt_prepend s2 aL tL q hAlt
-                intro hq
-                have hp := hPar hq
-                simp [hp]
+                  · exact rtail_shift (aR :: tR) q hRT
+                  · omega
+          case some.C.s2.cons.nil =>
+            rename_i aL tL
+            constructor
+            · apply alt_prepend s2 aL tL q hAlt
+              intro hq
+              have hp := hPar hq
+              simp [hp]
+            · constructor
+              · intro hc
+                have hp := hPar (by omega)
+                omega
+              · constructor <;> omega
+          case some.C.s2.cons.cons =>
+            rename_i aL tL aR tR
+            constructor
+            · apply alt_prepend s2 aL tL q hAlt
+              intro hq
+              have hp := hPar hq
+              simp [hp]
+            · constructor
+              · exact par_shift_A tL q aR hPar hRH
               · constructor
                 · intro hc
-                  have hp := hPar (by omega)
-                  omega
-                · constructor <;> omega
-            case some.C.s2.cons.cons =>
-              rename_i aL tL aR tR
-              constructor
-              · apply alt_prepend s2 aL tL q hAlt
-                intro hq
-                have hp := hPar hq
-                simp [hp]
-              · constructor
-                · exact par_shift_A tL q aR hPar hRH
+                  have hq : q ≤ -1 := by omega
+                  have hh := hRH hq
+                  have hs := rhead_shift aR tR q s0 s2 hRH hRT hHi rfl hc
+                  simpa [hh] using hs
                 · constructor
-                  · intro hc
-                    have hq : q ≤ -1 := by omega
-                    have hh := hRH hq
-                    have hs := rhead_shift aR tR q s0 s2 hRH hRT hHi rfl hc
-                    simpa [hh] using hs
-                  · constructor
-                    · exact rtail_shift (aR :: tR) q hRT
-                    · omega
+                  · exact rtail_shift (aR :: tR) q hRT
+                  · omega
+
+theorem LeftRegionAlternates : Targets.LeftRegionAlternates := by
   intro n c p hat i hi hpos
-  exact (H n c p hat).1 i hi hpos
+  exact (LeftRegionInvariant n c p hat).1 i hi hpos
+
 end WilyCoyote.Solved
