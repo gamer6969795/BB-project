@@ -490,6 +490,10 @@ theorem c_visit_three_from_entry : ∀ (n : Nat) (d e : Config) (b : Sym) (r : L
   refine ⟨⟨A, d.left, s2, s1 :: (if b = s1 then s2 else s1) :: r⟩, 0, ?_, rfl⟩
   simpa using runP_three_cVisit s2 d.left r b hb 1
 
+theorem not_dangerous_s1s2s2 : ¬ Dangerous [s1, s2, s2] := by
+  unfold Dangerous dangerRun
+  simp [dangerStep]
+
 theorem last_crossing_safe : ∀ (n : Nat) (c : Config) (p : Int),
     At n c p → 1 ≤ p →
     ∃ m d e, m < n ∧ At m d 0 ∧ At (m + 1) e 1 ∧
