@@ -743,6 +743,47 @@ theorem c_visit_no_B_at_one : ∀ (n : Nat) (d e : Config) (b : Sym) (r : List S
     | s1 => simp [runP, stepP, coyote, move] at hrun
     | s2 => simp [runP, stepP, coyote, move] at hrun
 
+theorem c_visit_no_B_safe : ∀ (n : Nat) (d e : Config) (b : Sym) (r : List Sym),
+    At n d 0 → At (n + 1) e 1 → e.state = C → e.head = s2 → e.right = b :: r → b ≠ s0 →
+    ∀ j f q, j ≤ 3 → At (n + 1 + j) f q → 1 ≤ q → f.state ≠ B := by
+  intro n d e b r hd he hC hhead hright hb j f q hj hf hqpos
+  rcases at_predecessor n e 1 he with ⟨d', q0, hd', hstep⟩
+  unfold At at hd hd'
+  rw [hd] at hd'
+  injection hd' with hp
+  cases hp
+  have hpred := step_to_C_at_one d e 0 hstep hC rfl
+  have hleft : e.left = s2 :: d.left := step_to_C_left d e hstep hpred.1 hpred.2.1
+  have heq : e = ⟨C, s2 :: d.left, s2, b :: r⟩ := by
+    rcases e with ⟨es, el, ex, er⟩
+    simp at hC hhead hright hleft
+    subst es
+    subst el
+    subst ex
+    subst er
+    rfl
+  subst e
+  have hrun : runP j (⟨C, s2 :: d.left, s2, b :: r⟩, 1) = some (f, q) := by
+    exact runP_of_at_add (n + 1) j (⟨C, s2 :: d.left, s2, b :: r⟩) f 1 q he hf
+  have hj' : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 := by omega
+  rcases hj' with rfl | rfl | rfl | rfl
+  <;> cases b with
+  | s0 => contradiction
+  | s1 =>
+      simp [runP, stepP, coyote, move] at hrun
+      try
+        rcases hrun with ⟨hcfg, hqp⟩
+        subst f
+        subst q
+        simp
+  | s2 =>
+      simp [runP, stepP, coyote, move] at hrun
+      try
+        rcases hrun with ⟨hcfg, hqp⟩
+        subst f
+        subst q
+        simp
+
 theorem c_visit_three_zero : ∀ (n : Nat) (d e : Config) (b : Sym) (r : List Sym),
     At n d 0 → At (n + 1) e 1 → e.state = C → e.head = s2 → e.right = b :: r → b ≠ s0 →
     ∃ f, runP 3 (e, 1) = some (f, 0) ∧ f.state = A := by
