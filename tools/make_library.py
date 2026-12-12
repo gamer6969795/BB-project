@@ -30,7 +30,7 @@ SECTIONS = [
   ("The questions", "Statement.lean", "The statements the whole project is about. They are fixed: CI refuses any change.",
    ["Goal", "TwinGoal", "Equivalence"]),
   ("Words used by the targets", "Targets.lean", "Definitions the target statements use: reaching a configuration, tracking the head's cell number, the repeating blocks of the Coyote side, and the Roadrunner counter (its danger automaton, its visits and its tick).",
-   ["Reachable", "stepP", "runP", "At", "Config.width", "Config.hiCell", "twoOne", "oneTwo", "dangerStep", "dangerRun", "Dangerous", "flipSym", "BVisit", "cStep", "Tick", "Counter", "Kills"]),
+   ["Reachable", "stepP", "runP", "At", "Config.width", "Config.hiCell", "twoOne", "oneTwo", "dangerStep", "dangerRun", "Dangerous", "flipSym", "BVisit", "cStep", "Tick", "Counter", "Kills", "scanState", "scanMid", "scanLast", "scanMids", "scanOut", "scanCfg", "visitAux", "visitWord", "tickWord", "tickIter", "StaysRight"]),
   ("Proved: basics", "Basic.lean", "General facts about running the machine.",
    ["step_coyote_none_iff", "step_twin_none_iff", "run_add", "run_none_mono", "coyote_eq_twin_off_C1", "pre_halt"]),
   ("Proved: small lemmas", "Lemmas.lean", "One-step facts, short consequences, and targets small enough to move here, ready to use in any proof: import WilyCoyote.Lemmas.",

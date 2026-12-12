@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Verify proofs of the fixed Lean targets.
 
-  python3 tools/lean_verify.py [--json out.json] [--no-build]
+  python3 tools/lean_verify.py [--json out.json] [--no-build] [--screen-only]
 
 Steps:
  1. Guard: the machine, the statements, the targets and the checker are unchanged
@@ -61,12 +61,23 @@ if PROOFS.exists():
 
 if problems:
     print("\n".join("FAIL: " + p for p in problems)); sys.exit(1)
+if "--screen-only" in args:
+    print("screen ok"); sys.exit(0)
 
 # ---- 3. build -------------------------------------------------------------
 if "--no-build" not in args:
     r = subprocess.run(["lake", "build"], cwd=LEAN, capture_output=True, text=True)
     sys.stdout.write(r.stdout[-4000:]); sys.stderr.write(r.stderr[-4000:])
     if r.returncode != 0:
+        blocks, cur = [], None
+        for line in (r.stdout + "\n" + r.stderr).splitlines():
+            if re.match(r"^(error|warning|info):|^[✔⚠✖✗]|^Some required|^- ", line):
+                cur = [line] if line.startswith("error:") and not line.startswith("error: build failed") else None
+                if cur is not None: blocks.append(cur)
+            elif cur is not None:
+                cur.append(line)
+        if blocks:
+            print("Lean errors:\n" + "\n".join("\n".join(b) for b in blocks[:20]))
         print("FAIL: lake build failed"); sys.exit(1)
     if re.search(r"declaration uses .sorry.", r.stdout + r.stderr):
         print("FAIL: a declaration uses sorry"); sys.exit(1)

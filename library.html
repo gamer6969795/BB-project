@@ -273,6 +273,89 @@
     <p>`s` is a killing tail: no word ending in `s` is dangerous, whatever comes before.</p>
     <pre><code>def Kills (s : List Sym) : Prop := ∀ u, ¬ Dangerous (u ++ s)</code></pre>
   </article>
+  <article class="def" id="scanState">
+    <div class="dh"><code class="nm">WilyCoyote.scanState</code><span class="kd">definition</span></div>
+    <p>The machine state on first reaching a new cell, by danger-automaton state: 0 ↦ B, 1 ↦ A, 2 ↦ C, dead ↦ A.</p>
+    <pre><code>def scanState : Nat → St
+  | 0 =&gt; B
+  | 2 =&gt; C
+  | _ =&gt; A</code></pre>
+  </article>
+  <article class="def" id="scanMid">
+    <div class="dh"><code class="nm">WilyCoyote.scanMid</code><span class="kd">definition</span></div>
+    <p>What a passed cell holds once the head has moved on: swapped in automaton state 1, unchanged otherwise.</p>
+    <pre><code>def scanMid : Nat → Sym → Sym
+  | 1, x =&gt; flipSym x
+  | _, x =&gt; x</code></pre>
+  </article>
+  <article class="def" id="scanLast">
+    <div class="dh"><code class="nm">WilyCoyote.scanLast</code><span class="kd">definition</span></div>
+    <p>What the cell just behind the head holds on first reaching a new cell: a 0 after the moves 0 –1→ 1 and 1 –2→ 1, otherwise as `scanMid`.</p>
+    <pre><code>def scanLast : Nat → Sym → Sym
+  | 0, .s1 =&gt; .s0
+  | 1, .s2 =&gt; .s0
+  | a, x =&gt; scanMid a x</code></pre>
+  </article>
+  <article class="def" id="scanMids">
+    <div class="dh"><code class="nm">WilyCoyote.scanMids</code><span class="kd">definition</span></div>
+    <p>`scanMid` along a word, starting in automaton state `a`.</p>
+    <pre><code>def scanMids : Nat → List Sym → List Sym
+  | _, [] =&gt; []
+  | a, y :: t =&gt; scanMid a y :: scanMids (dangerStep a y) t</code></pre>
+  </article>
+  <article class="def" id="scanOut">
+    <div class="dh"><code class="nm">WilyCoyote.scanOut</code><span class="kd">definition</span></div>
+    <p>The cells 1, 2, … , `u.length` on first reaching cell `u.length + 1`.</p>
+    <pre><code>def scanOut (u : List Sym) : List Sym :=
+  match u.getLast? with
+  | none =&gt; []
+  | some y =&gt; scanMids 0 u.dropLast ++ [scanLast (dangerRun u.dropLast) y]</code></pre>
+  </article>
+  <article class="def" id="scanCfg">
+    <div class="dh"><code class="nm">WilyCoyote.scanCfg</code><span class="kd">definition</span></div>
+    <p>The configuration on first reaching cell `u.length + 1` of the word `u ++ rest` (the head is then on cell `u.length + 1`).</p>
+    <pre><code>def scanCfg (u rest : List Sym) : Config :=
+  ⟨scanState (dangerRun u), (scanOut u).reverse, rest.headD s0, rest.tail⟩</code></pre>
+  </article>
+  <article class="def" id="visitAux">
+    <div class="dh"><code class="nm">WilyCoyote.visitAux</code><span class="kd">definition</span></div>
+    <p>The word a B-visit leaves behind, computed in one pass (automaton state `a`). When the automaton dies, the head sweeps back to cell 0 swapping every cell; when the word ends in state 0 or 1, the visit adds a short fixed ending.</p>
+    <pre><code>def visitAux : Nat → List Sym → List Sym
+  | _, [] =&gt; [s2]
+  | a, y :: rest =&gt;
+    match dangerStep a y, rest with
+    | 0, [] =&gt; [flipSym (scanLast a y), s2]
+    | 1, [] =&gt; [s2, s1, s1, s2, s2]
+    | 2, [] =&gt; []
+    | 0, _ :: _ =&gt; flipSym (scanMid a y) :: visitAux 0 rest
+    | 1, _ :: _ =&gt; flipSym (scanMid a y) :: visitAux 1 rest
+    | 2, _ :: _ =&gt; flipSym (scanMid a y) :: visitAux 2 rest
+    | _, [] =&gt; [flipSym (scanLast a y), s2, s2]
+    | _, x :: t =&gt; flipSym (scanLast a y) :: flipSym x :: t</code></pre>
+  </article>
+  <article class="def" id="visitWord">
+    <div class="dh"><code class="nm">WilyCoyote.visitWord</code><span class="kd">definition</span></div>
+    <p>The word left by a B-visit (for words that are not dangerous).</p>
+    <pre><code>def visitWord (w : List Sym) : List Sym := visitAux 0 w</code></pre>
+  </article>
+  <article class="def" id="tickWord">
+    <div class="dh"><code class="nm">WilyCoyote.tickWord</code><span class="kd">definition</span></div>
+    <p>One tick of the counter as a function: the B-visit, then the C-visit.</p>
+    <pre><code>def tickWord (w : List Sym) : List Sym := cStep (visitWord w)</code></pre>
+  </article>
+  <article class="def" id="tickIter">
+    <div class="dh"><code class="nm">WilyCoyote.tickIter</code><span class="kd">definition</span></div>
+    <p>The counter&#x27;s words in order: 1 2 2, then `tickWord` applied `n` times.</p>
+    <pre><code>def tickIter : Nat → List Sym
+  | 0 =&gt; [s1, s2, s2]
+  | n + 1 =&gt; tickWord (tickIter n)</code></pre>
+  </article>
+  <article class="def" id="StaysRight">
+    <div class="dh"><code class="nm">WilyCoyote.StaysRight</code><span class="kd">definition</span></div>
+    <p>Run `k` steps from `(c, p)` with the head on cells ≥ 1 at every step up to `k`.</p>
+    <pre><code>def StaysRight (k : Nat) (c : Config) (p : Int) : Prop :=
+  ∀ j ≤ k, ∀ d e, runP j (c, p) = some (d, e) → 1 ≤ e</code></pre>
+  </article>
 </section>
 <section id="proved-basics">
   <h2>Proved: basics</h2>

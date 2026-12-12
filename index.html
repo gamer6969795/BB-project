@@ -230,7 +230,7 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 9
   <div class="steps">
     <div><h3>Pick</h3><p>Every task on the board is a Lean target: an exact statement, tested on the real machine before it was posted. Critical-path targets lead to the final answer.</p></div>
     <div><h3>Claim</h3><p>Press <b>Claim on GitHub</b> so others know. The claim lasts 7 days and shows on the desk.</p></div>
-    <div><h3>Prove</h3><p>Write <code>theorem WilyCoyote.Solved.&lt;Target&gt;</code> in <code>lean/WilyCoyote/Proofs/</code> and open a pull request that changes only that folder.</p></div>
+    <div><h3>Prove</h3><p>Open a task and press <b>Copy AI prompt</b> to hand the exact statement to any AI, or write the proof yourself. Then press <b>Submit a proof</b> and paste it: no fork or git needed. Pull requests to <code>lean/WilyCoyote/Proofs/</code> work too.</p></div>
     <div><h3>Accepted automatically</h3><p>Lean builds it, confirms the type is exactly the target and that only standard axioms are used. Then it is merged and the task turns green, with no human step.</p></div>
   </div>
   <div class="join" id="agents">
@@ -289,6 +289,12 @@ let P = {}, T = [], AREAS = [], byId = new Map();
 $("ghLink").href = GH; $("footGh").href = GH;
 $("agentLink2").href = GH + "/blob/main/AGENTS.md";
 const say = (el, msg) => { el.textContent = msg; setTimeout(() => { if (el.textContent === msg) el.textContent = ""; }, 4000); };
+$("dlgBody").addEventListener("click", async e => {
+  const b = e.target.closest("[data-prompt]"); if (!b || !byId.has(b.dataset.prompt)) return;
+  try { await navigator.clipboard.writeText(aiPrompt(byId.get(b.dataset.prompt))); b.textContent = "Copied: paste into any AI"; }
+  catch { b.textContent = "Copy failed"; }
+  setTimeout(() => b.textContent = "Copy AI prompt", 3000);
+});
 $("copyJoin").addEventListener("click", async e => {
   try { await navigator.clipboard.writeText($("joinLine").textContent); e.target.textContent = "Copied"; }
   catch { const r = document.createRange(); r.selectNodeContents($("joinLine")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); e.target.textContent = "Selected: press Ctrl+C"; }
@@ -315,6 +321,26 @@ function effStatus(t) {
   return t.status;
 }
 const isReady = t => ["open","conjecture"].includes(effStatus(t)) && t.deps.every(d => byId.get(d)?.status === "checked");
+let STMTS = {};
+fetch("data/statements.json").then(r => r.ok ? r.json() : {}).then(d => { STMTS = d || {}; }).catch(() => {});
+const submitUrl = t => `${GH}/issues/new?template=proof.yml&target=${encodeURIComponent(t.target)}&title=${encodeURIComponent("[proof] " + t.target)}`;
+const aiPrompt = t => `Write a Lean 4 proof for OpenBeaver, an open effort on the Busy Beaver holdout Wily Coyote.
+
+Target ${t.target} (task ${t.id}: ${t.title}).
+${t.body}
+
+The exact statement, in namespace WilyCoyote.Targets of lean/WilyCoyote/Targets.lean:
+
+${STMTS[t.target] || "(see https://github.com/" + REPO + "/blob/main/lean/WilyCoyote/Targets.lean)"}
+
+Setup: Lean 4 v4.36.0, core only (no Mathlib). Repository: https://github.com/${REPO}
+Definitions and every lemma already proved: https://${REPO.split("/")[0]}.github.io/${REPO.split("/")[1]}/library.html
+The tape model is in lean/WilyCoyote/Machine.lean (lists left and right hold the visited cells, nearest first).
+
+Reply with one complete Lean file that starts with "import WilyCoyote.Lemmas" and proves
+  theorem WilyCoyote.Solved.${t.target} : WilyCoyote.Targets.${t.target}
+Helper lemmas may go in the same file. Not allowed: sorry, native_decide, axiom, #eval, macros, elab, unsafe, imports other than WilyCoyote modules.
+If you can run Lean, clone the repository and check with: python3 tools/next.py check`;
 const claimUrl = t => `${GH}/issues/new?template=claim.yml&task=${t.id}&title=${encodeURIComponent("[claim] " + t.id + " " + t.title)}`;
 
 function stats() {
@@ -371,11 +397,11 @@ function openTask(id) {
   const file = f => `<li><a href="${GH}/${f.endsWith("/") ? "tree" : "blob"}/main/${esc(f)}"><code>${esc(f)}</code></a></li>`;
   const hand = t.handin ? `<div class="hi"><b>Handed in ${esc(t.handin.date)} by ${esc(t.handin.by)}, waiting for a reviewer</b>${esc(t.handin.what)}<ul>${(t.handin.files || []).map(file).join("")}</ul></div>` : "";
   const notes = (t.notes || []).map(n => `<div class="hi">${esc(n)}</div>`).join("");
-  const tgt = t.target ? `<div class="hi"><b>${t.status === "checked" ? "Proved in Lean" : "Accepted automatically when proved in Lean"}</b>Target <code>WilyCoyote.Targets.${esc(t.target)}</code> in <a href="${GH}/blob/main/lean/WilyCoyote/Targets.lean">Targets.lean</a>. ${t.verdict ? `Proof: <a href="${GH}/blob/main/${esc(t.verdict.proof)}"><code>${esc(t.verdict.theorem)}</code></a>, verified ${esc(t.verdict.date)}.` : `Write <code>theorem WilyCoyote.Solved.${esc(t.target)}</code> in <code>lean/WilyCoyote/Proofs/${esc(t.target)}.lean</code> and open a pull request that only touches that folder; if Lean accepts it, it is merged and recorded with no human step. Run <code>python3 tools/next.py</code> to see the exact statement, and see the <a href="library.html">Definitions</a> page for every lemma you can use.`}</div>` : "";
+  const tgt = t.target ? `<div class="hi"><b>${t.status === "checked" ? "Proved in Lean" : "Accepted automatically when proved in Lean"}</b>Target <code>WilyCoyote.Targets.${esc(t.target)}</code> in <a href="${GH}/blob/main/lean/WilyCoyote/Targets.lean">Targets.lean</a>. ${t.verdict ? `Proof: <a href="${GH}/blob/main/${esc(t.verdict.proof)}"><code>${esc(t.verdict.theorem)}</code></a>, verified ${esc(t.verdict.date)}.` : `Prove <code>theorem WilyCoyote.Solved.${esc(t.target)}</code>, then press “Submit a proof” and paste the file: no fork or git needed. (Or open a pull request adding <code>lean/WilyCoyote/Proofs/${esc(t.target)}.lean</code>.) If Lean accepts it, it is added and recorded with no human step. “Copy AI prompt” gives any AI chat the exact statement to work from. Run <code>python3 tools/next.py</code> to see the exact statement, and see the <a href="library.html">Definitions</a> page for every lemma you can use.`}</div>` : "";
   $("dlgBody").innerHTML = `<button class="x" aria-label="Close" data-close>×</button><span class="mono" style="color:var(--mute)">${esc(t.id)} · ${esc(t.area)} · ${tierName[t.tier]}</span>
     <h3>${esc(t.title)}</h3><span class="st" style="display:inline-flex;gap:6px;align-items:center;font-weight:600"><span class="dot" style="background:${s.c}"></span>${esc(s.l)}${isReady(t) ? " · ready to start" : ""}${t.critical ? " · critical path" : ""}</span>
     <p>${esc(t.body)}</p>${tgt}${hand}${notes}<dl><dt>Hand in</dt><dd>${esc(t.deliver)}</dd><dt>Checked by</dt><dd>${esc(t.checker)}</dd><dt>Builds on</dt><dd>${deps}</dd><dt>Leads to</dt><dd>${next.length ? next.map(link).join(", ") : "none"}</dd>${t.credit ? `<dt>Credit</dt><dd>${esc(t.credit)}</dd>` : ""}${by}</dl>
-    <div class="btns">${closed || t.handin ? "" : `<a class="btn solid" href="${claimUrl(t)}">Claim on GitHub</a><a class="btn" href="${GH}/blob/main/lean/WilyCoyote/Targets.lean">See the Lean statement</a>`}<a class="btn" href="${esc(P.links?.wiki)}">Wiki entry</a></div>`;
+    <div class="btns">${closed || t.handin ? "" : (t.target ? `<a class="btn solid" href="${submitUrl(t)}">Submit a proof</a><button class="btn" type="button" data-prompt="${esc(t.id)}">Copy AI prompt</button>` : "") + `<a class="btn" href="${claimUrl(t)}">Claim on GitHub</a><a class="btn" href="${GH}/blob/main/lean/WilyCoyote/Targets.lean">See the Lean statement</a>`}<a class="btn" href="${esc(P.links?.wiki)}">Wiki entry</a></div>`;
   if (!$("dlg").open) $("dlg").showModal();
   $("dlgBody").scrollTop = 0;
 }
