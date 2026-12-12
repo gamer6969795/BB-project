@@ -251,4 +251,34 @@ theorem exists_one_to_zero : ∀ (k : Nat) (a : Nat) (c d : Config) (q : Int),
           subst q'
           subst q
           exact ⟨a + k, d', d, by omega, by omega, hd', at_step_forward (a + k) d' 1 d 0 hd' hstep⟩
+
+theorem exists_zero_to_one_between : ∀ (k : Nat) (a : Nat) (c d : Config) (q : Int),
+    At a c 0 → At (a + k) d q → 1 ≤ q →
+    ∃ t e f, a ≤ t ∧ t < a + k ∧ At t e 0 ∧ At (t + 1) f 1 := by
+  intro k
+  induction k with
+  | zero =>
+      intro a c d q hstart htarget hq
+      unfold At at hstart htarget
+      simp at htarget
+      rw [hstart] at htarget
+      injection htarget with hp
+      cases hp
+      omega
+  | succ k ih =>
+      intro a c d q hstart htarget hq
+      have htarget' : At (a + k + 1) d q := by simpa [Nat.add_assoc] using htarget
+      rcases at_predecessor (a + k) d q htarget' with ⟨d', q', hd', hstep⟩
+      rcases stepP_pos d' d q' q hstep with hpos | hpos
+      · by_cases hq'ge : 1 ≤ q'
+        · rcases ih a c d' q' hstart hd' hq'ge with ⟨t, e, f, hta, htk, he, hef⟩
+          exact ⟨t, e, f, hta, by omega, he, hef⟩
+        · have hq'0 : q' = 0 := by omega
+          have hq1 : q = 1 := by omega
+          subst q'
+          subst q
+          exact ⟨a + k, d', d, by omega, by omega, hd', at_step_forward (a + k) d' 0 d 1 hd' hstep⟩
+      · have hq' : 1 ≤ q' := by omega
+        rcases ih a c d' q' hstart hd' hq' with ⟨t, e, f, hta, htk, he, hef⟩
+        exact ⟨t, e, f, hta, by omega, he, hef⟩
 end WilyCoyote.Solved
