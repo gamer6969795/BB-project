@@ -431,6 +431,11 @@ theorem run_of_runP : ∀ (n : Nat) (c : Config) (p : Int),
               rw [ih d q hmid]
               simpa using stepP_fst d c q p hstep
 
+theorem reachable_of_at : ∀ (n : Nat) (c : Config) (p : Int), At n c p → Reachable c := by
+  intro n c p h
+  unfold At at h
+  exact ⟨n, run_of_runP n c p h⟩
+
 theorem last_crossing_safe : ∀ (n : Nat) (c : Config) (p : Int),
     At n c p → 1 ≤ p →
     ∃ m d e, m < n ∧ At m d 0 ∧ At (m + 1) e 1 ∧
