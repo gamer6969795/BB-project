@@ -140,4 +140,17 @@ theorem never_B_two_at_crossing (hBVD : Targets.BVisitDanger) (hEWZF : Targets.E
         simp at hcB
       · have hbad := hpos 10 ⟨A, [s1], s2, [s1, s2, s2]⟩ 0 (by omega) hngt at_ten_init
         omega
+
+/-! The full WC-110 target follows once the reachable target is known to sit
+    at a positive cell; `last_crossing_safe` then supplies the crossing data. -/
+
+theorem never_B_two_from_visits_of_pos (hBVD : Targets.BVisitDanger)
+    (hEWZF : Targets.EntryWordsZeroFree) (hES : Targets.EntryShape)
+    (hOAD : Targets.OrbitAvoidsDanger) :
+    ∀ c, Reachable c → c.state = B → c.right = [] → c.head = s2 →
+      (∃ n p, At n c p ∧ 1 ≤ p) → False := by
+  intro c hreach hcB hright hhead ⟨n, p, hc, hp⟩
+  rcases last_crossing_safe n c p hc hp with ⟨m, d, e, hm, hd, he, hpos⟩
+  exact never_B_two_at_crossing hBVD hEWZF hES hOAD n c p m d e
+    hc hcB hright hhead hp hm hd he hpos
 end WilyCoyote.Solved
