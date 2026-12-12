@@ -436,6 +436,15 @@ theorem reachable_of_at : ∀ (n : Nat) (c : Config) (p : Int), At n c p → Rea
   unfold At at h
   exact ⟨n, run_of_runP n c p h⟩
 
+theorem c_entry_head_of_entry_shape (hES : _root_.WilyCoyote.Targets.EntryShape) :
+    ∀ n c d, At n d 0 → At (n + 1) c 1 → 6 ≤ n + 1 →
+      c.state = C → c.head = s2 ∧ c.right ≠ [] ∧ c.rightSym ≠ s0 := by
+  intro n c d hd hc hn hC
+  rcases hES n c d hd hc hn with hB | hC'
+  · rw [hC] at hB
+    cases hB
+  · exact hC'.2
+
 theorem last_crossing_safe : ∀ (n : Nat) (c : Config) (p : Int),
     At n c p → 1 ≤ p →
     ∃ m d e, m < n ∧ At m d 0 ∧ At (m + 1) e 1 ∧
