@@ -58,4 +58,27 @@ theorem b_visit_21_runP (l u : List Sym) (p : Int) :
     runP 4 (⟨B, l, s2, s1 :: u⟩, p) =
       some (⟨B, s1 :: s2 :: l, u.headD s0, u.tail⟩, p + 2) := by
   cases u <;> simp [runP, stepP, coyote, move] <;> omega
+
+theorem dangerous_s2 : Dangerous [s2] := by
+  unfold Dangerous dangerRun
+  simp [dangerStep]
+
+theorem not_dangerous_s1 : ¬ Dangerous [s1] := by
+  unfold Dangerous dangerRun
+  simp [dangerStep]
+
+theorem not_dangerous_s2s1 : ¬ Dangerous [s2, s1] := by
+  unfold Dangerous dangerRun
+  simp [dangerStep]
+
+theorem dangerous_21_transfer (u : List Sym) (hu : u ≠ []) :
+    Dangerous (s2 :: s1 :: u) ↔ Dangerous u := by
+  unfold Dangerous dangerRun at *
+  cases u with
+  | nil => contradiction
+  | cons b t =>
+      cases b with
+      | s0 => simp [dangerStep]
+      | s1 => simp [dangerStep]
+      | s2 => simp [dangerStep]
 end WilyCoyote.Solved
