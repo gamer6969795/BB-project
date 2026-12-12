@@ -50,6 +50,20 @@
     <summary>Prove that whenever state C reads a 1, the cell just left of the head is a 2 and the one beyond it is a 1. Held at every step to 3 × 10⁹. This is a stronger form of WC-034 (CRunsShort), which follows from it in a few lines; stronger invariants are often easier to prove by induction. Submit both proofs in one pull request to settle both tasks. The easy route: the only ways into C are from B reading 2 or from C reading 1 (enterC in Lemmas.lean). From B, enterC_fromB plus bLeftIsOne give 2, 1 to the left; from C reading 1, cStep_fromOne shows C next reads a 2, not a 1.</summary>
   </entry>
   <entry>
+    <title>Checked: WC-073 Only state A ever stands on the leftmost cell (OnlyAAtLeftEnd) by opfromthestart</title>
+    <link href="https://gamer6969795.github.io/BB-project/#WC-073"/>
+    <id>tag:gamer6969795.github.io,2026:verdict/WC-073/checked</id>
+    <updated>2026-12-12T12:00:00Z</updated>
+    <summary>Prove that whenever the head is on the leftmost visited cell, the state is A. So B and C never reach the left end, and the left end can never cause a halt. Held at every step to 3 × 10⁹. B is excluded by bLeftIsOne in Lemmas.lean (its left neighbour is a 1, not blank); for C, show it always has a 1 or 2 to its left.</summary>
+  </entry>
+  <entry>
+    <title>Checked: WC-034 State C never lasts more than 2 steps (CRunsShort) by opfromthestart</title>
+    <link href="https://gamer6969795.github.io/BB-project/#WC-034"/>
+    <id>tag:gamer6969795.github.io,2026:verdict/WC-034/checked</id>
+    <updated>2026-12-12T12:00:00Z</updated>
+    <summary>Prove that whenever state C reads a 1, the cell to its left is a 2. Then C writes 0, steps onto that 2 and leaves at once, so C can never walk left over a run of 1s. Held at every step to 3 × 10⁹. No simple local pattern explains it, because adjacent 1s do occur elsewhere on the tape, so the proof needs an invariant describing the tape near the head. It may be easiest to prove together with WC-040 as one joint invariant. It follows at once from WC-075: WilyCoyote.cRunsShort_of_context in Lemmas.lean is already proved.</summary>
+  </entry>
+  <entry>
     <title>The board opens with 7 Lean targets on Wily Coyote</title>
     <link href="https://gamer6969795.github.io/BB-project/"/>
     <id>tag:gamer6969795.github.io,2026:board/opened</id>

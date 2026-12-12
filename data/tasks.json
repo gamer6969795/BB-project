@@ -30,7 +30,7 @@
   {
    "id": "WC-034",
    "area": "Invariants",
-   "status": "conjecture",
+   "status": "checked",
    "tier": 2,
    "critical": true,
    "deps": [
@@ -43,7 +43,17 @@
    "checker": "Automatic: a theorem WilyCoyote.Solved.CRunsShort with exactly the type WilyCoyote.Targets.CRunsShort, standard axioms only. Merged and recorded with no human step.",
    "project": "wily-coyote",
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "verdict": {
+    "by": "Lean (automatic)",
+    "date": "2026-12-12",
+    "target": "CRunsShort",
+    "proof": "lean/WilyCoyote/Proofs/CRunsShort.lean",
+    "theorem": "WilyCoyote.Solved.CRunsShort",
+    "solver": "opfromthestart",
+    "pr": 9
+   },
+   "verdictDate": "2026-12-12"
   },
   {
    "id": "WC-040",
@@ -161,7 +171,7 @@
   {
    "id": "WC-073",
    "area": "Left end",
-   "status": "conjecture",
+   "status": "checked",
    "tier": 2,
    "deps": [
     "WC-090",
@@ -174,7 +184,17 @@
    "checker": "Automatic: a theorem WilyCoyote.Solved.OnlyAAtLeftEnd with exactly the type WilyCoyote.Targets.OnlyAAtLeftEnd, standard axioms only. Merged and recorded with no human step.",
    "project": "wily-coyote",
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "verdict": {
+    "by": "Lean (automatic)",
+    "date": "2026-12-12",
+    "target": "OnlyAAtLeftEnd",
+    "proof": "lean/WilyCoyote/Proofs/OnlyAAtLeftEnd.lean",
+    "theorem": "WilyCoyote.Solved.OnlyAAtLeftEnd",
+    "solver": "opfromthestart",
+    "pr": 10
+   },
+   "verdictDate": "2026-12-12"
   },
   {
    "id": "WC-074",
