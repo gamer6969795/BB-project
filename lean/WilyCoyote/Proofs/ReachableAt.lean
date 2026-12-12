@@ -659,6 +659,12 @@ theorem at_seven_init : At 7 ⟨B, [s1, s2, s2, s1], s0, []⟩ 3 := by
     simp [stepP, coyote, move]
   simpa using at_step_forward 6 ⟨A, [s2, s2, s1], s0, []⟩ 2 ⟨B, [s1, s2, s2, s1], s0, []⟩ 3 h6 hs
 
+theorem at_eight_init : At 8 ⟨A, [s2, s2, s1], s1, [s2]⟩ 2 := by
+  have h7 := at_seven_init
+  have hs : stepP (⟨B, [s1, s2, s2, s1], s0, []⟩, 3) = some (⟨A, [s2, s2, s1], s1, [s2]⟩, 2) := by
+    simp [stepP, coyote, move]
+  simpa using at_step_forward 7 ⟨B, [s1, s2, s2, s1], s0, []⟩ 3 ⟨A, [s2, s2, s1], s1, [s2]⟩ 2 h7 hs
+
 theorem last_crossing_safe : ∀ (n : Nat) (c : Config) (p : Int),
     At n c p → 1 ≤ p →
     ∃ m d e, m < n ∧ At m d 0 ∧ At (m + 1) e 1 ∧
