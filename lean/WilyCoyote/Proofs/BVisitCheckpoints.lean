@@ -18,4 +18,28 @@ theorem b_visit_21 (l : List Sym) (u : List Sym) :
     run coyote 4 ⟨B, l, s2, s1 :: u⟩ =
       some ⟨B, s1 :: s2 :: l, u.headD s0, u.tail⟩ := by
   cases u <;> simp [run, step, coyote, move]
+
+/-! Danger is preserved by each checkpoint rewrite, so a successful visit can be
+    shortened while keeping the acceptance status of the zero-free word. -/
+
+theorem dangerous_11_iff (u : List Sym) :
+    Dangerous (s1 :: s1 :: u) ↔ Dangerous (s2 :: u) := by
+  unfold Dangerous dangerRun
+  simp [dangerStep]
+
+theorem dangerous_12_iff (u : List Sym) :
+    Dangerous (s1 :: s2 :: u) ↔ Dangerous (s1 :: u) := by
+  unfold Dangerous dangerRun
+  simp [dangerStep]
+
+theorem dangerous_21_iff (u : List Sym) :
+    Dangerous (s2 :: s1 :: u) ↔ dangerRun u = 2 := by
+  unfold Dangerous dangerRun
+  simp [dangerStep]
+
+theorem dangerous_visit21_word (u : List Sym) (hu : u ≠ []) :
+    Dangerous (u.headD s0 :: u.tail) ↔ Dangerous u := by
+  cases u with
+  | nil => contradiction
+  | cons b t => rfl
 end WilyCoyote.Solved
