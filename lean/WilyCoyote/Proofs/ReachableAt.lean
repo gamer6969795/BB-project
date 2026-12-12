@@ -617,6 +617,9 @@ theorem c_entry_word_shape : ∀ (n : Nat) (d c : Config),
         rw [hhead, hright]
         simp
 
+theorem at_zero_init : At 0 init 0 := by
+  simp [At, runP]
+
 theorem last_crossing_safe : ∀ (n : Nat) (c : Config) (p : Int),
     At n c p → 1 ≤ p →
     ∃ m d e, m < n ∧ At m d 0 ∧ At (m + 1) e 1 ∧
