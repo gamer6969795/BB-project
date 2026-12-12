@@ -843,6 +843,55 @@ theorem c_entry_nonzero_right_late : ∀ (n : Nat) (d e : Config),
       cases heq
       simp at hne
 
+theorem right_len_pos_run : ∀ k q l x r c p,
+    runP k (⟨q, l, x, r⟩, 1) = some (c, p) → 1 ≤ p + (c.right.length : Int) := by
+  intro k
+  induction k with
+  | zero =>
+      intro q l x r c p h
+      simp [runP] at h
+      rcases h with ⟨rfl, rfl⟩
+      simp
+      omega
+  | succ k ih =>
+      intro q l x r c p h
+      rw [runP_succ_last] at h
+      cases hmid : runP k (⟨q, l, x, r⟩, 1) with
+      | none => simp [hmid] at h
+      | some b =>
+          rcases b with ⟨d, q0⟩
+          simp only [hmid, Option.bind_some] at h
+          have hih := ih q l x r d q0 hmid
+          rcases d with ⟨s, l, xx, rr⟩
+          rcases c with ⟨cs, cl, cx, cr⟩
+          cases s <;> cases xx <;> cases l <;> cases rr <;>
+            simp [stepP, coyote, move] at h ⊢
+          all_goals
+            rcases h with ⟨hcfg, hpq⟩
+            simp [List.length] at hcfg hih ⊢
+            rcases hcfg with ⟨hcs, hcl, hcx, hcr⟩
+            subst cs
+            subst cl
+            subst cx
+            subst cr
+            try simp [List.length] at *
+            omega
+
+theorem right_len_pos_at : ∀ n c p, At n c p → 1 ≤ n → 1 ≤ p + (c.right.length : Int) := by
+  intro n c p h hn
+  have hc' : At (1 + (n - 1)) c p := by
+    rwa [Nat.add_sub_of_le hn]
+  have hrun : runP (n - 1) (⟨B, [s1], s0, []⟩, 1) = some (c, p) := by
+    exact runP_of_at_add 1 (n - 1) ⟨B, [s1], s0, []⟩ c 1 p at_one_init hc'
+  exact right_len_pos_run (n - 1) B [s1] s0 [] c p hrun
+
+theorem target_pos_of_at : ∀ n c p, At n c p → 1 ≤ n → c.right = [] → 1 ≤ p := by
+  intro n c p h hn hr
+  have hi := right_len_pos_at n c p h hn
+  rw [hr] at hi
+  simp at hi
+  exact hi
+
 theorem last_crossing_safe : ∀ (n : Nat) (c : Config) (p : Int),
     At n c p → 1 ≤ p →
     ∃ m d e, m < n ∧ At m d 0 ∧ At (m + 1) e 1 ∧
