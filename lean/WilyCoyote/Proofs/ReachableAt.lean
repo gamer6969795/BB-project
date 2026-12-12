@@ -647,6 +647,12 @@ theorem at_five_init : At 5 ⟨C, [s2, s1], s2, []⟩ 1 := by
     simp [stepP, coyote, move]
   simpa using at_step_forward 4 ⟨B, [s1], s2, [s2]⟩ 0 ⟨C, [s2, s1], s2, []⟩ 1 h4 hs
 
+theorem at_six_init : At 6 ⟨A, [s2, s2, s1], s0, []⟩ 2 := by
+  have h5 := at_five_init
+  have hs : stepP (⟨C, [s2, s1], s2, []⟩, 1) = some (⟨A, [s2, s2, s1], s0, []⟩, 2) := by
+    simp [stepP, coyote, move]
+  simpa using at_step_forward 5 ⟨C, [s2, s1], s2, []⟩ 1 ⟨A, [s2, s2, s1], s0, []⟩ 2 h5 hs
+
 theorem last_crossing_safe : ∀ (n : Nat) (c : Config) (p : Int),
     At n c p → 1 ≤ p →
     ∃ m d e, m < n ∧ At m d 0 ∧ At (m + 1) e 1 ∧
