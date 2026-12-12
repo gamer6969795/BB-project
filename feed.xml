@@ -22,6 +22,13 @@
     <summary>Prove the other direction of the equivalence. Together with WC-098 this settles WC-006.</summary>
   </entry>
   <entry>
+    <title>Checked: WC-098 If #531 halts, so does #532 (EquivalenceForward) by opfromthestart</title>
+    <link href="https://gamer6969795.github.io/BB-project/#WC-098"/>
+    <id>tag:gamer6969795.github.io,2026:verdict/WC-098/checked</id>
+    <updated>2026-12-12T12:00:00Z</updated>
+    <summary>Prove one direction of the equivalence. The machines differ only on C reading 1 (coyote_eq_twin_off_C1 in Basic.lean). Together with WC-099 this settles WC-006.</summary>
+  </entry>
+  <entry>
     <title>Checked: WC-096 Bridge: the halting characterization plus the heart of the problem give the goal (GoalFromParts) by opfromthestart</title>
     <link href="https://gamer6969795.github.io/BB-project/#WC-096"/>
     <id>tag:gamer6969795.github.io,2026:verdict/WC-096/checked</id>
@@ -118,6 +125,13 @@
     <id>tag:gamer6969795.github.io,2026:verdict/WC-034/checked</id>
     <updated>2026-12-12T12:00:00Z</updated>
     <summary>Prove that whenever state C reads a 1, the cell to its left is a 2. Then C writes 0, steps onto that 2 and leaves at once, so C can never walk left over a run of 1s. Held at every step to 3 × 10⁹. No simple local pattern explains it, because adjacent 1s do occur elsewhere on the tape, so the proof needs an invariant describing the tape near the head. It may be easiest to prove together with WC-040 as one joint invariant. It follows at once from WC-075: WilyCoyote.cRunsShort_of_context in Lemmas.lean is already proved.</summary>
+  </entry>
+  <entry>
+    <title>Checked: WC-006 #531 halts if and only if #532 halts (Equivalence) by opfromthestart</title>
+    <link href="https://gamer6969795.github.io/BB-project/#WC-006"/>
+    <id>tag:gamer6969795.github.io,2026:verdict/WC-006/checked</id>
+    <updated>2026-12-12T12:00:00Z</updated>
+    <summary>Holdout #532 (1RB2LA1LA_2LA0RA2RC_---1RB2RA) is reported equivalent to Wily Coyote (found by @dyuan01, bbchallenge wiki). Prove it in Lean, so one proof settles both machines.</summary>
   </entry>
   <entry>
     <title>The board opens with 7 Lean targets on Wily Coyote</title>

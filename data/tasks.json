@@ -137,7 +137,7 @@
   {
    "id": "WC-006",
    "area": "Twin machine",
-   "status": "open",
+   "status": "checked",
    "tier": 2,
    "deps": [
     "WC-098",
@@ -153,7 +153,17 @@
    "checker": "Automatic: a theorem WilyCoyote.Solved.Equivalence with exactly the type WilyCoyote.Targets.Equivalence, standard axioms only. Merged and recorded with no human step.",
    "project": "wily-coyote",
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "verdict": {
+    "by": "Lean (automatic)",
+    "date": "2026-12-12",
+    "target": "Equivalence",
+    "proof": "lean/WilyCoyote/Proofs/Equivalence.lean",
+    "theorem": "WilyCoyote.Solved.Equivalence",
+    "solver": "opfromthestart",
+    "pr": 19
+   },
+   "verdictDate": "2026-12-12"
   },
   {
    "id": "WC-070",
@@ -603,7 +613,7 @@
   {
    "id": "WC-098",
    "area": "Twin machine",
-   "status": "open",
+   "status": "checked",
    "tier": 2,
    "deps": [],
    "title": "If #531 halts, so does #532 (EquivalenceForward)",
@@ -613,7 +623,17 @@
    "checker": "Automatic: a theorem WilyCoyote.Solved.EquivalenceForward with exactly the type WilyCoyote.Targets.EquivalenceForward, standard axioms only. Merged and recorded with no human step.",
    "project": "wily-coyote",
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "verdict": {
+    "by": "Lean (automatic)",
+    "date": "2026-12-12",
+    "target": "EquivalenceForward",
+    "proof": "lean/WilyCoyote/Proofs/EquivalenceForward.lean",
+    "theorem": "WilyCoyote.Solved.EquivalenceForward",
+    "solver": "opfromthestart",
+    "pr": 19
+   },
+   "verdictDate": "2026-12-12"
   },
   {
    "id": "WC-099",
