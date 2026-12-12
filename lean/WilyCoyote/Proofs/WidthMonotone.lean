@@ -51,4 +51,18 @@ theorem width_run_ge_two : ∀ n c, run coyote n init = some c → 1 ≤ n → 2
               have hwd := ih d hk (by omega)
               have hstep := width_step_ge d c h
               omega
+theorem width_step_le_add_one (c d : Config) (h : step coyote c = some d) :
+    d.width ≤ c.width + 1 := by
+  rcases c with ⟨s, l, x, r⟩
+  rcases d with ⟨cs, cl, cx, cr⟩
+  cases s <;> cases x <;> cases l <;> cases r <;>
+    simp [step, coyote, move, Config.width] at h ⊢
+  all_goals
+    rcases h with ⟨hcfg, hp⟩
+    rcases hcfg with ⟨hs, hl, hx, hr⟩
+    rcases hp with ⟨hcl, hcx, hcr⟩
+    subst cl
+    subst cr
+    simp_all
+  all_goals omega
 end WilyCoyote.Solved
