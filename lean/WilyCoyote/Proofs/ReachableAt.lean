@@ -118,4 +118,14 @@ theorem step_to_C_at_one (d c : Config) (p : Int)
     simp at hc ⊢
     try { omega }
     try rfl
+
+theorem b_entry_pred (n : Nat) (d c : Config)
+    (hd : At n d 0) (hc : At (n + 1) c 1) (hB : c.state = B) :
+    d.state = A ∧ d.head = s0 ∧ c.head = d.rightSym ∧ c.right = d.right.tail := by
+  rcases at_predecessor n c 1 hc with ⟨d', q, hd', hstep⟩
+  unfold At at hd hd'
+  rw [hd] at hd'
+  injection hd' with hp
+  cases hp
+  exact step_to_B_at_one d c 0 hstep hB
 end WilyCoyote.Solved
