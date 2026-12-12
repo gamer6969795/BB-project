@@ -42,4 +42,20 @@ theorem dangerous_visit21_word (u : List Sym) (hu : u ≠ []) :
   cases u with
   | nil => contradiction
   | cons b t => rfl
+
+/-! The same rewrites at the `runP` level, with tracked positions.  A B-visit
+    checkpoint moves the head right by one cell (two for the 2-1 rewrite). -/
+
+theorem b_visit_11_runP (l u : List Sym) (p : Int) :
+    runP 3 (⟨B, l, s1, s1 :: u⟩, p) = some (⟨B, s1 :: l, s2, u⟩, p + 1) := by
+  simp [runP, stepP, coyote, move]
+
+theorem b_visit_12_runP (l u : List Sym) (p : Int) :
+    runP 3 (⟨B, l, s1, s2 :: u⟩, p) = some (⟨B, s1 :: l, s1, u⟩, p + 1) := by
+  simp [runP, stepP, coyote, move]
+
+theorem b_visit_21_runP (l u : List Sym) (p : Int) :
+    runP 4 (⟨B, l, s2, s1 :: u⟩, p) =
+      some (⟨B, s1 :: s2 :: l, u.headD s0, u.tail⟩, p + 2) := by
+  cases u <;> simp [runP, stepP, coyote, move] <;> omega
 end WilyCoyote.Solved
