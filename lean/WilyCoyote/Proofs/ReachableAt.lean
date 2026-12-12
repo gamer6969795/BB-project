@@ -530,6 +530,34 @@ theorem leftSym_cons (s : St) (b : Sym) (t : List Sym) (x : Sym) (r : List Sym) 
     (⟨s, b :: t, x, r⟩ : Config).leftSym = b := by
   rfl
 
+theorem leftSym_nil (s : St) (x : Sym) (r : List Sym) :
+    (⟨s, [], x, r⟩ : Config).leftSym = s0 := by
+  rfl
+
+theorem c_entry_left_take2 (n : Nat) (d e : Config)
+    (hd : At n d 0) (he : At (n + 1) e 1) (hC : e.state = C) :
+    e.left.take 2 = [s2, s1] := by
+  rcases at_predecessor n e 1 he with ⟨d', q, hd', hstep⟩
+  unfold At at hd hd'
+  rw [hd] at hd'
+  injection hd' with hp
+  cases hp
+  have hpred := step_to_C_at_one d e 0 hstep hC rfl
+  have hleft : e.left = s2 :: d.left := step_to_C_left d e hstep hpred.1 hpred.2.1
+  have hreach : Reachable d := reachable_of_at n d 0 hd
+  have hone := bLeftIsOne d hreach hpred.1
+  rw [hleft]
+  rcases d with ⟨ds, dl, dx, dr⟩
+  cases dl with
+  | nil =>
+      rw [leftSym_nil] at hone
+      cases hone
+  | cons b t =>
+      have hb' := leftSym_cons ds b t dx dr
+      rw [hb'] at hone
+      subst b
+      simp
+
 theorem last_crossing_safe : ∀ (n : Nat) (c : Config) (p : Int),
     At n c p → 1 ≤ p →
     ∃ m d e, m < n ∧ At m d 0 ∧ At (m + 1) e 1 ∧
