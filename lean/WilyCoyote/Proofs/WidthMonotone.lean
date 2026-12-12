@@ -65,4 +65,23 @@ theorem width_step_le_add_one (c d : Config) (h : step coyote c = some d) :
     subst cr
     simp_all
   all_goals omega
+theorem width_run_le_add : ∀ m (c d : Config), run coyote m c = some d →
+    d.width ≤ c.width + m := by
+  intro m
+  induction m with
+  | zero =>
+      intro c d h
+      simp [run] at h
+      subst d
+      omega
+  | succ k ih =>
+      intro c d h
+      rw [run_succ_last] at h
+      cases hk : run coyote k c with
+      | none => simp [hk] at h
+      | some e =>
+          simp only [hk, Option.bind_some] at h
+          have he := ih c e hk
+          have hs := width_step_le_add_one e d h
+          omega
 end WilyCoyote.Solved
