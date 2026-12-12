@@ -54,4 +54,32 @@ theorem lo_run_ge : ∀ n c p, At n c p → -(n : Int) ≤ lo c p := by
           have hb := ih c' p' hk
           have hs := lo_step_ge_one c' c p' p h
           omega
+
+theorem lo_run_le_zero : ∀ n c p, At n c p → p - (c.left.length : Int) ≤ 0 := by
+  intro n
+  induction n with
+  | zero =>
+      intro c p h
+      unfold At at h
+      simp [runP] at h
+      rcases h with ⟨rfl, rfl⟩
+      simp [init]
+  | succ k ih =>
+      intro c p h
+      unfold At at h
+      rw [runP_succ_last] at h
+      cases hk : runP k (init, 0) with
+      | none => simp [hk] at h
+      | some b =>
+          simp only [hk, Option.bind_some] at h
+          rcases b with ⟨c', p'⟩
+          have hb := ih c' p' hk
+          rcases c' with ⟨s, l, x, r⟩
+          cases s <;> cases x <;> cases l <;> cases r <;>
+            simp [stepP, coyote, move] at h ⊢
+          all_goals
+            rcases h with ⟨rfl, rfl⟩
+            simp at hb ⊢
+            omega
+
 end WilyCoyote.Solved
