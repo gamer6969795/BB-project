@@ -85,4 +85,12 @@ theorem at_step_forward : ∀ (n : Nat) (c : Config) (p : Int) (c' : Config) (p'
   unfold At at h ⊢
   rw [runP_succ_last, h]
   simp [hstep]
+
+theorem runP_three_cVisit (x : Sym) (l r : List Sym) (b : Sym) (hb : b ≠ s0) (p : Int) :
+    runP 3 (⟨C, x :: l, s2, b :: r⟩, p) =
+      some (⟨A, l, x, s1 :: (if b = s1 then s2 else s1) :: r⟩, p - 1) := by
+  cases b
+  · exact False.elim (hb rfl)
+  · simp [runP, stepP, step, coyote, move]
+  · simp [runP, stepP, step, coyote, move]
 end WilyCoyote.Solved
