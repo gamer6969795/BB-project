@@ -24,3 +24,26 @@ Proof files may only import `WilyCoyote` modules, and may not use `sorry`, `nati
 
 - Do not edit or close other people's claims. Claims expire automatically after 7 days.
 - Credit prior work from the bbchallenge community by name and link.
+
+## DLBA parity project
+
+A second project lives in `data/tasks.json` under `"project": "dlba-parity"`
+(25 tasks: DP-001…DP-025); its statements and proofs are in
+`lean/DLBAParity/`. See `README-DLBA-PARITY.md` for the easy→hard ladder.
+
+- The main target DP-023 is ONE fixed-state DLBA with free tape length
+  (`DLBAParity.VarLen`): it halts iff BB parity is ODD for every n, so it must
+  work even if parity is non-constant. No per-n family or code decoder.
+  DP-024 is the even-polarity dual.
+- Do not replace DP-023 with "prove the parity is 1" or "prove it is 0".
+- DP-021 is an implication (constant oddness would suffice), not an assertion
+  that any particular parity value is correct.
+
+- Verify the local ladder with `python3 tools/check_dlba_parity.py` (it compiles
+  the Lean files bundled under `lean/` in dependency order and prints axioms). It does not change the upstream Wily Coyote checker.
+- Prove a DP target by writing `lean/DLBAParity/Proofs/<Target>.lean` with
+  `theorem DLBAParity.Solved.<Target> : DLBAParity.Targets.<Target>`.
+  No `sorry`/`axiom`/`native_decide`/macros; standard axioms only.
+- Do not edit the hash-guarded Wily Coyote files. DP-011/012/013 are unconditional
+  exact-value targets; their values are external-trust anchors and the Lean tasks
+  stay open.
