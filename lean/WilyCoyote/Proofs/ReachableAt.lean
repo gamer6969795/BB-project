@@ -138,4 +138,11 @@ theorem c_entry_pred (n : Nat) (d c : Config)
   injection hd' with hp
   cases hp
   exact step_to_C_at_one d c 0 hstep hC rfl
+
+theorem stepP_pos (d c : Config) (p p' : Int)
+    (h : stepP (d, p) = some (c, p')) : p' = p + 1 ∨ p' = p - 1 := by
+  rcases d with ⟨ds, dl, dx, dr⟩
+  cases ds <;> cases dx <;> cases dl <;> cases dr <;>
+    simp [stepP, coyote, move] at h ⊢
+  all_goals omega
 end WilyCoyote.Solved
