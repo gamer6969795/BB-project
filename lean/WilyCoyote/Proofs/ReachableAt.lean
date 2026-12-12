@@ -620,6 +620,9 @@ theorem c_entry_word_shape : ∀ (n : Nat) (d c : Config),
 theorem at_zero_init : At 0 init 0 := by
   simp [At, runP]
 
+theorem at_one_init : At 1 ⟨B, [s1], s0, []⟩ 1 := by
+  simp [At, runP, stepP, coyote, move, init]
+
 theorem last_crossing_safe : ∀ (n : Nat) (c : Config) (p : Int),
     At n c p → 1 ≤ p →
     ∃ m d e, m < n ∧ At m d 0 ∧ At (m + 1) e 1 ∧
