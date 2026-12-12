@@ -498,6 +498,23 @@ theorem rightSym_cons (s : St) (l : List Sym) (x b : Sym) (t : List Sym) :
     (⟨s, l, x, b :: t⟩ : Config).rightSym = b := by
   rfl
 
+theorem b_entry_word_eq_pred_right : ∀ (n : Nat) (d e : Config),
+    At n d 0 → At (n + 1) e 1 → e.state = B → d.right ≠ [] →
+    e.head :: e.right = d.right := by
+  intro n d e hd he hB hnil
+  rcases b_entry_pred n d e hd he hB with ⟨hds, hdx, hhead, hright⟩
+  rcases d with ⟨ds, dl, dx, dr⟩
+  cases dr with
+  | nil => contradiction
+  | cons b t =>
+      have hb : (⟨ds, dl, dx, b :: t⟩ : Config).rightSym = b := rightSym_cons ds dl dx b t
+      rw [hb] at hhead
+      rcases e with ⟨es, el, ex, er⟩
+      simp at hhead hright ⊢
+      subst ex
+      subst er
+      simp
+
 theorem last_crossing_safe : ∀ (n : Nat) (c : Config) (p : Int),
     At n c p → 1 ≤ p →
     ∃ m d e, m < n ∧ At m d 0 ∧ At (m + 1) e 1 ∧
