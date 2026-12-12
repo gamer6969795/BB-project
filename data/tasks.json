@@ -439,7 +439,7 @@
   {
    "id": "WC-094",
    "area": "Bridges",
-   "status": "open",
+   "status": "checked",
    "tier": 1,
    "deps": [
     "WC-034",
@@ -453,7 +453,17 @@
    "project": "wily-coyote",
    "proposedBy": "seed",
    "added": "2026-12-11",
-   "critical": true
+   "critical": true,
+   "verdict": {
+    "by": "Lean (automatic)",
+    "date": "2026-12-12",
+    "target": "HaltFromParts",
+    "proof": "lean/WilyCoyote/Proofs/HaltFromParts.lean",
+    "theorem": "WilyCoyote.Solved.HaltFromParts",
+    "solver": "opfromthestart",
+    "pr": 6
+   },
+   "verdictDate": "2026-12-12"
   },
   {
    "id": "WC-095",
@@ -474,7 +484,7 @@
   {
    "id": "WC-096",
    "area": "Bridges",
-   "status": "open",
+   "status": "checked",
    "tier": 1,
    "deps": [
     "WC-063",
@@ -488,7 +498,17 @@
    "project": "wily-coyote",
    "proposedBy": "seed",
    "added": "2026-12-11",
-   "critical": true
+   "critical": true,
+   "verdict": {
+    "by": "Lean (automatic)",
+    "date": "2026-12-12",
+    "target": "GoalFromParts",
+    "proof": "lean/WilyCoyote/Proofs/GoalFromParts.lean",
+    "theorem": "WilyCoyote.Solved.GoalFromParts",
+    "solver": "opfromthestart",
+    "pr": 7
+   },
+   "verdictDate": "2026-12-12"
   },
   {
    "id": "WC-098",

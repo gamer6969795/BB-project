@@ -8,6 +8,20 @@
   <updated>2026-12-12T12:00:00Z</updated>
   <author><name>OpenBeaver</name></author>
   <entry>
+    <title>Checked: WC-096 Bridge: the halting characterization plus the heart of the problem give the goal (GoalFromParts) by opfromthestart</title>
+    <link href="https://gamer6969795.github.io/BB-project/#WC-096"/>
+    <id>tag:gamer6969795.github.io,2026:verdict/WC-096/checked</id>
+    <updated>2026-12-12T12:00:00Z</updated>
+    <summary>Prove that HaltOnlyAtRightEnd and NeverBTwoAtRightEnd together imply that Wily Coyote never halts. Take the configuration just before a halt; step_coyote_none_iff in Basic.lean says it is C reading 0. A bridge: it only combines other targets, so no new insight about the machine is needed. Proof files may import other proofs in WilyCoyote.Proofs.</summary>
+  </entry>
+  <entry>
+    <title>Checked: WC-094 Bridge: CRunsShort and BTwoRightNotZero give HaltOnlyAtRightEnd (HaltFromParts) by opfromthestart</title>
+    <link href="https://gamer6969795.github.io/BB-project/#WC-094"/>
+    <id>tag:gamer6969795.github.io,2026:verdict/WC-094/checked</id>
+    <updated>2026-12-12T12:00:00Z</updated>
+    <summary>Prove the halting characterization from its two parts. Start from pre_halt in Basic.lean, which says the step before a halt is B reading 2 with a 0 to its right, or C reading 1 with a 0 to its left. A bridge: it only combines other targets, so no new insight about the machine is needed. Proof files may import other proofs in WilyCoyote.Proofs.</summary>
+  </entry>
+  <entry>
     <title>Checked: WC-091 Bridge: C kept off the left end gives OnlyAAtLeftEnd (OnlyAFromCNeverLeft) by opfromthestart</title>
     <link href="https://gamer6969795.github.io/BB-project/#WC-091"/>
     <id>tag:gamer6969795.github.io,2026:verdict/WC-091/checked</id>
