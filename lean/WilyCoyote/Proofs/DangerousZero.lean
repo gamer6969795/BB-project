@@ -34,4 +34,9 @@ theorem not_dangerous_of_mem_zero (w : List Sym) (h : s0 ∈ w) : ¬ Dangerous w
   have h3 := dangerRun_eq_three_of_mem_zero w h
   unfold Dangerous at hd
   omega
+
+theorem dangerRun_append (w u : List Sym) :
+    dangerRun (w ++ u) = List.foldl dangerStep (dangerRun w) u := by
+  simp [dangerRun]
+
 end WilyCoyote.Solved
