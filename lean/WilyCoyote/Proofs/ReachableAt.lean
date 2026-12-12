@@ -577,6 +577,21 @@ theorem b_entry_head_ne_s0_right_ne_nil : ∀ (n : Nat) (d e : Config),
   intro n d e hd he hB hne hnil
   exact hne (b_entry_right_nil_head n d e hd he hB hnil)
 
+theorem b_entry_word_shape : ∀ (n : Nat) (d e : Config),
+    At n d 0 → At (n + 1) e 1 → e.state = B →
+    (d.right = [] ∧ e.head :: e.right = [s0]) ∨
+      (d.right ≠ [] ∧ e.head :: e.right = d.right) := by
+  intro n d e hd he hB
+  by_cases hnil : d.right = []
+  · left
+    refine ⟨hnil, ?_⟩
+    have hh := b_entry_right_nil_head n d e hd he hB hnil
+    have hr := (b_entry_pred n d e hd he hB).2.2.2
+    rw [hh, hr, hnil]
+    simp
+  · right
+    exact ⟨hnil, b_entry_word_eq_pred_right n d e hd he hB hnil⟩
+
 theorem last_crossing_safe : ∀ (n : Nat) (c : Config) (p : Int),
     At n c p → 1 ≤ p →
     ∃ m d e, m < n ∧ At m d 0 ∧ At (m + 1) e 1 ∧
