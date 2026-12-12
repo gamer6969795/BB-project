@@ -396,6 +396,10 @@ theorem not_dangerous_s1 : ¬ Dangerous [s1] := by
   unfold Dangerous dangerRun
   simp [dangerStep]
 
+theorem dangerous_s2 : Dangerous [s2] := by
+  unfold Dangerous dangerRun
+  simp [dangerStep]
+
 theorem last_crossing_safe : ∀ (n : Nat) (c : Config) (p : Int),
     At n c p → 1 ≤ p →
     ∃ m d e, m < n ∧ At m d 0 ∧ At (m + 1) e 1 ∧
