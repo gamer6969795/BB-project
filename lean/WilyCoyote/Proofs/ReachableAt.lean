@@ -93,4 +93,16 @@ theorem runP_three_cVisit (x : Sym) (l r : List Sym) (b : Sym) (hb : b ≠ s0) (
   · exact False.elim (hb rfl)
   · simp [runP, stepP, step, coyote, move]
   · simp [runP, stepP, step, coyote, move]
+
+theorem step_to_B_at_one (d c : Config) (p : Int)
+    (h : stepP (d, p) = some (c, 1)) (hc : c.state = B) :
+    d.state = A ∧ d.head = s0 ∧ c.head = d.rightSym ∧ c.right = d.right.tail := by
+  rcases d with ⟨ds, dl, dx, dr⟩
+  cases ds <;> cases dx <;> cases dl <;> cases dr <;>
+    simp [stepP, step, coyote, move] at h ⊢
+  all_goals
+    rcases h with ⟨hcfg, hpos⟩
+    cases hcfg
+    simp at hc ⊢
+    try rfl
 end WilyCoyote.Solved
