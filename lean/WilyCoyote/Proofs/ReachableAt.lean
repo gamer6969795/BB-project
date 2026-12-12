@@ -572,6 +572,11 @@ theorem b_entry_right_nil_head : ∀ (n : Nat) (d e : Config),
   rw [rightSym_nil ds dl dx] at hhead
   exact hhead
 
+theorem b_entry_head_ne_s0_right_ne_nil : ∀ (n : Nat) (d e : Config),
+    At n d 0 → At (n + 1) e 1 → e.state = B → e.head ≠ s0 → d.right ≠ [] := by
+  intro n d e hd he hB hne hnil
+  exact hne (b_entry_right_nil_head n d e hd he hB hnil)
+
 theorem last_crossing_safe : ∀ (n : Nat) (c : Config) (p : Int),
     At n c p → 1 ≤ p →
     ∃ m d e, m < n ∧ At m d 0 ∧ At (m + 1) e 1 ∧
