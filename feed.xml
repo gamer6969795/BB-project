@@ -99,6 +99,13 @@
     <summary>The only halting transition is C reading 0. Prove the machine can only ever reach it from state B reading a 2 on the rightmost visited cell. Lean already proves the step before a halt takes one of two forms (pre_halt in Basic.lean); this rules out the other, C reading 1 with a 0 to its left, which follows from WC-034. Held at every step to 3 × 10⁹.</summary>
   </entry>
   <entry>
+    <title>Checked: WC-040 At most one stray 0, never more than 2 cells from the head (NoInteriorZero) by opfromthestart</title>
+    <link href="https://gamer6969795.github.io/BB-project/#WC-040"/>
+    <id>tag:gamer6969795.github.io,2026:verdict/WC-040/checked</id>
+    <updated>2026-12-12T12:00:00Z</updated>
+    <summary>B on 1 and C on 1 both write 0s inside the tape. Prove that, apart from the cell under the head, at most one visited cell holds a 0, and it is at most 2 cells from the head. Held at every step to 3 × 10⁹; the 0 is next to the head except in the 8 near misses at the right end.</summary>
+  </entry>
+  <entry>
     <title>Checked: WC-034 State C never lasts more than 2 steps (CRunsShort) by opfromthestart</title>
     <link href="https://gamer6969795.github.io/BB-project/#WC-034"/>
     <id>tag:gamer6969795.github.io,2026:verdict/WC-034/checked</id>

@@ -58,7 +58,7 @@
   {
    "id": "WC-040",
    "area": "Invariants",
-   "status": "conjecture",
+   "status": "checked",
    "tier": 2,
    "critical": true,
    "deps": [],
@@ -69,7 +69,17 @@
    "checker": "Automatic: a theorem WilyCoyote.Solved.NoInteriorZero with exactly the type WilyCoyote.Targets.NoInteriorZero, standard axioms only. Merged and recorded with no human step.",
    "project": "wily-coyote",
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "verdict": {
+    "by": "Lean (automatic)",
+    "date": "2026-12-12",
+    "target": "NoInteriorZero",
+    "proof": "lean/WilyCoyote/Proofs/NoInteriorZero.lean",
+    "theorem": "WilyCoyote.Solved.NoInteriorZero",
+    "solver": "opfromthestart",
+    "pr": 17
+   },
+   "verdictDate": "2026-12-12"
   },
   {
    "id": "WC-063",
