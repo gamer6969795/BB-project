@@ -88,4 +88,18 @@ theorem runP_frame_back : ∀ (k : Nat) (q : St) (x : Sym) (r l : List Sym)
                 injection hd with heq
                 cases heq
                 exact hq
+
+/-! A real B-visit with extra left tape inherits `BVisitDanger` from the
+    isolated visit produced above. -/
+
+theorem b_visit_danger_with_left (hBVD : Targets.BVisitDanger) :
+    ∀ (k : Nat) (x : Sym) (r l : List Sym) (c : Config) (p : Int),
+      (∀ y ∈ x :: r, y ≠ s0) →
+      runP k (⟨B, l, x, r⟩, 1) = some (c, p) →
+      (∀ j ≤ k, ∀ d e, runP j (⟨B, l, x, r⟩, 1) = some (d, e) → 1 ≤ e) →
+      c.state = B → c.right = [] → c.head = s2 → Dangerous (x :: r) := by
+  intro k x r l c p hz hrun hsafe hc hright hhead
+  rcases runP_frame_back k B x r l c p hrun hsafe with ⟨c0, hrun0, hrel, hsafe0⟩
+  rw [hrel] at hc hright hhead
+  exact hBVD x r hz k c0 p hrun0 hsafe0 hc hright hhead
 end WilyCoyote.Solved
