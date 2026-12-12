@@ -221,4 +221,34 @@ theorem exists_last_zero_to_one : ∀ (n : Nat) (c : Config) (p : Int),
       ∀ m' d' e', m' < n → At m' d' 0 → At (m' + 1) e' 1 → m' ≤ m := by
   intro n c p h hp
   exact exists_max_crossing n (exists_zero_to_one n c p h hp)
+
+theorem exists_one_to_zero : ∀ (k : Nat) (a : Nat) (c d : Config) (q : Int),
+    At a c 1 → At (a + k) d q → q ≤ 0 →
+    ∃ t e f, a ≤ t ∧ t < a + k ∧ At t e 1 ∧ At (t + 1) f 0 := by
+  intro k
+  induction k with
+  | zero =>
+      intro a c d q hstart htarget hq
+      unfold At at hstart htarget
+      simp at htarget
+      rw [hstart] at htarget
+      injection htarget with hp
+      cases hp
+      omega
+  | succ k ih =>
+      intro a c d q hstart htarget hq
+      have htarget' : At (a + k + 1) d q := by simpa [Nat.add_assoc] using htarget
+      rcases at_predecessor (a + k) d q htarget' with ⟨d', q', hd', hstep⟩
+      rcases stepP_pos d' d q' q hstep with hpos | hpos
+      · have hq' : q' ≤ 0 := by omega
+        rcases ih a c d' q' hstart hd' hq' with ⟨t, e, f, hta, htk, he, hef⟩
+        exact ⟨t, e, f, hta, by omega, he, hef⟩
+      · by_cases hq'le : q' ≤ 0
+        · rcases ih a c d' q' hstart hd' hq'le with ⟨t, e, f, hta, htk, he, hef⟩
+          exact ⟨t, e, f, hta, by omega, he, hef⟩
+        · have hq'1 : q' = 1 := by omega
+          have hq0 : q = 0 := by omega
+          subst q'
+          subst q
+          exact ⟨a + k, d', d, by omega, by omega, hd', at_step_forward (a + k) d' 1 d 0 hd' hstep⟩
 end WilyCoyote.Solved
