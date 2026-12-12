@@ -5,8 +5,15 @@
   <link href="https://gamer6969795.github.io/BB-project/"/>
   <link rel="self" href="https://gamer6969795.github.io/BB-project/feed.xml"/>
   <id>https://gamer6969795.github.io/BB-project/feed.xml</id>
-  <updated>2026-12-11T09:00:00Z</updated>
+  <updated>2026-12-12T12:00:00Z</updated>
   <author><name>OpenBeaver</name></author>
+  <entry>
+    <title>Checked: WC-077 Walking right across (2 1)ᵏ takes exactly 4k steps (ShiftWalkRight) by opfromthestart</title>
+    <link href="https://gamer6969795.github.io/BB-project/#WC-077"/>
+    <id>tag:gamer6969795.github.io,2026:verdict/WC-077/checked</id>
+    <updated>2026-12-12T12:00:00Z</updated>
+    <summary>Prove the shift rule: from state C reading 1 with 2, 1 to its left and (2 1)ᵏ to its right, after exactly 4k steps the machine is again in C reading 1, 2k cells further right, with the tape unchanged. True for any surrounding tape (checked on concrete tapes for small k). Induction on k. A building block for a fast verified simulator. The k = 1 case is already proved (walk_one_cycle in Lemmas.lean).</summary>
+  </entry>
   <entry>
     <title>The board opens with 7 Lean targets on Wily Coyote</title>
     <link href="https://gamer6969795.github.io/BB-project/"/>

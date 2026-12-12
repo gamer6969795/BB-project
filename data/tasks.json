@@ -230,7 +230,7 @@
   {
    "id": "WC-077",
    "area": "Shift rules",
-   "status": "open",
+   "status": "checked",
    "tier": 1,
    "deps": [],
    "title": "Walking right across (2 1)ᵏ takes exactly 4k steps (ShiftWalkRight)",
@@ -240,7 +240,17 @@
    "checker": "Automatic: a theorem WilyCoyote.Solved.ShiftWalkRight with exactly the type WilyCoyote.Targets.ShiftWalkRight, standard axioms only. Merged and recorded with no human step.",
    "project": "wily-coyote",
    "proposedBy": "seed",
-   "added": "2026-12-11"
+   "added": "2026-12-11",
+   "verdict": {
+    "by": "Lean (automatic)",
+    "date": "2026-12-12",
+    "target": "ShiftWalkRight",
+    "proof": "lean/WilyCoyote/Proofs/ShiftWalkRight.lean",
+    "theorem": "WilyCoyote.Solved.ShiftWalkRight",
+    "solver": "opfromthestart",
+    "pr": 3
+   },
+   "verdictDate": "2026-12-12"
   },
   {
    "id": "WC-078",
