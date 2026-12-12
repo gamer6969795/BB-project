@@ -592,6 +592,31 @@ theorem b_entry_word_shape : ∀ (n : Nat) (d e : Config),
   · right
     exact ⟨hnil, b_entry_word_eq_pred_right n d e hd he hB hnil⟩
 
+theorem c_entry_word_shape : ∀ (n : Nat) (d c : Config),
+    At n d 0 → At (n + 1) c 1 → c.state = C →
+    (d.right = [] ∧ c.head :: c.right = [s0]) ∨
+      (d.right ≠ [] ∧ c.head :: c.right = d.right) := by
+  intro n d c hd hc hC
+  rcases c_entry_pred n d c hd hc hC with ⟨hds, hdx, hhead, hright⟩
+  by_cases hnil : d.right = []
+  · left
+    refine ⟨hnil, ?_⟩
+    rcases d with ⟨ds, dl, dx, dr⟩
+    simp at hnil
+    subst dr
+    rw [rightSym_nil ds dl dx] at hhead
+    rw [hhead, hright]
+    simp
+  · right
+    refine ⟨hnil, ?_⟩
+    rcases d with ⟨ds, dl, dx, dr⟩
+    cases dr with
+    | nil => contradiction
+    | cons b t =>
+        rw [rightSym_cons ds dl dx b t] at hhead
+        rw [hhead, hright]
+        simp
+
 theorem last_crossing_safe : ∀ (n : Nat) (c : Config) (p : Int),
     At n c p → 1 ≤ p →
     ∃ m d e, m < n ∧ At m d 0 ∧ At (m + 1) e 1 ∧
