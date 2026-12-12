@@ -215,4 +215,10 @@ theorem exists_max_crossing : ∀ N,
             subst m'
             exact hlast ⟨d', e', hd', he'⟩
         exact hmax m' d' e' hm'N hd' he'
+
+theorem exists_last_zero_to_one : ∀ (n : Nat) (c : Config) (p : Int),
+    At n c p → 1 ≤ p → ∃ m d e, m < n ∧ At m d 0 ∧ At (m + 1) e 1 ∧
+      ∀ m' d' e', m' < n → At m' d' 0 → At (m' + 1) e' 1 → m' ≤ m := by
+  intro n c p h hp
+  exact exists_max_crossing n (exists_zero_to_one n c p h hp)
 end WilyCoyote.Solved
